@@ -24,3 +24,19 @@ export function fakeSeasonResponse(
     hourly: { time, snowfall: time.map((_, i) => snowfall(i)) },
   };
 }
+
+/**
+ * Snöfall för fakeSeasonResponse: `cm` under timmen som slutar vid `hourEndUtc`
+ * (t.ex. "2025-02-19T10:00Z"), annars `background` cm per timme.
+ */
+export function snowAt(
+  startYear: number,
+  hourEndUtc: string,
+  cm: number,
+  background = 0,
+): (index: number) => number {
+  const { first } = seasonDateRange(startYear);
+  const start = Date.parse(`${first}T00:00Z`) / 1000 - 2 * DAY_S;
+  const target = (Date.parse(hourEndUtc) / 1000 - start) / HOUR_S;
+  return (index) => (index === target ? cm : background);
+}

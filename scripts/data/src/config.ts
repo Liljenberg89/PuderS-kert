@@ -18,3 +18,9 @@ export const OPEN_METEO_MODEL = "era5_seamless";
 
 /** Standardgräns för viktade anrop per dygn, med marginal under Open-Meteos 10 000. */
 export const DEFAULT_MAX_WEIGHT_PER_DAY = 9000;
+
+/** Genererad data som committas. */
+export const DATA_DIR = path.join(REPO_ROOT, "data");
+
+/** Kalibreringsrapporter. Ligger i .gitignore. */
+export const REPORTS_DIR = path.join(REPO_ROOT, ".cache", "reports");

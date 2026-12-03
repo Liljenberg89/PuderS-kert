@@ -13,6 +13,10 @@ describe("waitTimeMs", () => {
     expect(waitTimeMs([used(100, 1000)], NOW, 15, limits)).toBe(0);
   });
 
+  it("håller minst 1 s mellan anrop", () => {
+    expect(waitTimeMs([used(1, 200)], NOW, 15, limits)).toBe(800);
+  });
+
   it("väntar tills minutfönstret har utrymme under 90 %", () => {
     // 530 + 15 > 540 (90 % av 600). Det äldsta anropet (30 s sedan) faller ur om 30 s.
     const usage = [used(300, 30_000), used(230, 10_000)];

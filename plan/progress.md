@@ -63,3 +63,10 @@
 - Modellen är preliminärt `era5_seamless` i `config.ts` och låses i T11. Byte av modell ger nya cachefiler, eftersom modellen ingår i hashen.
 - Säkerhetsgranskning (`security`): inget kritiskt eller högt. Rättat: tak för Retry-After (stoppar i stället för att sova), timgränsen stoppar som dygnsgränsen, varje försök räknas i budgeten innan anropet, en trasig cachefil räknas som cachemiss, en oläslig `usage.json` avbryter i stället för att nollställa budgeten, framtida tidsstämplar rensas, nätverksfel försöks igen, API-text kortas och rensas från kontrolltecken innan den loggas, `redirect: "error"`, tak på 8 000 timmar i svaret, tmp-filer städas och ett lås hindrar samtidiga körningar.
 - **Öppen fråga till T11/T12 (ADR 0002):** ska skriptet köras i GitHub Actions? I så fall krävs att cachen sparas (`actions/cache`), och gränsen per IP delas med andra på GitHubs runners. Förslag: kör den första hämtningen lokalt och kör bara den årliga uppdateringen (ca 620 i vikt) i CI.
+
+## T10: Aggregering, skrivning och kalibreringsrapport (2026-12-04)
+
+- `aggregate.ts` (cache → `weeklyAggregates` → `toSeasonRow`, mätpunkten tas från ortfilen och `gridElevation` från svaret), `write.ts` (`buildMeta`, deterministisk `serializeResortFile` med en säsong per rad, `writeDataset` byter `data/weekly/` via tmp-katalog och skriver ingenting alls, och behåller därmed `generatedAt`, när innehållet är oförändrat), `build.ts` (validerar alla orter × säsonger och skriver inget vid minsta fel eller saknad säsong) och `report.ts` (10/15/20/25 cm: median puderdagar per säsong, andel veckor med puderdag, andel säsonger med puderdag i v.8, samt begärd höjd mot höjd i svaret).
+- `npm run data:build` bygger `data/` och skriver rapporten till `.cache/reports/` när hämtningen är klar. `--report-only` gör bara rapporten från cachen.
+- `dataset.test.ts` hoppar över tyst bara om `data/` saknas helt.
+- Tillägg till T9 enligt design §5: minst 1 s mellan anrop (`MIN_INTERVAL_MS`).

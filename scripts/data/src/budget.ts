@@ -19,6 +19,9 @@ export const HEADROOM = 0.9;
 /** Längre väntan än så här avbryter körningen i stället (kör igen senare). */
 export const MAX_WAIT_MS = 3_600_000;
 
+/** Minsta tid mellan två anrop. */
+export const MIN_INTERVAL_MS = 1000;
+
 const MINUTE = 60_000;
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
@@ -50,7 +53,7 @@ function waitForWindow(
 
 /**
  * Hur länge vi måste vänta innan ett anrop med `weight` får göras, så att vi håller oss
- * under 90 % av gränserna per minut, timme och dygn. Infinity om väntan är över en timme.
+ * under 90 % av gränserna per minut, timme och dygn, med minst 1 s mellan anrop. Infinity om väntan är över en timme.
  */
 export function waitTimeMs(
   usage: readonly UsageEntry[],
@@ -58,7 +61,9 @@ export function waitTimeMs(
   weight: number,
   limits: Limits,
 ): number {
+  const lastAt = usage.reduce((latest, e) => Math.max(latest, e.at), -Infinity);
   const wait = Math.max(
+    lastAt + MIN_INTERVAL_MS - now,
     waitForWindow(usage, now, weight, MINUTE, limits.perMinute),
     waitForWindow(usage, now, weight, HOUR, limits.perHour),
     waitForWindow(usage, now, weight, DAY, limits.perDay),

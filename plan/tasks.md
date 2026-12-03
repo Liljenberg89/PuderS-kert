@@ -46,7 +46,7 @@
   - Klart när: tester visar att budgeten väntar när gränsen nås, att cachade nycklar inte hämtas igen och att ändrade parametrar ger ny hash. `npm run data:build -- --dry-run` skriver ut 800 jobb och cirka 12 200 i vikt. (AC L1:8)
   - Säkerhetsgranskning: ja
 
-- [ ] **T10 [backend]: Aggregering, skrivning och kalibreringsrapport**
+- [x] **T10 [backend]: Aggregering, skrivning och kalibreringsrapport**
   - Gör: `aggregate.ts` (cache → core → `SeasonRow`), `write.ts` (deterministisk serialisering med en säsong per rad, skrivning via tmp-katalog, `generatedAt` bara vid ändring), `report.ts` (10/15/20/25 cm, `gridElevation`), `--report-only` och `dataset.test.ts` enligt design §5.
   - Klart när: tester visar att utdatan är stabil vid omkörning och att inget skrivs vid valideringsfel. `dataset.test.ts` hoppar över tyst bara om `data/` saknas helt. (AC L1:8, L1:9, L1:12)
 
