@@ -4,7 +4,8 @@
   "type": "module",
   "description": "PuderSäkert v2. Se plan/prd.md och plan/design.md.",
   "workspaces": [
-    "packages/core"
+    "packages/core",
+    "scripts/data"
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",

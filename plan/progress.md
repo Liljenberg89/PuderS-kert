@@ -48,3 +48,11 @@
   - Ofullständiga veckor utesluter säsongen ur både täljare och nämnare för intervall som innehåller veckan. `ratio` är null när ingen säsong kan bedömas, och de orterna hamnar sist.
   - Sorteringen vid lika värden: median fallande, sedan namn med `Intl.Collator("sv")` för orter, och säsongsordning för veckor.
 - Leverans 1:s rena logik är klar (T3–T7). Nästa är T8 (`scripts/data`), som kräver ny workspace och `tsx`.
+
+## T8: Open-Meteo-klient och validering (2026-12-03)
+
+- Ny workspace `scripts/data` (`@pudersakert/data-scripts`) med beroendena `@pudersakert/core` och `zod`, samt dev-beroendena `tsx` och `@types/node`. Den är tillagd i rotens workspaces och i Vitest `projects`.
+- `openMeteo.ts`: `buildUrl` (GMT, unixtid, `elevation` som tal eller `"nan"`, `models`, start = måndag v.40 − 2 dagar, slut = söndag v.17), `OpenMeteoArchiveResponseSchema` (UTC, cm, lika långa och sammanhängande arrayer) och `toHourlySnowfall`.
+- `validate.ts`: `validateSeason` med fel för täckning, bara null, negativa värden och 0 cm hela säsongen, samt varning vid > 30 cm/h. `testing.ts` har `fakeSeasonResponse` för tester.
+- npm 11 blockerar esbuilds postinstall (`npm install-scripts ls`). tsx fungerar ändå via plattformspaketet, så skriptet är medvetet inte godkänt.
+- Modellen är en parameter tills T11 låser den.

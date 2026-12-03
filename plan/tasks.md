@@ -37,7 +37,7 @@
   - Gör: `WeeklyAggregateSchema`, `SeasonRowSchema`, `ResortWeeklyFileSchema` och `DatasetMetaSchema`, `toSeasonRow` och `expandRows`, samt måtten `recentSeasons`, `powderSafety`, `medianTotalCm`, `rankResorts`, `weeklyProfile` och `topWeeks`.
   - Klart när: tester visar att en ofullständig vecka ger nämnaren N−1, att intervall över årsskiftet fungerar, att lika ratio sorteras på median och sedan namn (sv), att en period längre än tillgänglig data ger "X av N" med faktiskt N, och att `toSeasonRow` och `expandRows` är varandras inverser. (AC L1:6, L1:7)
 
-- [ ] **T8 [backend]: Open-Meteo-klient och validering**
+- [x] **T8 [backend]: Open-Meteo-klient och validering**
   - Gör: skapa workspace `scripts/data` med `openMeteo.ts` (`buildUrl` med GMT, `timeformat=unixtime`, `elevation` och `models`, samt svarsschema) och `validate.ts` med strukturella och semantiska kontroller enligt design §5. Inga nätverksanrop i testerna.
   - Klart när: tester med fejkade svar visar att negativa värden, 0 cm hela säsongen, enbart `null` och ofullständig täckning avvisas, att över 30 cm/h ger en varning, och att URL:en innehåller rätt datum (måndag v.40 − 2 dagar till söndag v.17). (AC L1:9)
 
