@@ -38,3 +38,9 @@ export const TIME_ZONE_BY_COUNTRY: Readonly<Record<Country, string>> = {
   CH: "Europe/Zurich",
   IT: "Europe/Rome",
 };
+
+/**
+ * Open-Meteo-modell för all historik. Låst efter experimentet i T11, se ADR 0002.
+ * ERA5-snöfall, med ERA5-Lands finare temperatur för nedskalning till mäthöjden.
+ */
+export const OPEN_METEO_MODEL = "era5_seamless";

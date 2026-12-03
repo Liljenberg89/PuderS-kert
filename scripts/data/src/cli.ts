@@ -1,4 +1,10 @@
-import { getResort, POWDER_THRESHOLD_CM, resorts, seasonLabel } from "@pudersakert/core";
+import {
+  getResort,
+  OPEN_METEO_MODEL,
+  POWDER_THRESHOLD_CM,
+  resorts,
+  seasonLabel,
+} from "@pudersakert/core";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -10,7 +16,6 @@ import {
   CACHE_ROOT,
   DATA_DIR,
   DEFAULT_MAX_WEIGHT_PER_DAY,
-  OPEN_METEO_MODEL,
   REPORTS_DIR,
   SEASON_COUNT,
 } from "./config";

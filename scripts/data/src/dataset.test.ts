@@ -1,9 +1,15 @@
-import { POWDER_THRESHOLD_CM, measurementElevation, resorts, timeZoneOf } from "@pudersakert/core";
+import {
+  measurementElevation,
+  OPEN_METEO_MODEL,
+  POWDER_THRESHOLD_CM,
+  resorts,
+  timeZoneOf,
+} from "@pudersakert/core";
 import { DatasetMetaSchema, ResortWeeklyFileSchema } from "@pudersakert/core/schemas";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { DATA_DIR, OPEN_METEO_MODEL } from "./config";
+import { DATA_DIR } from "./config";
 
 const weeklyDir = path.join(DATA_DIR, "weekly");
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"));

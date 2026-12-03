@@ -50,7 +50,7 @@
   - Gör: `aggregate.ts` (cache → core → `SeasonRow`), `write.ts` (deterministisk serialisering med en säsong per rad, skrivning via tmp-katalog, `generatedAt` bara vid ändring), `report.ts` (10/15/20/25 cm, `gridElevation`), `--report-only` och `dataset.test.ts` enligt design §5.
   - Klart när: tester visar att utdatan är stabil vid omkörning och att inget skrivs vid valideringsfel. `dataset.test.ts` hoppar över tyst bara om `data/` saknas helt. (AC L1:8, L1:9, L1:12)
 
-- [ ] **T11 [backend]: Experiment med höjd och modell, lås modellen**
+- [x] **T11 [backend]: Experiment med höjd och modell, lås modellen**
   - Gör: kör 3 orter (t.ex. Åre, St. Anton, Chamonix) × 1 säsong × `elevation` ∈ {nan, dal, mitt, topp} × modellkandidater. Jämför snöfall och puderdagar. Lås modellen i core och i `meta.json`, och skriv ADR 0002 (Open-Meteo-hämtning: modell, UTC, ett anrop per ort × säsong, viktbudget).
   - Klart när: ADR 0002 finns med resultatet och modellen är låst. (AC L1:10)
   - Interaktiv: ja

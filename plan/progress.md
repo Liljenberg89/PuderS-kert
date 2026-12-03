@@ -70,3 +70,11 @@
 - `npm run data:build` bygger `data/` och skriver rapporten till `.cache/reports/` när hämtningen är klar. `--report-only` gör bara rapporten från cachen.
 - `dataset.test.ts` hoppar över tyst bara om `data/` saknas helt.
 - Tillägg till T9 enligt design §5: minst 1 s mellan anrop (`MIN_INTERVAL_MS`).
+
+## T11: Experiment med höjd och modell (2026-12-04)
+
+- Körde `npm run data:experiment` (Åre, St. Anton, Chamonix × 2023/24 × {nan, dal, mitt, topp} × {era5, era5_land, era5_seamless}, 36 anrop med cirka 550 i vikt). Resultaten finns i ADR 0002.
+- Modellen är låst till `era5_seamless` (`OPEN_METEO_MODEL` har flyttat från `scripts/data/src/config.ts` till core). Mäthöjden förblir mitthöjd. `era5_land` saknar snöfall.
+- Insikter: höjden minskar bara snöfallet under cellhöjden. ERA5 jämnar ut dumpar, och Åre fick 0 puderdagar vid 15 cm hela säsongen 2023/24. Gränsen kalibreras därför i T12.
+- `gridElevation` blir lika med begärd höjd (Open-Meteo ekar den). Det är dokumenterat som en begränsning i ADR 0002.
+- Experimentets svar för mitthöjd och `era5_seamless` ligger i cachen och återanvänds i T12.
