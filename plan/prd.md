@@ -28,7 +28,7 @@ Svenska skidåkare som planerar en resa veckor eller månader i förväg vill ve
 
 1. Som skidåkare med given vecka vill jag välja vecka (eller v.8–9) och se orterna rankade efter pudersäkerhet, så att jag kan välja ort.
 2. Som skidåkare vill jag filtrera på land och period (5/10/20 säsonger), så att jag bara ser relevanta orter och kan välja mellan senare trend och stabila siffror.
-3. Som skidåkare med favoritorter vill jag kunna visa bara mina favoriter, så att jag ser vilken av *mina* orter som är bäst den veckan.
+3. Som skidåkare med favoritorter vill jag kunna visa bara mina favoriter, så att jag ser vilken av _mina_ orter som är bäst den veckan.
 4. Som skidåkare med given ort vill jag se pudersäkerhet för varje vecka under säsongen och de tre bästa veckorna, så att jag kan välja när jag ska åka.
 5. Som skidåkare vill jag jämföra två orter vecka för vecka i samma diagram.
 6. Som skidåkare vill jag kunna dela en länk som återskapar exakt mina val.
@@ -41,14 +41,14 @@ Inga databaser. Data finns i tre former. Exakt format och scheman finns i `plan/
 
 ### Ort (`packages/core`, handskriven, en enda fil, valideras med zod)
 
-| Fält | Typ | Krav |
-|------|-----|------|
-| `id` | string (slug) | Obligatoriskt, unikt, används i URL:en. **Får aldrig ändras.** |
-| `name` | string | Obligatoriskt |
-| `country` | `"SE" \| "NO" \| "AT" \| "FR" \| "CH" \| "IT"` | Obligatoriskt |
-| `region` | string | Obligatoriskt, t.ex. "Jämtland", "Tyrolen" |
-| `lat`, `lon` | number | Obligatoriskt. Ska peka på skidområdet, inte på närmaste tätort. |
-| `baseElevation`, `topElevation` | number (m ö.h.) | Obligatoriskt, `topElevation > baseElevation` |
+| Fält                            | Typ                                            | Krav                                                             |
+| ------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
+| `id`                            | string (slug)                                  | Obligatoriskt, unikt, används i URL:en. **Får aldrig ändras.**   |
+| `name`                          | string                                         | Obligatoriskt                                                    |
+| `country`                       | `"SE" \| "NO" \| "AT" \| "FR" \| "CH" \| "IT"` | Obligatoriskt                                                    |
+| `region`                        | string                                         | Obligatoriskt, t.ex. "Jämtland", "Tyrolen"                       |
+| `lat`, `lon`                    | number                                         | Obligatoriskt. Ska peka på skidområdet, inte på närmaste tätort. |
+| `baseElevation`, `topElevation` | number (m ö.h.)                                | Obligatoriskt, `topElevation > baseElevation`                    |
 
 Mäthöjden är härledd: `round((baseElevation + topElevation) / 2)`. Tidszonen är härledd från `country` (`TIME_ZONE_BY_COUNTRY`), så inget eget fält behövs.
 
@@ -62,14 +62,14 @@ Timvärden för snöfall i cm från Open-Meteos archive-API per ort och säsong,
 
 Lagras som en fil per ort i kolumnformat (`data/weekly/<id>.json`) plus `data/meta.json`, enligt `formatVersion: 1`. `data/` är en vanlig katalog och ingen workspace. Logiskt innehåll per ort × säsong × vecka:
 
-| Fält | Betydelse |
-|------|-----------|
-| `season` | t.ex. `"2024/25"` (start v.40 2024, slut v.17 2025) |
-| `week` | ISO-vecka i v.40–52 eller v.1–17. Vecka 53 slås ihop med vecka 52. |
+| Fält         | Betydelse                                                               |
+| ------------ | ----------------------------------------------------------------------- |
+| `season`     | t.ex. `"2024/25"` (start v.40 2024, slut v.17 2025)                     |
+| `week`       | ISO-vecka i v.40–52 eller v.1–17. Vecka 53 slås ihop med vecka 52.      |
 | `powderDays` | antal dagar i veckan då en puderdag inträffade (se Kantfall och regler) |
-| `max24hCm` | största snöfallet under 24 timmar i följd |
-| `totalCm` | summa nysnö under veckan |
-| `complete` | `false` om timdata saknas för veckan |
+| `max24hCm`   | största snöfallet under 24 timmar i följd                               |
+| `totalCm`    | summa nysnö under veckan                                                |
+| `complete`   | `false` om timdata saknas för veckan                                    |
 
 Storlek: 40 orter × 30 veckor × 20 säsonger, cirka 24 000 rader. Det ska rymmas i några hundra kB okomprimerat.
 
@@ -86,22 +86,22 @@ Inga roller och ingen inloggning. Allt innehåll är publikt och läsbart. Favor
 
 Inget HTTP-API i v1. Kontraktet är de funktioner och scheman som `packages/core` exporterar, och de används av både dataskriptet och webben. Signaturerna finns i `plan/design.md` (avsnitt 3).
 
-| Del | Innehåll |
-|-----|----------|
-| zod-scheman | `ResortSchema`, `ResortListSchema`, `WeeklyAggregateSchema`, `SeasonRowSchema`, `ResortWeeklyFileSchema`, `DatasetMetaSchema`; svarsschema för Open-Meteo (bara i skriptet) |
-| Säsong och vecka | ISO-vecka från datum, säsongsetikett, säsongens veckor v.40–17, vecka 53 → 52 |
-| Puderdagar | timserie → puderdagar per vecka (rullande 24 timmar) |
-| Mått | pudersäkerhet och median-cm för ort + veckointervall + period, ranking av orter |
+| Del              | Innehåll                                                                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| zod-scheman      | `ResortSchema`, `ResortListSchema`, `WeeklyAggregateSchema`, `SeasonRowSchema`, `ResortWeeklyFileSchema`, `DatasetMetaSchema`; svarsschema för Open-Meteo (bara i skriptet) |
+| Säsong och vecka | ISO-vecka från datum, säsongsetikett, säsongens veckor v.40–17, vecka 53 → 52                                                                                               |
+| Puderdagar       | timserie → puderdagar per vecka (rullande 24 timmar)                                                                                                                        |
+| Mått             | pudersäkerhet och median-cm för ort + veckointervall + period, ranking av orter                                                                                             |
 
 Dataskriptet: `npm run data:build`
 
-| Beteende | Krav |
-|----------|------|
-| Fullständig hämtning | 20 avslutade säsonger för alla orter |
-| Återupptagning | Cachar rådata per ort och säsong och hämtar bara det som saknas |
-| Tempo | Viktbudget under 90 % av gränserna per minut, timme och dygn, sparad mellan körningar. Exponentiell backoff vid 429 och 5xx. Avslutar snyggt när dygnsgränsen nås. |
-| Validering | zod på Open-Meteos svar. Avbryter med rapport vid orimliga data (negativa värden, 0 cm hela säsongen) och skriver inget. |
-| Kalibreringsrapport | Skriver ut hur ofta puderdagsgränsen nås per ort |
+| Beteende             | Krav                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Fullständig hämtning | 20 avslutade säsonger för alla orter                                                                                                                               |
+| Återupptagning       | Cachar rådata per ort och säsong och hämtar bara det som saknas                                                                                                    |
+| Tempo                | Viktbudget under 90 % av gränserna per minut, timme och dygn, sparad mellan körningar. Exponentiell backoff vid 429 och 5xx. Avslutar snyggt när dygnsgränsen nås. |
+| Validering           | zod på Open-Meteos svar. Avbryter med rapport vid orimliga data (negativa värden, 0 cm hela säsongen) och skriver inget.                                           |
+| Kalibreringsrapport  | Skriver ut hur ofta puderdagsgränsen nås per ort                                                                                                                   |
 
 ## UI
 
@@ -177,6 +177,7 @@ PRD:n har fler än 15 acceptanskriterier och delas därför i fyra leveranser so
 ## Acceptanskriterier
 
 ### Leverans 1: grund och data
+
 - [ ] Nuvarande version är committad på `main` och taggad `v1-legacy`.
 - [ ] Repot är npm workspaces med `apps/web`, `packages/core` och `scripts/data`. `npm run check` kör unicode-kontroll, formatkontroll, typecheck, lint och test i alla.
 - [ ] Ortfilen innehåller 40 orter som valideras av `ResortSchema`. Ett test säkerställer unika `id` och `topElevation > baseElevation`.
@@ -191,6 +192,7 @@ PRD:n har fler än 15 acceptanskriterier och delas därför i fyra leveranser so
 - [ ] Kalibreringsrapporten är granskad och gränsen bekräftad eller justerad.
 
 ### Leverans 2: webb
+
 - [ ] `ui-designer`:s skisser och designtokens är godkända av användaren.
 - [ ] Startsidan: med `?v=9&land=AT` visas bara österrikiska orter, sorterade efter pudersäkerhet och sedan median-cm.
 - [ ] Startsidan: att ladda om en URL med valda filter återskapar samma vy.
@@ -201,6 +203,7 @@ PRD:n har fler än 15 acceptanskriterier och delas därför i fyra leveranser so
 - [ ] Om-sidan förklarar puderdag, pudersäkerhet, mäthöjd och ERA5:s begränsningar och anger Open-Meteo som källa.
 
 ### Leverans 3: SEO och tillgänglighet
+
 - [ ] Bygget producerar förrenderad HTML för `/`, `/om` och alla 40 `/skidort/:id`, var och en med unik `<title>`, beskrivning och JSON-LD på ortsidorna.
 - [ ] `sitemap.xml` genereras från ortlistan och innehåller alla 42 sidor.
 - [ ] Byggd sajt gör inga anrop till andra domäner (kontrolleras i bygget eller med Playwright).
@@ -208,6 +211,7 @@ PRD:n har fler än 15 acceptanskriterier och delas därför i fyra leveranser so
 - [ ] Startsida och ortsida fungerar utan horisontell scroll på 360 px bredd.
 
 ### Leverans 4: driftsättning och städning
+
 - [ ] Sajten är driftsatt som statisk sajt.
 - [ ] `backend/` och `frontend/` är borttagna. `CLAUDE.md` och README beskriver den nya strukturen, och avvikelsen från standarden finns som ADR.
 

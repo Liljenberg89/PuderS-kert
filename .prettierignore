@@ -1,0 +1,47 @@
+# v1, tas bort i T23
+backend/
+frontend/
+
+# Genererat
+data/
+.cache/
+package-lock.json
+**/dist/
+**/build/
+**/.react-router/
+
+# >>> claude-standard (hanteras av install.sh)
+.claude/agents/agent-granskare.md
+.claude/agents/architect.md
+.claude/agents/backend.md
+.claude/agents/database.md
+.claude/agents/devops.md
+.claude/agents/frontend.md
+.claude/agents/reviewer.md
+.claude/agents/security.md
+.claude/agents/test-writer.md
+.claude/agents/ui-designer.md
+.claude/hooks/format-file.mjs
+.claude/hooks/guard-bash.mjs
+.claude/hooks/lib.mjs
+.claude/hooks/protect-files.mjs
+.claude/hooks/quality-gate.mjs
+.claude/hooks/session-context.mjs
+.claude/rules/standard/backend.md
+.claude/rules/standard/frontend.md
+.claude/rules/standard/general.md
+.claude/rules/standard/testing.md
+.claude/settings.json
+.claude/skills/grill-me/SKILL.md
+.claude/skills/implement-task/SKILL.md
+.claude/skills/prd-to-tasks/SKILL.md
+.claude/skills/review-branch/SKILL.md
+.claude/skills/scaffold-project/SKILL.md
+.claude/skills/scaffold-project/references/structure.md
+.claude/skills/security-check/SKILL.md
+.claude/skills/write-adr/SKILL.md
+.claude/skills/write-prd/SKILL.md
+plan/prompt.md
+scripts/check-hidden-unicode.mjs
+scripts/ralph.sh
+# <<< claude-standard

@@ -13,7 +13,7 @@
   - Klart när: `git tag` visar `v1-legacy` och arbetsträdet är rent. (AC L1:1)
   - Interaktiv: ja
 
-- [ ] **T2 [devops]: Workspaces-skelett med verktyg**
+- [x] **T2 [devops]: Workspaces-skelett med verktyg**
   - Gör: rot-`package.json` med workspaces `apps/web`, `packages/core` och `scripts/data`, plus rot-skripten i design §1. Lägg till delad `tsconfig.base.json`, flat ESLint-config, Prettier med `.prettierignore` (`data/`, `.cache/`) och Vitest med `test.projects`. Skapa `packages/core` med `src/index.ts` och ett första test (t.ex. `SEASON_WEEKS` har 30 veckor i rätt ordning). Uteslut gamla `backend/` och `frontend/` från lint, format och typecheck tills de tas bort. Lägg `.cache/` i `.gitignore`. Uppdatera CI till `npm ci` + `npm run check`.
   - Klart när: `npm run check` kör unicode, format, typecheck, lint och test, och är grönt. (AC L1:2)
 

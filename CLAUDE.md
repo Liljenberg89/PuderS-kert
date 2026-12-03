@@ -42,11 +42,15 @@ Vill du bryta mot en regel? Säg det och fråga först.
 ## Lokalt
 
 ```bash
-npm run install:all                # första gången
-cd backend && npm run dev          # API på :3000
-cd frontend && npm run dev         # Vite, proxar /api till backend
-npm run check                      # från roten: unicode, typecheck, lint
+npm install                        # v2-workspaces (packages/core m.fl.)
+npm run check                      # unicode, format, typecheck, lint, test (bara v2, inte backend/ och frontend/)
+
+# Gamla v1 (tas bort i T23), egna node_modules:
+cd backend && npm ci && npm run dev     # API på :3000
+cd frontend && npm ci && npm run dev    # Vite, proxar /api till backend
 ```
+
+`npx --no <verktyg>` kör inte verktyget med npm 11 här (skriver bara ut npm-versionen). Använd npm-skript eller `./node_modules/.bin/<verktyg>`.
 
 ## Lärdomar
 

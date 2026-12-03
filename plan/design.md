@@ -17,23 +17,23 @@ data/                   genererad, committad (ingen workspace)
 .cache/open-meteo/      gitignored
 ```
 
-| Paket | Beroenden | Not |
-|---|---|---|
-| `@pudersakert/core` | `zod` | Inget byggsteg. `exports`: `"."` → `./src/index.ts` (utan zod: typer, konstanter, funktioner, ortlistan), `"./schemas"` → `./src/schemas.ts` (zod). Webben importerar bara `"."`, så zod hamnar inte i klientbunten. Typerna kommer från `z.infer` och re-exporteras som `export type`. |
-| `@pudersakert/data-scripts` | `@pudersakert/core`, `zod`; dev: `tsx` | Inbyggd `fetch` och `node:util parseArgs`. |
-| `@pudersakert/web` | `react`, `react-dom`, `react-router` (+ `@react-router/node` om det krävs med `ssr:false`); dev: `@react-router/dev`, `vite` | Diagrammet byggs som egen SVG, utan recharts. Det slutliga valet görs med `ui-designer`. |
-| rot (dev) | `typescript`, `vitest`, `eslint` + `typescript-eslint`, `prettier`, `@testing-library/react`, `jsdom` | En flat ESLint-config. Vitest med `test.projects`. |
+| Paket                       | Beroenden                                                                                                                    | Not                                                                                                                                                                                                                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@pudersakert/core`         | `zod`                                                                                                                        | Inget byggsteg. `exports`: `"."` → `./src/index.ts` (utan zod: typer, konstanter, funktioner, ortlistan), `"./schemas"` → `./src/schemas.ts` (zod). Webben importerar bara `"."`, så zod hamnar inte i klientbunten. Typerna kommer från `z.infer` och re-exporteras som `export type`. |
+| `@pudersakert/data-scripts` | `@pudersakert/core`, `zod`; dev: `tsx`                                                                                       | Inbyggd `fetch` och `node:util parseArgs`.                                                                                                                                                                                                                                              |
+| `@pudersakert/web`          | `react`, `react-dom`, `react-router` (+ `@react-router/node` om det krävs med `ssr:false`); dev: `@react-router/dev`, `vite` | Diagrammet byggs som egen SVG, utan recharts. Det slutliga valet görs med `ui-designer`.                                                                                                                                                                                                |
+| rot (dev)                   | `typescript`, `vitest`, `eslint` + `typescript-eslint`, `prettier`, `@testing-library/react`, `jsdom`                        | En flat ESLint-config. Vitest med `test.projects`.                                                                                                                                                                                                                                      |
 
-| Rot-skript | Innehåll |
-|---|---|
-| `dev` | `npm run dev -w @pudersakert/web` |
-| `build` | `npm run build -w @pudersakert/web` |
-| `typecheck` | `npm run typecheck --workspaces --if-present` |
-| `lint` | `eslint .` |
-| `test` | `vitest run` |
-| `format:check` | `prettier --check .` (`data/` ligger i `.prettierignore`) |
-| `check` | `check:unicode && format:check && typecheck && lint && test` |
-| `data:build` | `npm run build -w @pudersakert/data-scripts --` |
+| Rot-skript     | Innehåll                                                     |
+| -------------- | ------------------------------------------------------------ |
+| `dev`          | `npm run dev -w @pudersakert/web`                            |
+| `build`        | `npm run build -w @pudersakert/web`                          |
+| `typecheck`    | `npm run typecheck --workspaces --if-present`                |
+| `lint`         | `eslint .`                                                   |
+| `test`         | `vitest run`                                                 |
+| `format:check` | `prettier --check .` (`data/` ligger i `.prettierignore`)    |
+| `check`        | `check:unicode && format:check && typecheck && lint && test` |
+| `data:build`   | `npm run build -w @pudersakert/data-scripts --`              |
 
 **Webben läser `data/` med statisk import vid bygget** via `import.meta.glob(".../data/weekly/*.json", { eager: true, import: "default" })` plus `meta.json`, i `apps/web/app/lib/dataset.ts`. Startsidan och jämförelsen behöver all data. Med statisk import blir det en enda hashad chunk som cachas, och prerender och klient läser samma data synkront. Kostnaden är cirka 50–70 kB gzip.
 
@@ -63,9 +63,15 @@ Bortvalt: fetch av statiska filer, som ger laddningstillstånd och problem vid h
   "generatedAt": "2026-12-05T10:12:00Z",
   "powderThresholdCm": 15,
   "seasons": ["2006/07", "…", "2025/26"],
-  "source": { "provider": "Open-Meteo", "endpoint": "https://archive-api.open-meteo.com/v1/archive",
-              "model": "<låses efter experiment>", "variable": "snowfall", "unit": "cm",
-              "license": "CC BY 4.0", "attributionUrl": "https://open-meteo.com/" },
+  "source": {
+    "provider": "Open-Meteo",
+    "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+    "model": "<låses efter experiment>",
+    "variable": "snowfall",
+    "unit": "cm",
+    "license": "CC BY 4.0",
+    "attributionUrl": "https://open-meteo.com/"
+  },
   "elevationRule": "round((baseElevation + topElevation) / 2)"
 }
 ```
@@ -184,17 +190,20 @@ Cache:
 Tempo: ett glidande viktkonto från `usage.json` håller anropen under 90 % av gränserna 600/min, 5 000/h och `--max-weight`/dygn. Minst 1 s mellan anrop.
 
 Backoff:
+
 - **429:** `Retry-After` om den finns, annars 30 s × 2ⁿ, högst 6 försök.
 - **Dygnsgräns nådd:** skriptet avslutar med "X av 800 hämtade, kör igen i morgon".
 - **5xx:** samma backoff som vid 429.
 - **Andra 4xx:** avbryt med rapport.
 
 Validering:
+
 - **Struktur:** zod, `utc_offset_seconds === 0`, enheten `cm`, sammanhängande `time`.
 - **Semantik:** negativa värden, 0 cm hela säsongen, bara `null`, eller en serie som inte täcker säsongen ger exit 1 och inget skrivs. Över 30 cm/h ger en varning.
 - **Skrivning:** sker först när alla 40 × 20 är godkända, via en tmp-katalog som ersätter `data/weekly/`.
 
 Kalibreringsrapporten visar per ort, för gränserna 10/15/20/25 cm:
+
 - median antal puderdagar per säsong
 - andel veckor med ≥ 1 puderdag
 - andel säsonger med ≥ 1 puderdag i v.8

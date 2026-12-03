@@ -144,3 +144,6 @@ vite.config.ts.timestamp-*
 plan/ralph.log
 .claude/settings.local.json
 .claude/settings.json.bak
+
+# Dataskriptets cache (Open-Meteo-rådata)
+.cache/

@@ -1,13 +1,27 @@
 {
   "name": "pudersakert",
   "private": true,
-  "description": "Root-skript för PuderSäkert. backend/ och frontend/ har egna package.json (inga workspaces).",
+  "type": "module",
+  "description": "PuderSäkert v2. Se plan/prd.md och plan/design.md.",
+  "workspaces": [
+    "packages/core"
+  ],
   "scripts": {
-    "install:all": "npm ci --prefix backend && npm ci --prefix frontend",
-    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
-    "lint": "npm run lint --prefix frontend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
     "check:unicode": "node scripts/check-hidden-unicode.mjs",
-    "check": "npm run check:unicode && npm run typecheck && npm run lint",
-    "build": "npm run build --prefix backend && npm run build --prefix frontend"
+    "check": "npm run check:unicode && npm run format:check && npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }

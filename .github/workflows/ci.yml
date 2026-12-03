@@ -1,6 +1,5 @@
 # Körs på varje pull request och push till main.
-# Samma kommandon som lokalt: npm run install:all → npm run check → npm run build.
-# PuderSäkert har inga workspaces: backend/ och frontend/ installeras var för sig.
+# Samma kommandon som lokalt: npm ci → npm run check → npm run build.
 name: CI
 
 on:
@@ -29,12 +28,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
 
       - name: Installera beroenden
-        run: npm run install:all
+        run: npm ci
 
       - name: Dolda Unicode-tecken
         run: node scripts/check-hidden-unicode.mjs
@@ -46,9 +42,7 @@ jobs:
         run: npm run build --if-present
 
       - name: Säkerhetsgranskning av beroenden
-        run: |
-          npm audit --omit=dev --audit-level=high --prefix backend
-          npm audit --omit=dev --audit-level=high --prefix frontend
+        run: npm audit --omit=dev --audit-level=high
 
   # Avkommentera när projektet har Playwright-tester (npm run e2e).
   # e2e:
