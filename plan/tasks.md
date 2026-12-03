@@ -8,7 +8,7 @@
 
 ## Leverans 1: grund och data
 
-- [ ] **T1 [devops]: Spara gamla versionen som v1-legacy**
+- [x] **T1 [devops]: Spara gamla versionen som v1-legacy**
   - Gör: committa de pågående ändringarna (cacheWarmer, OG-bild, robots, sitemap m.m.) på `main`, merga in `chore/claude-standard` och tagga `v1-legacy`. Skapa sedan `feat/v2-grund` från `main`.
   - Klart när: `git tag` visar `v1-legacy` och arbetsträdet är rent. (AC L1:1)
   - Interaktiv: ja
