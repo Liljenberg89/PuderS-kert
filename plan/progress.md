@@ -56,3 +56,10 @@
 - `validate.ts`: `validateSeason` med fel för täckning, bara null, negativa värden och 0 cm hela säsongen, samt varning vid > 30 cm/h. `testing.ts` har `fakeSeasonResponse` för tester.
 - npm 11 blockerar esbuilds postinstall (`npm install-scripts ls`). tsx fungerar ändå via plattformspaketet, så skriptet är medvetet inte godkänt.
 - Modellen är en parameter tills T11 låser den.
+
+## T9: Hämtning med cache, budget och återupptagning (2026-12-03)
+
+- `scripts/data/src`: `plan.ts` (`targetSeasons`, `estimateWeight`, `planJobs` ger 800 jobb och vikt 12 174), `budget.ts` (glidande viktkonto under 90 % av 600/min, 5 000/h och `--max-weight`/dygn, Infinity vid väntan över en timme), `cache.ts` (`<id>/<år>-<hash8>.json`, atomisk skrivning, `usage.json`, lås), `fetchSeason.ts` (backoff och `QuotaExceededError`), `runFetch.ts` (testbar körning) samt `config.ts` och `cli.ts`. Rotskriptet heter `npm run data:build` (`--dry-run`, `--max-weight`, `--refetch=<id>[:<år>]`).
+- Modellen är preliminärt `era5_seamless` i `config.ts` och låses i T11. Byte av modell ger nya cachefiler, eftersom modellen ingår i hashen.
+- Säkerhetsgranskning (`security`): inget kritiskt eller högt. Rättat: tak för Retry-After (stoppar i stället för att sova), timgränsen stoppar som dygnsgränsen, varje försök räknas i budgeten innan anropet, en trasig cachefil räknas som cachemiss, en oläslig `usage.json` avbryter i stället för att nollställa budgeten, framtida tidsstämplar rensas, nätverksfel försöks igen, API-text kortas och rensas från kontrolltecken innan den loggas, `redirect: "error"`, tak på 8 000 timmar i svaret, tmp-filer städas och ett lås hindrar samtidiga körningar.
+- **Öppen fråga till T11/T12 (ADR 0002):** ska skriptet köras i GitHub Actions? I så fall krävs att cachen sparas (`actions/cache`), och gränsen per IP delas med andra på GitHubs runners. Förslag: kör den första hämtningen lokalt och kör bara den årliga uppdateringen (ca 620 i vikt) i CI.

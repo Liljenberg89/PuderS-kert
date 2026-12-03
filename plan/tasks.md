@@ -41,7 +41,7 @@
   - Gör: skapa workspace `scripts/data` med `openMeteo.ts` (`buildUrl` med GMT, `timeformat=unixtime`, `elevation` och `models`, samt svarsschema) och `validate.ts` med strukturella och semantiska kontroller enligt design §5. Inga nätverksanrop i testerna.
   - Klart när: tester med fejkade svar visar att negativa värden, 0 cm hela säsongen, enbart `null` och ofullständig täckning avvisas, att över 30 cm/h ger en varning, och att URL:en innehåller rätt datum (måndag v.40 − 2 dagar till söndag v.17). (AC L1:9)
 
-- [ ] **T9 [backend]: Hämtning med cache, budget och återupptagning**
+- [x] **T9 [backend]: Hämtning med cache, budget och återupptagning**
   - Gör: `plan.ts`, `budget.ts` (glidande viktkonto, injicerad klocka), `cache.ts` (`<id>/<år>-<hash8>.json`, atomisk skrivning, `usage.json`), `fetchSeason` med backoff (429 med `Retry-After`, 5xx, dygnsgräns) och `cli.ts` med `--dry-run`, `--max-weight` och `--refetch`.
   - Klart när: tester visar att budgeten väntar när gränsen nås, att cachade nycklar inte hämtas igen och att ändrade parametrar ger ny hash. `npm run data:build -- --dry-run` skriver ut 800 jobb och cirka 12 200 i vikt. (AC L1:8)
   - Säkerhetsgranskning: ja

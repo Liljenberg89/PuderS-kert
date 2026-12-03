@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "check:unicode": "node scripts/check-hidden-unicode.mjs",
-    "check": "npm run check:unicode && npm run format:check && npm run typecheck && npm run lint && npm test"
+    "check": "npm run check:unicode && npm run format:check && npm run typecheck && npm run lint && npm test",
+    "data:build": "tsx scripts/data/src/cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

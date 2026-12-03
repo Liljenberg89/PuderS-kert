@@ -8,6 +8,8 @@ const HOUR_S = 3600;
 /** Dagar före måndag v.40 som hämtas, för återblicken i 24-timmarsfönstren och UTC-förskjutningen. */
 export const LEAD_DAYS = 2;
 
+const MAX_HOURS = 8000;
+
 export interface SeasonRequest {
   lat: number;
   lon: number;
@@ -47,8 +49,9 @@ export const OpenMeteoArchiveResponseSchema = z
     timezone: z.string(),
     hourly_units: z.object({ time: z.literal("unixtime"), snowfall: z.literal("cm") }),
     hourly: z.object({
-      time: z.array(z.number().int()).min(1),
-      snowfall: z.array(z.number().nullable()),
+      // En säsong är ca 5 100 timmar. Taket skyddar mot orimligt stora svar.
+      time: z.array(z.number().int()).min(1).max(MAX_HOURS),
+      snowfall: z.array(z.number().nullable()).max(MAX_HOURS),
     }),
   })
   .refine((r) => r.hourly.time.length === r.hourly.snowfall.length, {
