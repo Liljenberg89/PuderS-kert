@@ -14,3 +14,10 @@
 - Konfiguration: `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`, Bundler-resolution, noEmit), flat `eslint.config.js`, Prettier med `endOfLine: auto` (git konverterar till CRLF på Windows), och `vitest.config.ts` med `projects: ["packages/*"]`. Paket under `scripts/` och `apps/` läggs till i `projects` när de skapas.
 - `backend/`, `frontend/`, `data/`, `.cache/` och `.claude/` är undantagna från lint och format. CI kör `npm ci` + `npm run check` i roten.
 - `npx --no <verktyg>` fungerar inte här: det skriver bara ut npm-versionen. Använd npm-skript eller `./node_modules/.bin/`.
+
+## T3: Ortdata, 40 orter med schema (2026-12-03)
+
+- `packages/core`: `schemas.ts` (`ResortSchema`, `ResortListSchema`, typen `Resort`), `resorts.ts` (40 orter), `resort.ts` (`measurementElevation`, `timeZoneOf`, `getResort`) och `COUNTRIES`/`TIME_ZONE_BY_COUNTRY` i `constants.ts`. Exporten `./schemas` är tillagd. zod 4 är beroende i core.
+- Höjdregel: `baseElevation` = huvudbyns dalstation och `topElevation` = högsta liftstationen, i första hand enligt skiresort.info (uppslaget 2026-12-03). Fem värden är markerade `OSÄKER` i koden: Lech-Zürs, Chamonix, Val d'Isère, Canazei och La Thuile. Kontrollera dem gärna före T12, eftersom ändrad höjd ger ny hämtning.
+- Koordinaterna för de 30 gamla orterna är behållna (Sälen och Vemdalen flyttade till Lindvallen och Vemdalsskalet). De 10 nya är satta till liftbasen i huvudbyn. ERA5:s rutnät (9–25 km) gör fel på någon kilometer obetydliga.
+- En ESLint-regel stoppar import av `zod` och värde-import från `./schemas` i `packages/core/src` utanför `schemas.ts` och tester, så att huvudingången hålls fri från zod.

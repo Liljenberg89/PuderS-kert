@@ -17,7 +17,7 @@
   - Gör: rot-`package.json` med workspaces `apps/web`, `packages/core` och `scripts/data`, plus rot-skripten i design §1. Lägg till delad `tsconfig.base.json`, flat ESLint-config, Prettier med `.prettierignore` (`data/`, `.cache/`) och Vitest med `test.projects`. Skapa `packages/core` med `src/index.ts` och ett första test (t.ex. `SEASON_WEEKS` har 30 veckor i rätt ordning). Uteslut gamla `backend/` och `frontend/` från lint, format och typecheck tills de tas bort. Lägg `.cache/` i `.gitignore`. Uppdatera CI till `npm ci` + `npm run check`.
   - Klart när: `npm run check` kör unicode, format, typecheck, lint och test, och är grönt. (AC L1:2)
 
-- [ ] **T3 [backend]: Ortdata, 40 orter med schema**
+- [x] **T3 [backend]: Ortdata, 40 orter med schema**
   - Gör: i `packages/core` skapas `schemas.ts` med `ResortSchema` och `ResortListSchema`, `resorts.ts` med de 40 orterna (inklusive `region`, `baseElevation`, `topElevation` och kontrollerade koordinater för skidområdet), samt `measurementElevation`, `timeZoneOf`, `getResort` och `TIME_ZONE_BY_COUNTRY`. Exporten `./schemas` läggs till enligt design §1.
   - Klart när: ett test validerar listan mot `ResortListSchema` (unika id, `top > base`, 40 st), och ett test för `measurementElevation` finns. (AC L1:3)
 

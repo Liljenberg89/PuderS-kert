@@ -28,4 +28,25 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "error",
     },
   },
+  {
+    // Huvudingången i core ska vara fri från zod, så att zod inte hamnar i klientbunten.
+    // Scheman ligger i schemas.ts och importeras via "@pudersakert/core/schemas".
+    files: ["packages/core/src/**/*.ts"],
+    ignores: ["packages/core/src/schemas.ts", "packages/core/src/**/*.test.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "zod", message: "zod hör hemma i schemas.ts." }],
+          patterns: [
+            {
+              group: ["./schemas"],
+              allowTypeImports: true,
+              message: "Importera bara typer från ./schemas här.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );
