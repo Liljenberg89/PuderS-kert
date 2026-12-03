@@ -29,7 +29,7 @@
   - Gör: `WeekRange`, `makeWeekRange`, `parseWeekRange` ("8", "8-9", "51-2"), `formatWeekRange`, `weeksInRange`, `defaultWeek`, `parseHomeQuery` och `parseResortQuery`.
   - Klart när: tester visar att v.51–2 ger [51, 52, 1, 2], att ogiltiga värden faller tillbaka på standard, att `jamfor` med sig själv eller okänt id ger null, och att `defaultWeek` ger nästa vecka under säsong och 8 annars. (AC L1:7)
 
-- [ ] **T6 [backend]: Puderdagsalgoritm**
+- [x] **T6 [backend]: Puderdagsalgoritm**
   - Gör: `HourlySnowfall`, `dailySnow`, `isPowderDay` och `weeklyAggregates` enligt design §4, plus testhjälpen `hourly(...)`. Lokal tid räknas via `Intl`.
   - Klart när: tester visar att 15 cm på ett dygn ger 1, att 8 + 8 cm över midnatt ger 1, att 3 cm × 7 dygn ger 0, att 30 cm på 36 h kan ge 2, att dygn med 23 och 25 timmar hanteras, att `null` ger ett ofullständigt dygn och en ofullständig vecka, och att v.53 slås ihop med 52 (`powderDays` ≤ 14). (AC L1:4)
 

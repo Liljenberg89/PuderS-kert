@@ -151,7 +151,7 @@ Testas med tabelldrivna Vitest-tester per modul och en hjälpfunktion `hourly("2
 
 ## 4. Puderdagsalgoritmen
 
-Värdet med tidsstämpel `t` är snöfallet under `(t−1h, t]`. Ett fönster som slutar vid `t` består av de 24 timslotten fram till `t`. Fönstret hör till dygnet `D = localDate(t − 1h)`.
+Värdet med tidsstämpel `t` är snöfallet under `(t−1h, t]`. Ett fönster som slutar vid `t` består av de 24 timslotten fram till `t`. Fönstret hör till dygnet `D = localDate(t − 1h)` och räknas bara för `D` om minst hälften av fönstrets snö föll under `D` (tillagt i T6 mot dubbelräkning). Seriens första och sista dygn är alltid ofullständiga.
 
 ```
 dailySnow(series, tz):

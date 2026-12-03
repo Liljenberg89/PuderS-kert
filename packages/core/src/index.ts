@@ -2,6 +2,7 @@ export {
   COUNTRIES,
   DEFAULT_SEASON_COUNT,
   FALLBACK_WEEK,
+  POWDER_THRESHOLD_CM,
   SEASON_COUNTS,
   SEASON_WEEKS,
   TIME_ZONE_BY_COUNTRY,
@@ -29,6 +30,13 @@ export {
   type IsoDate,
   type SeasonStartYear,
 } from "./season";
+export {
+  dailySnow,
+  isPowderDay,
+  weeklyAggregates,
+  type DailySnow,
+  type HourlySnowfall,
+} from "./powder";
 export { getResort, measurementElevation, timeZoneOf } from "./resort";
 export { resorts } from "./resorts";
 export {
@@ -40,4 +48,4 @@ export {
   weeksInRange,
   type WeekRange,
 } from "./weekRange";
-export type { Resort } from "./schemas";
+export type { Resort, WeeklyAggregate } from "./schemas";

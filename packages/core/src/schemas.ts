@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COUNTRIES } from "./constants";
+import { COUNTRIES, SEASON_WEEKS } from "./constants";
 
 export const ResortSchema = z
   .object({
@@ -37,3 +37,26 @@ export const ResortListSchema = z
       seen.add(resort.id);
     });
   });
+
+/** Säsongsetikett, t.ex. "2024/25". Andra halvan måste vara året efter. */
+export const SeasonLabelSchema = z.string().refine((label) => {
+  const match = /^(\d{4})\/(\d{2})$/.exec(label);
+  return match !== null && (Number(match[1]) + 1) % 100 === Number(match[2]);
+}, "Ogiltig säsongsetikett");
+
+export const SeasonWeekSchema = z.union(
+  SEASON_WEEKS.map((week) => z.literal(week)),
+);
+
+/** Aggregat för en ort, en säsong och en vecka. */
+export const WeeklyAggregateSchema = z.object({
+  season: SeasonLabelSchema,
+  week: SeasonWeekSchema,
+  /** 0–14: v.52 kan innehålla v.53. */
+  powderDays: z.number().int().min(0).max(14),
+  max24hCm: z.number().min(0),
+  totalCm: z.number().min(0),
+  complete: z.boolean(),
+});
+
+export type WeeklyAggregate = z.infer<typeof WeeklyAggregateSchema>;

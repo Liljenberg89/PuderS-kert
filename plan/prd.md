@@ -128,7 +128,7 @@ Dataskriptet: `npm run data:build`
 
 ### Om-sidan `/om`
 
-Förklarar puderdag (≥ 15 cm på rullande 24 timmar, och en lång dump kan ge puderdag flera dygn i rad), pudersäkerhet, mäthöjd, att v.53 räknas in i v.52, och modellens begränsningar: rutnät på ca 9–25 km beroende på modell, underskattar toppar, bra för relativ ranking och inte för exakta cm. Källhänvisning till Open-Meteo enligt CC BY 4.0 med licenslänk och uppgift om att datan är bearbetad (aggregerad), samt "Innehåller modifierad Copernicus Climate Change Service-information".
+Förklarar puderdag (≥ 15 cm på rullande 24 timmar där merparten föll samma dygn, och en lång dump kan ge puderdag flera dygn i rad), pudersäkerhet, mäthöjd, att v.53 räknas in i v.52, och modellens begränsningar: rutnät på ca 9–25 km beroende på modell, underskattar toppar, bra för relativ ranking och inte för exakta cm. Källhänvisning till Open-Meteo enligt CC BY 4.0 med licenslänk och uppgift om att datan är bearbetad (aggregerad), samt "Innehåller modifierad Copernicus Climate Change Service-information".
 
 ### Design
 
@@ -139,9 +139,9 @@ Förklarar puderdag (≥ 15 cm på rullande 24 timmar, och en lång dump kan ge 
 
 ## Kantfall och regler
 
-- **Puderdag:** ett kalenderdygn (lokal tid för orten) räknas som puderdag om ett fönster på 24 timmar i följd som **slutar** det dygnet har summa ≥ `POWDER_THRESHOLD_CM`. Gränsen är 15 cm.
+- **Puderdag:** ett kalenderdygn (lokal tid för orten) räknas som puderdag om ett fönster på 24 timmar i följd som **slutar** det dygnet har summa ≥ `POWDER_THRESHOLD_CM` **och minst hälften av fönstrets snö föll samma dygn**. Gränsen är 15 cm. Hälftenregeln lades till i T6: utan den räknas en dump både samma dag och nästa morgon, också över veckogränser.
   - Fönster kan sträcka sig över midnatt och över veckogräns. En dump på 8 + 8 cm över midnatt räknas.
-  - Samma dump kan inte räknas som flera puderdagar på samma dygn. En lång dump (t.ex. 30 cm på 36 timmar) kan däremot ge puderdag två dygn i rad.
+  - Samma dump kan inte räknas som flera puderdagar på samma dygn, och en dump som helt föll ett dygn ger inte puderdag nästa dygn. En lång dump (t.ex. 30 cm på 36 timmar) kan däremot ge puderdag två dygn i rad.
   - Tid räknas i ortens lokala tid, inklusive sommartidsbyten (dygn med 23 eller 25 timmar).
   - 3 cm/dygn i 7 dygn ger 0 puderdagar.
 - **Gränsen kalibreras:** värdet 15 cm låses först efter att kalibreringsrapporten granskats. Det är en konstant i `packages/core`.
