@@ -21,3 +21,7 @@
 - Höjdregel: `baseElevation` = huvudbyns dalstation och `topElevation` = högsta liftstationen, i första hand enligt skiresort.info (uppslaget 2026-12-03). Fem värden är markerade `OSÄKER` i koden: Lech-Zürs, Chamonix, Val d'Isère, Canazei och La Thuile. Kontrollera dem gärna före T12, eftersom ändrad höjd ger ny hämtning.
 - Koordinaterna för de 30 gamla orterna är behållna (Sälen och Vemdalen flyttade till Lindvallen och Vemdalsskalet). De 10 nya är satta till liftbasen i huvudbyn. ERA5:s rutnät (9–25 km) gör fel på någon kilometer obetydliga.
 - En ESLint-regel stoppar import av `zod` och värde-import från `./schemas` i `packages/core/src` utanför `schemas.ts` och tester, så att huvudingången hålls fri från zod.
+
+## T4: Säsong och vecka (2026-12-03)
+
+- `season.ts` i core: `isoWeekOf`, `seasonOf` (v.53 → 52, v.18–39 → null), `seasonLabel`/`parseSeasonLabel`, `seasonDateRange`, `lastCompletedSeason` (söndag v.17 + 7 dagar), `seasonWeekIndex` och hjälpen `addDays`. All datumaritmetik sker i UTC på kalenderdatum (`IsoDate`), aldrig på tidpunkter.

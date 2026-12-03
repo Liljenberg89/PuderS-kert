@@ -21,7 +21,7 @@
   - Gör: i `packages/core` skapas `schemas.ts` med `ResortSchema` och `ResortListSchema`, `resorts.ts` med de 40 orterna (inklusive `region`, `baseElevation`, `topElevation` och kontrollerade koordinater för skidområdet), samt `measurementElevation`, `timeZoneOf`, `getResort` och `TIME_ZONE_BY_COUNTRY`. Exporten `./schemas` läggs till enligt design §1.
   - Klart när: ett test validerar listan mot `ResortListSchema` (unika id, `top > base`, 40 st), och ett test för `measurementElevation` finns. (AC L1:3)
 
-- [ ] **T4 [backend]: Säsong och vecka**
+- [x] **T4 [backend]: Säsong och vecka**
   - Gör: `isoWeekOf`, `seasonOf` (53 → 52, v.18–39 → null), `seasonLabel`, `parseSeasonLabel`, `seasonDateRange`, `seasonWeekIndex` och `lastCompletedSeason` (söndag v.17 + 7 dagar) i `packages/core`.
   - Klart när: tabelltester visar att 2024-12-30 → 2024/25, att v.53 räknas som 52, att v.18 → null, att 2026-12-03 ger senaste säsong 2025/26, och att `seasonDateRange` ger måndag v.40 till söndag v.17. (AC L1:5)
 
