@@ -39,3 +39,12 @@
 - **Ändring av definitionen:** ett 24-timmarsfönster räknas bara för dygnet det slutar om minst hälften av snön föll det dygnet. Utan regeln gav en dump puderdag både samma dag och nästa morgon, och en söndagsdump räknades också för nästa vecka. 8 + 8 cm över midnatt räknas fortfarande. PRD och design är uppdaterade.
 - `max24hCm` per dygn och vecka följer samma regel, alltså största 24-timmarsfönstret som "ägs" av dygnet.
 - Seriens första och sista lokala dygn är alltid ofullständiga. Skriptet hämtar 2 dagars marginal före v.40 och till söndag v.17 i UTC, så säsongens dygn påverkas inte.
+
+## T7: Dataformat v1 och mått (2026-12-03)
+
+- `schemas.ts`: `SeasonRowSchema`, `ResortWeeklyFileSchema` (formatVersion 1, veckor i säsongsordning, sorterade och unika säsonger) och `DatasetMetaSchema`. `DATA_FORMAT_VERSION = 1` finns i constants.
+- `dataFormat.ts`: `toSeasonRow` (cm avrundas till heltal) och `expandRows`.
+- `metrics.ts`: `recentSeasons`, `powderSafety`, `medianTotalCm`, `rankResorts`, `weeklyProfile` och `topWeeks`.
+  - Ofullständiga veckor utesluter säsongen ur både täljare och nämnare för intervall som innehåller veckan. `ratio` är null när ingen säsong kan bedömas, och de orterna hamnar sist.
+  - Sorteringen vid lika värden: median fallande, sedan namn med `Intl.Collator("sv")` för orter, och säsongsordning för veckor.
+- Leverans 1:s rena logik är klar (T3–T7). Nästa är T8 (`scripts/data`), som kräver ny workspace och `tsx`.

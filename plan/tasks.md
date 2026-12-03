@@ -33,7 +33,7 @@
   - Gör: `HourlySnowfall`, `dailySnow`, `isPowderDay` och `weeklyAggregates` enligt design §4, plus testhjälpen `hourly(...)`. Lokal tid räknas via `Intl`.
   - Klart när: tester visar att 15 cm på ett dygn ger 1, att 8 + 8 cm över midnatt ger 1, att 3 cm × 7 dygn ger 0, att 30 cm på 36 h kan ge 2, att dygn med 23 och 25 timmar hanteras, att `null` ger ett ofullständigt dygn och en ofullständig vecka, och att v.53 slås ihop med 52 (`powderDays` ≤ 14). (AC L1:4)
 
-- [ ] **T7 [backend]: Dataformat v1 och mått**
+- [x] **T7 [backend]: Dataformat v1 och mått**
   - Gör: `WeeklyAggregateSchema`, `SeasonRowSchema`, `ResortWeeklyFileSchema` och `DatasetMetaSchema`, `toSeasonRow` och `expandRows`, samt måtten `recentSeasons`, `powderSafety`, `medianTotalCm`, `rankResorts`, `weeklyProfile` och `topWeeks`.
   - Klart när: tester visar att en ofullständig vecka ger nämnaren N−1, att intervall över årsskiftet fungerar, att lika ratio sorteras på median och sedan namn (sv), att en period längre än tillgänglig data ger "X av N" med faktiskt N, och att `toSeasonRow` och `expandRows` är varandras inverser. (AC L1:6, L1:7)
 

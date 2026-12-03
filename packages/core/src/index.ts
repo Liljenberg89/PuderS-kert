@@ -1,5 +1,6 @@
 export {
   COUNTRIES,
+  DATA_FORMAT_VERSION,
   DEFAULT_SEASON_COUNT,
   FALLBACK_WEEK,
   POWDER_THRESHOLD_CM,
@@ -30,6 +31,18 @@ export {
   type IsoDate,
   type SeasonStartYear,
 } from "./season";
+export { expandRows, toSeasonRow } from "./dataFormat";
+export {
+  medianTotalCm,
+  powderSafety,
+  rankResorts,
+  recentSeasons,
+  topWeeks,
+  weeklyProfile,
+  type RankedResort,
+  type Safety,
+  type WeekProfile,
+} from "./metrics";
 export {
   dailySnow,
   isPowderDay,
@@ -48,4 +61,10 @@ export {
   weeksInRange,
   type WeekRange,
 } from "./weekRange";
-export type { Resort, WeeklyAggregate } from "./schemas";
+export type {
+  DatasetMeta,
+  Resort,
+  ResortWeeklyFile,
+  SeasonRow,
+  WeeklyAggregate,
+} from "./schemas";

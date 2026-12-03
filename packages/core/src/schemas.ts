@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COUNTRIES, SEASON_WEEKS } from "./constants";
+import { COUNTRIES, DATA_FORMAT_VERSION, SEASON_WEEKS } from "./constants";
 
 export const ResortSchema = z
   .object({
@@ -60,3 +60,70 @@ export const WeeklyAggregateSchema = z.object({
 });
 
 export type WeeklyAggregate = z.infer<typeof WeeklyAggregateSchema>;
+
+const weekColumn = z.array(z.number().int().min(0)).length(SEASON_WEEKS.length);
+
+/** En säsong för en ort i kolumnformat: index i varje array motsvarar SEASON_WEEKS. */
+export const SeasonRowSchema = z.object({
+  season: SeasonLabelSchema,
+  powderDays: z
+    .array(z.number().int().min(0).max(14))
+    .length(SEASON_WEEKS.length),
+  max24hCm: weekColumn,
+  totalCm: weekColumn,
+  /** Veckor med luckor i timdatan. Deras värden används aldrig i måtten. */
+  incompleteWeeks: z.array(SeasonWeekSchema),
+});
+
+export type SeasonRow = z.infer<typeof SeasonRowSchema>;
+
+/** data/weekly/<resortId>.json, format v1. */
+export const ResortWeeklyFileSchema = z.object({
+  formatVersion: z.literal(DATA_FORMAT_VERSION),
+  resortId: z.string().min(1),
+  /** Var datan faktiskt hämtades. Jämförs med ortfilen för att upptäcka inaktuell data. */
+  measuredAt: z.object({
+    lat: z.number(),
+    lon: z.number(),
+    elevation: z.number().int(),
+    gridElevation: z.number(),
+    timeZone: z.string().min(1),
+  }),
+  weeks: z
+    .array(SeasonWeekSchema)
+    .refine(
+      (weeks) =>
+        weeks.length === SEASON_WEEKS.length &&
+        weeks.every((w, i) => w === SEASON_WEEKS[i]),
+      "weeks måste vara SEASON_WEEKS i säsongsordning",
+    ),
+  seasons: z
+    .array(SeasonRowSchema)
+    .refine(
+      (rows) =>
+        rows.every((row, i) => i === 0 || rows[i - 1]!.season < row.season),
+      "Säsongerna måste vara unika och sorterade",
+    ),
+});
+
+export type ResortWeeklyFile = z.infer<typeof ResortWeeklyFileSchema>;
+
+/** data/meta.json, format v1. */
+export const DatasetMetaSchema = z.object({
+  formatVersion: z.literal(DATA_FORMAT_VERSION),
+  generatedAt: z.iso.datetime(),
+  powderThresholdCm: z.number().positive(),
+  seasons: z.array(SeasonLabelSchema),
+  source: z.object({
+    provider: z.string().min(1),
+    endpoint: z.url(),
+    model: z.string().min(1),
+    variable: z.string().min(1),
+    unit: z.string().min(1),
+    license: z.string().min(1),
+    attributionUrl: z.url(),
+  }),
+  elevationRule: z.string().min(1),
+});
+
+export type DatasetMeta = z.infer<typeof DatasetMetaSchema>;

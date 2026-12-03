@@ -1,3 +1,6 @@
+/** Version av filformatet i data/. Höjs när formatet ändras, och läsare och skrivare ändras i samma commit. */
+export const DATA_FORMAT_VERSION = 1;
+
 /** Säsongens veckor i säsongsordning: v.40–52, sedan v.1–17. Vecka 53 slås ihop med 52. */
 export const SEASON_WEEKS = [
   40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 1, 2, 3, 4, 5, 6, 7, 8, 9,
