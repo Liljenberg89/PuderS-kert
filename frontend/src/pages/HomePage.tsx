@@ -17,6 +17,7 @@ const COUNTRY_LABELS: Record<Resort["country"], string> = {
   AT: "Österrike",
   FR: "Frankrike",
   CH: "Schweiz",
+  IT: "Italien",
 };
 
 const SORT_OPTIONS = {

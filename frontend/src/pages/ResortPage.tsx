@@ -156,6 +156,8 @@ function ResortPage() {
   const resortName = (id: string) =>
     resorts.find((resort) => resort.id === id)?.name ?? "";
 
+  const currentResort = resorts.find((r) => r.id === selectedResortId);
+
   const chartData =
     weeklyData?.map((w) => ({
       week: w.week,
@@ -166,6 +168,28 @@ function ResortPage() {
 
   return (
     <div className="container">
+      {currentResort && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "SkiResort",
+              name: currentResort.name,
+              url: `https://pudersakert.se/skidort/${currentResort.id}`,
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: currentResort.latitude,
+                longitude: currentResort.longitude,
+              },
+              address: {
+                "@type": "PostalAddress",
+                addressCountry: currentResort.country,
+              },
+            }),
+          }}
+        />
+      )}
       <Header />
       <div className="sectionOne">
         <div className="sectionOne-box">

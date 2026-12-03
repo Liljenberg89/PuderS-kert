@@ -5,7 +5,8 @@ import { findResortById, resorts } from "../data/resorts";
 
 const router = Router();
 
-const BATCH_CONCURRENCY = 4;
+const BATCH_CONCURRENCY = 3;
+const BATCH_DELAY_MS = 200;
 
 async function mapWithConcurrency<T, R>(
   items: T[],
@@ -16,6 +17,9 @@ async function mapWithConcurrency<T, R>(
   for (let i = 0; i < items.length; i += limit) {
     const chunk = items.slice(i, i + limit);
     results.push(...(await Promise.all(chunk.map(fn))));
+    if (i + limit < items.length) {
+      await new Promise((resolve) => setTimeout(resolve, BATCH_DELAY_MS));
+    }
   }
   return results;
 }

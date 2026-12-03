@@ -5,6 +5,12 @@ export interface DailySnowfall {
   snowfallCm: number;
 }
 
+const MAX_RETRIES = 3;
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function fetchHistoricalSnowfall(
   latitude: number,
   longitude: number,
@@ -19,17 +25,25 @@ export async function fetchHistoricalSnowfall(
   url.searchParams.set("daily", "snowfall_sum");
   url.searchParams.set("timezone", "auto");
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Open-Meteo request failed: ${response.status}`);
+  let lastStatus = 0;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    const response = await fetch(url);
+    if (response.ok) {
+      const data = (await response.json()) as {
+        daily: { time: string[]; snowfall_sum: number[] };
+      };
+      return data.daily.time.map((date, i) => ({
+        date,
+        snowfallCm: data.daily.snowfall_sum[i],
+      }));
+    }
+
+    lastStatus = response.status;
+    if (response.status !== 429 || attempt === MAX_RETRIES) {
+      break;
+    }
+    await sleep(500 * 2 ** attempt);
   }
 
-  const data = (await response.json()) as {
-    daily: { time: string[]; snowfall_sum: number[] };
-  };
-
-  return data.daily.time.map((date, i) => ({
-    date,
-    snowfallCm: data.daily.snowfall_sum[i],
-  }));
+  throw new Error(`Open-Meteo request failed: ${lastStatus}`);
 }
