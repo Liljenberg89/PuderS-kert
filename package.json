@@ -1,0 +1,13 @@
+{
+  "name": "pudersakert",
+  "private": true,
+  "description": "Root-skript för PuderSäkert. backend/ och frontend/ har egna package.json (inga workspaces).",
+  "scripts": {
+    "install:all": "npm ci --prefix backend && npm ci --prefix frontend",
+    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
+    "lint": "npm run lint --prefix frontend",
+    "check:unicode": "node scripts/check-hidden-unicode.mjs",
+    "check": "npm run check:unicode && npm run typecheck && npm run lint",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend"
+  }
+}
