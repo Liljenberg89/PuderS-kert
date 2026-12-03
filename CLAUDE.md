@@ -18,6 +18,8 @@ Vill du bryta mot en regel? Säg det och fråga först.
 
 ## Avvikelser från standarden
 
+> **Remake pågår** (`plan/prd.md`). Målstrukturen är en statisk sajt utan backend och databas, med npm workspaces `apps/web`, `packages/core`, `scripts/data` och `data/`. Se [ADR 0001](docs/adr/0001-statisk-sajt-med-forberaknad-data.md). Punkterna nedan beskriver den gamla koden tills den tas bort i leverans 4.
+
 - **Struktur:** `backend/` (Express 5 + TypeScript) och `frontend/` (React + Vite + TypeScript) med **egna `package.json`**. Inga npm workspaces, inget `apps/`. Rot-`package.json` har bara skript som delegerar (`npm run check`, `typecheck`, `lint`, `build`, `install:all`).
 - **Ingen databas.** Ingen MongoDB/Mongoose. Ortlistan är statisk (`backend/src/data/resorts.ts`), och väderdata hämtas och cachas i minnet från Open-Meteo.
 - **Backend är platt och funktionsindelad:** `routes/` + `services/` + `data/` + `utils/`. Ingen lager- eller modulstruktur (`src/modules/<modul>/`) förrän skalan kräver det.
@@ -28,7 +30,7 @@ Vill du bryta mot en regel? Säg det och fråga först.
 ## Domänbegrepp
 
 - **Ort (resort):** skidort med id och koordinater i `resorts.ts`. Klienten skickar alltid `resortId`, aldrig lat/lon.
-- **Vecka:** ISO-vecka. Vintersäsongen är v.40–v.16.
+- **Vecka:** ISO-vecka. Vintersäsongen är v.40–v.17.
 - **Puder/nysnö:** snöfall i cm från Open-Meteos archive-API (reanalys ERA5, ~9 km rutnät). Duger för att ranka veckor relativt varandra, men inte för exakta cm.
 
 ## Agenter

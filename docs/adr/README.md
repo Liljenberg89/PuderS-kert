@@ -8,3 +8,4 @@ Varje fil här dokumenterar ett beslut som är svårt eller dyrt att ändra sena
 
 | Nr | Beslut | Status |
 |----|--------|--------|
+| [0001](0001-statisk-sajt-med-forberaknad-data.md) | Statisk sajt med förberäknad data i stället för Express-backend och MongoDB | accepterad |
