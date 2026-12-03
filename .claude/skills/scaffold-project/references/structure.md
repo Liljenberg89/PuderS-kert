@@ -1,0 +1,174 @@
+# Referens: projektskelett
+
+Hämta aktuella stabila versioner med `npm view <paket> version`. Skriv aldrig versionsnummer ur minnet.
+
+## Rot
+
+```
+.nvmrc                 26
+.editorconfig
+.gitignore
+.env.example
+.prettierrc.json       {} (standardinställningar) eller minimala avvikelser
+eslint.config.js
+tsconfig.base.json
+package.json
+docker-compose.yml     (om databas)
+```
+
+**package.json**
+```json
+{
+  "name": "<projekt>",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:unicode": "node scripts/check-hidden-unicode.mjs",
+    "check": "npm run format:check && npm run check:unicode && npm run typecheck && npm run lint && npm run test"
+  }
+}
+```
+Dev-beroenden i roten: `typescript`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `eslint-plugin-jsx-a11y`, `eslint-config-prettier`, `prettier`, `vitest`, `globals`.
+
+**tsconfig.base.json:** `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `exactOptionalPropertyTypes: false` (för mycket friktion), `verbatimModuleSyntax`, `isolatedModules`, `skipLibCheck`, `target: "ES2023"`. `module`/`moduleResolution` sätts per workspace: `NodeNext` för api och shared, `Bundler` för web.
+
+**eslint.config.js** (flat config): `@eslint/js` recommended + `typescript-eslint` recommended (type-checked om prestandan tillåter) + react-hooks + react-refresh + jsx-a11y för `apps/web/**` + `eslint-config-prettier` sist. Regler: `@typescript-eslint/no-explicit-any: "error"`, `no-console: ["error", { allow: ["warn", "error"] }]` för `apps/api/src/**` utom `server.ts`. Ignorera `**/dist`, `**/coverage`, `**/node_modules`.
+
+**.gitignore:** `node_modules`, `dist`, `coverage`, `.env`, `.env.*`, `!.env.example`, `*.log`, `plan/ralph.log`, `playwright-report`, `test-results`, `.DS_Store`.
+
+**docker-compose.yml**
+```yaml
+services:
+  mongo:
+    image: mongo:8   # kontrollera aktuell major-version
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+volumes:
+  mongo-data:
+```
+
+**.env.example**
+```
+NODE_ENV=development
+PORT=3000
+MONGODB_URI=mongodb://localhost:27017/<projekt>
+CORS_ORIGINS=http://localhost:5173
+LOG_LEVEL=info
+```
+
+## packages/shared
+
+```
+packages/shared/
+  package.json        name "@<projekt>/shared", "type": "module", "exports": { ".": "./src/index.ts" },
+                      scripts: typecheck, test
+  tsconfig.json
+  src/index.ts        export * från schemas/
+  src/schemas/
+    common.ts         ObjectIdSchema, PaginationQuerySchema, ErrorResponseSchema
+    <entitet>.ts      Create<X>Schema, Update<X>Schema, <X>Schema (DTO) + export type X = z.infer<…>
+```
+Beroende: `zod`. Paketet konsumeras som TypeScript-källkod (inget build-steg) via workspaces.
+
+## apps/api (Express 5)
+
+```
+apps/api/
+  package.json        scripts: dev (tsx watch src/server.ts), build (tsc -p tsconfig.build.json),
+                      start (node dist/server.js), typecheck (tsc --noEmit), test (vitest run)
+  tsconfig.json
+  vitest.config.ts    environment node, setupFiles: ["src/test/setup.ts"]
+  src/
+    app.ts            createApp(): helmet → cors(allowlist) → express.json({limit}) → pino-http →
+                      rateLimit på /api → routes → notFound → errorHandler
+    server.ts         connectDb() → createApp().listen(config.port) → graceful shutdown (SIGTERM/SIGINT)
+    config/env.ts     zod-validerad process.env → exporterar `config` (kraschar vid start om fel)
+    config/db.ts      connectDb()/disconnectDb(), mongoose.set("strictQuery", true), mongoose.set("sanitizeFilter", true)
+    lib/AppError.ts   class AppError extends Error { status, code, details? }
+    lib/logger.ts     pino-instans (pretty i dev, JSON i prod, redact: authorization, cookie, password)
+    middleware/validate.ts      validate({ body?, query?, params? }) med zod → 400 med fältfel
+    middleware/errorHandler.ts  AppError → { error: { code, message, details } }, annars 500 (ingen läcka i prod)
+    middleware/notFound.ts
+    modules/health/health.routes.ts   GET /api/health → { ok: true, db: "up" | "down" }
+    modules/health/health.test.ts
+    migrations/       (skapas vid första migreringen) idempotenta skript, YYYY-MM-DD-<namn>.ts
+    test/setup.ts     mongodb-memory-server: starta före alla, töm samlingar efter varje, stoppa efter alla
+```
+Beroenden: `express`, `mongoose`, `zod`, `helmet`, `cors`, `express-rate-limit`, `pino`, `pino-http`, `@<projekt>/shared`.
+Dev: `tsx`, `@types/express`, `@types/cors`, `supertest`, `@types/supertest`, `mongodb-memory-server`, `pino-pretty`.
+
+## apps/web (React + Vite)
+
+Skapa med `npm create vite@latest apps/web -- --template react-ts` och anpassa:
+
+```
+apps/web/
+  package.json        scripts: dev, build, preview, typecheck (tsc --noEmit -p tsconfig.app.json), test (vitest run)
+  vite.config.ts      server.proxy: { "/api": "http://localhost:3000" },
+                      test: { environment: "jsdom", setupFiles: ["src/test/setup.ts"], css: true }
+  index.html          lang-attribut satt
+  src/
+    main.tsx          QueryClientProvider + RouterProvider
+    routes.tsx        createBrowserRouter, lazy()-laddade sidor, errorElement
+    lib/api.ts        fetch-wrapper: credentials "include", JSON, kastar ApiError med code/message vid !ok
+    lib/queryClient.ts  QueryClient med rimliga defaults (staleTime 30 s, retry 1, ingen retry på 4xx)
+    styles/tokens.css   designtokens (färger, typskala, spacing, radier, skuggor, fokusring) + mörkt läge om relevant
+    styles/global.css   reset, bas-typografi, :focus-visible
+    components/ui/      Button, Input, Field (label + fel), Spinner/Skeleton, EmptyState, ErrorState
+    features/           (tom vid start)
+    pages/NotFoundPage.tsx
+    test/setup.ts       import "@testing-library/jest-dom/vitest"; cleanup efter varje test
+    test/render.tsx     renderWithProviders() (QueryClient + MemoryRouter)
+    App.test.tsx        appen renderar startsidan
+```
+Beroenden: `react`, `react-dom`, `react-router`, `@tanstack/react-query`, `zod`, `@<projekt>/shared`.
+Dev: `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom`, `@vitejs/plugin-react`.
+
+## E2E (valfritt, när det första kritiska flödet finns)
+
+`npm init playwright@latest` i roten → `e2e/`, script `"e2e": "playwright test"`. Kör mot `vite preview` + api med testdatabas. Bara 1–5 kritiska flöden.
+
+## Mönster: backendmodul `modules/<x>/`
+
+```ts
+// <x>.routes.ts
+const router = Router();
+router.get("/", validate({ query: ListXQuerySchema }), controller.list);
+router.post("/", requireAuth, validate({ body: CreateXSchema }), controller.create);
+export default router;
+
+// <x>.controller.ts – tunn
+export async function create(req: Request, res: Response) {
+  const x = await service.createX(req.user.id, req.body);
+  res.status(201).json(x);
+}
+
+// <x>.service.ts – affärslogik, behörighet, DTO-mappning
+export async function createX(userId: string, input: CreateX): Promise<XDto> { … }
+```
+
+## Mönster: frontend-feature `features/<x>/`
+
+```ts
+// queries.ts
+export const xKeys = { all: ["x"] as const, detail: (id: string) => [...xKeys.all, id] as const };
+export function useX(id: string) { return useQuery({ queryKey: xKeys.detail(id), queryFn: () => api.getX(id) }); }
+export function useCreateX() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.createX, onSuccess: () => qc.invalidateQueries({ queryKey: xKeys.all }) });
+}
+```
+Sidkomponenten hanterar `isPending` → Skeleton, `isError` → ErrorState med "försök igen", tom lista → EmptyState.
