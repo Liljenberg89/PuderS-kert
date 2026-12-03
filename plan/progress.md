@@ -25,3 +25,10 @@
 ## T4: Säsong och vecka (2026-12-03)
 
 - `season.ts` i core: `isoWeekOf`, `seasonOf` (v.53 → 52, v.18–39 → null), `seasonLabel`/`parseSeasonLabel`, `seasonDateRange`, `lastCompletedSeason` (söndag v.17 + 7 dagar), `seasonWeekIndex` och hjälpen `addDays`. All datumaritmetik sker i UTC på kalenderdatum (`IsoDate`), aldrig på tidpunkter.
+
+## T5: Veckointervall och URL-tillstånd (2026-12-03)
+
+- `weekRange.ts`: `WeekRange`, `makeWeekRange`, `parseWeekRange`, `formatWeekRange` (URL-form "8-9", inversen av parse), `weeksInRange`, `isSeasonWeek` och `defaultWeek` (datum + 7 dagar → vecka, annars v.8).
+- `query.ts`: `parseHomeQuery` och `parseResortQuery`, plus `QUERY_KEYS` (`v`, `land`, `ar`, `fav`, `jamfor`).
+- Avvikelse från design §3: `parseHomeQuery` tar inte `knownIds`, eftersom startsidan inte har någon ort-parameter. Formatering för visning ("v.8–9") görs i webben, inte i core.
+- core har bara ES2023-lib (inga DOM-typer), så frågefunktionerna tar `QueryParams` (`{ get(name): string | null }`). Webbens `URLSearchParams` uppfyller gränssnittet direkt.

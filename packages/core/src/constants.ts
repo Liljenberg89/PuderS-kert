@@ -6,6 +6,16 @@ export const SEASON_WEEKS = [
 
 export type SeasonWeek = (typeof SEASON_WEEKS)[number];
 
+/** Veckan som visas när ingen vecka valts och det inte är säsong. */
+export const FALLBACK_WEEK: SeasonWeek = 8;
+
+/** Perioder (antal säsonger bakåt) som användaren kan välja. */
+export const SEASON_COUNTS = [5, 10, 20] as const;
+
+export type SeasonCount = (typeof SEASON_COUNTS)[number];
+
+export const DEFAULT_SEASON_COUNT: SeasonCount = 10;
+
 export const COUNTRIES = ["SE", "NO", "AT", "FR", "CH", "IT"] as const;
 
 export type Country = (typeof COUNTRIES)[number];

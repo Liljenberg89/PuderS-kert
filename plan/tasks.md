@@ -25,7 +25,7 @@
   - Gör: `isoWeekOf`, `seasonOf` (53 → 52, v.18–39 → null), `seasonLabel`, `parseSeasonLabel`, `seasonDateRange`, `seasonWeekIndex` och `lastCompletedSeason` (söndag v.17 + 7 dagar) i `packages/core`.
   - Klart när: tabelltester visar att 2024-12-30 → 2024/25, att v.53 räknas som 52, att v.18 → null, att 2026-12-03 ger senaste säsong 2025/26, och att `seasonDateRange` ger måndag v.40 till söndag v.17. (AC L1:5)
 
-- [ ] **T5 [backend]: Veckointervall och URL-tillstånd**
+- [x] **T5 [backend]: Veckointervall och URL-tillstånd**
   - Gör: `WeekRange`, `makeWeekRange`, `parseWeekRange` ("8", "8-9", "51-2"), `formatWeekRange`, `weeksInRange`, `defaultWeek`, `parseHomeQuery` och `parseResortQuery`.
   - Klart när: tester visar att v.51–2 ger [51, 52, 1, 2], att ogiltiga värden faller tillbaka på standard, att `jamfor` med sig själv eller okänt id ger null, och att `defaultWeek` ger nästa vecka under säsong och 8 annars. (AC L1:7)
 
