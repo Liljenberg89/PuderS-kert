@@ -13,11 +13,17 @@ import { useFavorites } from "../../lib/favorites";
 import { formatWeeks } from "../../lib/format";
 import { useHydrated } from "../../lib/useHydrated";
 import { EmptyState } from "./components/EmptyState";
-import { HomeHero } from "./components/HomeHero";
+import {
+  HomeHero,
+  RANKING_HEADING_ID,
+  RANKING_SECTION_ID,
+} from "./components/HomeHero";
 import { HomeFilters } from "./components/HomeFilters";
 import { RankedResortList } from "./components/RankedResortList";
 import { RankingSkeleton } from "./components/RankingSkeleton";
+import { SeasonBarKey } from "./components/SeasonBarKey";
 import { useHomeQuery } from "./useHomeQuery";
+import "./HomePage.css";
 
 interface HomePageProps {
   files: ReadonlyMap<string, ResortWeeklyFile>;
@@ -45,17 +51,21 @@ function Ranking({ files, today }: HomePageProps) {
 
   return (
     <>
-      <HomeFilters query={query} onChange={change} />
-      <h2 id="ranking-rubrik">Säkrast puder {formatWeeks(query.range)}</h2>
+      {/* tabIndex -1: länken i ingressen lägger fokus här, så att nästa Tab går in i filtren. */}
+      <h2 id={RANKING_HEADING_ID} tabIndex={-1} className="ranking-heading">
+        Säkrast puder {formatWeeks(query.range)}
+      </h2>
       <p className="lead">
         Andel av de senaste {query.seasons} säsongerna med minst en puderdag (≥{" "}
         {POWDER_THRESHOLD_CM} cm på ett dygn).
       </p>
+      <SeasonBarKey />
+      <HomeFilters query={query} onChange={change} />
       {ranked.length > 0 ? (
         <RankedResortList
           ranked={ranked}
           range={query.range}
-          labelId="ranking-rubrik"
+          labelId={RANKING_HEADING_ID}
           isFavorite={favorites.isFavorite}
           onToggleFavorite={favorites.toggle}
         />
@@ -83,10 +93,18 @@ function Ranking({ files, today }: HomePageProps) {
 export function HomePage({ files, today }: HomePageProps) {
   const hydrated = useHydrated();
   return (
-    <div className="page">
+    <>
       <HomeHero />
-      {hydrated ? <Ranking files={files} today={today} /> : <RankingSkeleton />}
-      <ResortDirectory headingLevel={2} />
-    </div>
+      <div className="page">
+        <section id={RANKING_SECTION_ID} className="ranking">
+          {hydrated ? (
+            <Ranking files={files} today={today} />
+          ) : (
+            <RankingSkeleton />
+          )}
+        </section>
+        <ResortDirectory headingLevel={2} />
+      </div>
+    </>
   );
 }

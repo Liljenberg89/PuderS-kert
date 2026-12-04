@@ -1,0 +1,16 @@
+.season-bar-key {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  max-inline-size: var(--measure);
+  margin-block: 0 var(--space-5);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.season-bar-key strong {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}

@@ -57,3 +57,23 @@
     text-decoration: underline;
   }
 }
+
+/*
+ * Startsidan: genomskinligt ovanpå ingressens foto, utan linje under. Fotot är ljust i båda
+ * lägena, så färgerna är fasta (--color-photo-*), också almanackslinjen överst.
+ */
+.site-header--over-photo {
+  --color-text: var(--color-photo-text);
+  --color-text-muted: var(--color-photo-text-muted);
+  --color-accent: var(--color-photo-accent);
+  --color-accent-hover: var(--color-photo-accent-hover);
+  --color-focus: var(--color-photo-focus);
+
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-raised);
+  border-block-end: 0;
+  color: var(--color-text);
+  color-scheme: light;
+}

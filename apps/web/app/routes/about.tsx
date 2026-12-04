@@ -91,9 +91,9 @@ export default function About() {
         Innehåller modifierad Copernicus Climate Change Service-information.
       </p>
       <p className="about__credit">
-        Fotot på startsidan är taget av Victoire Joncheray i La Clusaz och
+        Fotot på startsidan är taget av Hendrik Morkel i Tokachi på Hokkaido och
         publicerat på{" "}
-        <ExternalLink href="https://unsplash.com/photos/two-people-skiing-on-snow-near-pinetrees-WCpo65UqYSM">
+        <ExternalLink href="https://unsplash.com/photos/tOfSrHC6n8A">
           Unsplash
         </ExternalLink>{" "}
         under Unsplash-licensen.

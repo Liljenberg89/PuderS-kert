@@ -55,3 +55,24 @@ test("startsidan och ortsidan går att använda med tangentbord", async ({
   );
   expect(outline).not.toBe("none");
 });
+
+test("länken i ingressen flyttar fokus till rankingens rubrik", async ({
+  page,
+}) => {
+  await page.goto("/?v=8");
+  await waitForRanking(page);
+  const link = page.getByRole("link", { name: "Se säkraste orterna" });
+  // Sidhuvudets tre länkar kommer före länken i ingressen.
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Enter");
+  const heading = page.getByRole("heading", {
+    level: 2,
+    name: /Säkrast puder/,
+  });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  // Nästa Tab går in i filtren under rubriken.
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Från")).toBeFocused();
+});

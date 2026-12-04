@@ -65,39 +65,47 @@ Vilken vecka ger oftast puder?
 ────────────────────────────────────────────────────────  ← --border-width, --color-border
 ```
 
-- Ordmärke: Fraunces, `--font-size-xl`, `--font-weight-display`, `--color-text`, är en länk till `/`. Tagline: Plex `--font-size-sm`, `--color-text-muted`. Taglinen visas inte på `/`, eftersom startsidans ingress har samma fråga som synlig H1. På övriga sidor visas den i alla bredder.
+- Ordmärke: Fraunces, `--font-size-xl`, `--font-weight-display`, `--color-text`, är en länk till `/`. Tagline: Plex `--font-size-sm`, `--color-text-muted`. Taglinen visas inte på `/`, eftersom startsidans ingress har samma fråga som synlig H1. På `/` ligger sidhuvudet genomskinligt ovanpå ingressens foto, utan linje under (se Ingress med foto). På övriga sidor visas den i alla bredder.
 - Navigering: `<nav aria-label="Huvudmeny">`, länkar Plex 500 `--font-size-sm`. Aktiv sida: `aria-current="page"` och understrykning 2px i `--color-accent` (form + färg).
 - Hover: understrykning. Fokus: global ring.
 - Tokens: `--color-bg`, `--color-text`, `--color-text-muted`, `--color-accent`, `--rule-heavy`, `--space-4`/`--space-5` (vertikalt), `--gutter`, `--content-max`.
 - Inte sticky. Sidan är kort, och sticky tar yta på mobil.
 
-### Ingress och plansch (startsidan)
+### Ingress med foto (startsidan)
 
 ```
-Mobil (360)                         Desktop (≥ 48rem)
-══════════════════════════ sidhuvud ════════════════════════════════════════
-░░▒▒▓▓ plansch 5:2, hela bredden ▓▓▒▒░░   SNÖALMANACKA FÖR …   ░▒▓▓ plansch ▓▓▒░
-░░░░░ tonar ut i papperet ░░░░░░░░░   Vilken vecka ger      ░▒▓ fyller högra ▓▒░
-SNÖALMANACKA FÖR NORDEN OCH ALPERNA  oftast puder?         ░▒▓ halvan, tonar ▒░
-Vilken vecka ger                     Välj en vecka och se … ░▒ ut åt vänster, ░
-oftast puder?                        ─────────────────────   ░ nedåt och höger
-Välj en vecka och se …               ▮▮▮▮▮▮▮▮▯▯ 8 av 10 år …  ░░░░░░░░░░░░░░░
-──────────────────────               ──────────────────────────────────────────
-▮▮▮▮▮▮▮▮▯▯  8 av 10 år betyder …
+Mobil (360)                          Desktop (≥ 48rem)
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓   ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃PuderSäkert    Orter Om datan┃   ┃PuderSäkert                           Orter  Om datan┃
+┃                             ┃   ┃                                                      ┃
+┃Vilken vecka ger             ┃   ┃Vilken vecka ger                                      ┃
+┃oftast puder?                ┃   ┃oftast puder?                                         ┃
+┃Statistik från 20 vintrar …  ┃   ┃Statistik från 20 vintrar …        åkare ~~ snörök ~~   ┃
+┃[Se säkraste orterna ↓]      ┃   ┃[Se säkraste orterna ↓]                               ┃
+┃            åkare ~~ snörök ┃   ┃                                     skugga ▓▓▓▓▓▓▓▓  ┃
+┗━━━━━━ foto, 58svh ━━━━━━━━━━┛   ┗━━━━━━━━━━━━━━━━━━━ foto, 76svh ━━━━━━━━━━━━━━━━━━━━━━━┛
+Säkrast puder v.8                    Säkrast puder v.8
+Andel av de senaste …                Andel av de senaste …
+▮▮▮▮▮▮▮▮▯▯ 8 av 10 år betyder …      ▮▮▮▮▮▮▮▮▯▯ 8 av 10 år betyder …
+[filter] [lista]                     [filter] [lista]
 ```
 
-- `HomeHero` (`features/home/components/`) ersätter den visuellt dolda H1:an. Den förrenderas, så den ger ingen layoutförskjutning vid hydrering.
-- Överrad i små versaler (`--font-size-xs`, `--letter-spacing-caps`, `--color-text-muted`). H1 Fraunces `--font-size-2xl`, `text-wrap: balance`. Ingress `--font-size-lg`, `--line-height-snug`, `--color-text-muted`, max `--measure`.
-- **Teckenförklaring:** en årsstapel med 8 av 10 och texten "8 av 10 år betyder minst en puderdag den veckan i 8 av de 10 senaste vintrarna". Den lär ut signaturelementet innan listan kommer. Tunn linje (`--color-border`) ovanför.
-- **Planschen är tryckt på sidan, inte inklistrad.** Ingen kant, ingen skugga, ingen ram och ingen bildtext. Gråskalefotot tonas i två färger: skuggorna lyfts till `--color-plate-ink` (`mix-blend-mode: screen`) och högdagrarna dras ner till `--color-plate-paper` (`multiply`). Färgerna är valda så att bilden smälter in i `--color-bg`:
-  - Ljust läge: papperet är exakt `--color-bg` och bläcket indigo (`#2b3a9a`). Snön blir sidans papper, granarna blir indigo bläck, som en cyanotypi.
-  - Mörkt läge: bläcket är exakt `--color-bg` och papperet dämpat blågrått (`#8f9bb8`). Granarnas mörker blir sidans natt och snön lyser svagt utan att blända.
-- Kanterna tonas ut med `mask-image` (linjära gradienter mot `--mask-opaque`, som bara bär alfa). Mobil: överkanten tonas in under sidhuvudets linje och nederkanten ut mot överraden. Desktop: två gradienter kombineras med `mask-composite: intersect`, så att bilden tonar ut åt vänster mot texten, nedåt mot avdelaren och åt höger mot sidans kant.
-- **Mobil:** låg remsa (`--hero-image-ratio`, 5:2, ca 144 px vid 360) överst, före texten (`order: -1`), utfallande till skärmkanterna (negativ `--gutter`) och upp till sidhuvudets linje. Remsan är låg för att rankingen inte ska hamna längre ner.
-- **Från 48rem:** två lika kolumner. Planschen fyller högra kolumnen från sidhuvudets linje ner till avdelaren och ut till sidans kant. Bilden ligger absolut i cellen med `object-fit: cover`, så höjden följer texten och bilden kan inte flytta något. Ingen text ligger över bilden, så den har inget kontrastkrav, och texten behåller sina kontraster mot `--color-bg`.
-- Mått: `width`/`height` på `<img>` och `aspect-ratio` på mobil. Inga layoutskiften.
-- **`alt=""`:** bilden är ren stämning utan information som behövs för att använda sidan. Den tonas ut och saknar bildtext, så en uppläst beskrivning skulle bara vara brus före rubriken.
-- Bilden är självhostad (`public/images/nysno-la-clusaz.webp`, 960 × 597, ca 125 kB). Fotograf, källa och licens står i `public/IMAGE-CREDITS.md` och på om-sidan. Unsplash-licensen kräver ingen kreditering vid bilden.
+- **Fotot:** Hendrik Morkel, Tokachi, Hokkaido (Unsplash License). En åkare med lång snörök i en orörd sluttning, mest vit snö, en mjuk skugga nere till höger. Visas i **full färg och obehandlat**: ingen toning, ingen mask, ingen uttoning och ingen slöja. Snön är ljus nog för mörk text utan hjälp (uppmätt, se nedan).
+- **Helbredd från skärmens överkant**, kant till kant. Minsta höjd `--hero-height` (58svh) på mobil och `--hero-height-md` (76svh) från 48rem. Höjden är `min-block-size`, så texten kan aldrig flyta ut ur fotot vid zoom. Bakom bilden ligger `--color-photo-snow` som platshållare, så att texten är läsbar innan bilden laddats, också i mörkt läge.
+- **Sidhuvudet ligger genomskinligt ovanpå** (`.site-header--over-photo`, bara på `/`): `position: absolute`, ingen linje under. Almanackslinjen överst finns kvar i `--color-photo-text`. Textblocket börjar under sidhuvudet (`--site-header-height` + `--space-4`, från 48rem + `--space-7`). På ortsidan, om-sidan och 404 ser sidhuvudet ut som förut.
+- **Text på fotot har fasta färger.** Fotot är ljust i båda färglägena, så ingressen och sidhuvudet på `/` sätter om `--color-text`, `--color-text-muted`, `--color-accent(-hover)` och `--color-focus` lokalt till `--color-photo-*` och `color-scheme: light`. Sidan under fotot följer temat.
+  - H1: Fraunces `--font-size-display` (36 → 61 px vid 1280, max 66), `text-wrap: balance`, `--color-photo-text`.
+  - Ingress "Statistik från 20 vintrar för 40 orter i Norden och Alperna." `--font-size-lg`, `--color-photo-text-muted`, max `--hero-lead-max`.
+  - Länk som ser ut som en knapp, "Se säkraste orterna ↓" (pilen `aria-hidden`): `--color-photo-accent` / `--color-photo-on-accent`, `--radius-md`, `--tap-target`, hover `--color-photo-accent-hover`. Fokusring `--color-photo-focus` med 2 px avstånd, så den syns mot snön runt knappen.
+  - Textblocket är högst `--hero-text-max` brett och står uppe till vänster, i linje med sidans innehållskant.
+- **Beskärning:** från 48rem `object-fit: cover` och `object-position: 50% 58%`, så åkaren hamnar till höger om texten. Mobil: bilden ritas `--hero-zoom-mobile` (140 %) av ingressens höjd och visar övre delen (`object-position: 56% 0`), så att åkaren och snöröken hamnar under texten i stället för bakom den.
+- **Länken till rankingen:** `href="#rankingen"` på sektionen som finns redan före hydrering. Med JS scrollar den mjukt till rubriken "Säkrast puder …" (`scrollIntoView`, direkt utan animering vid `prefers-reduced-motion: reduce`) och lägger fokus på rubriken (`tabIndex={-1}`), så att nästa Tab går in i filtren. URL:en ändras inte.
+- **Rankingens ordning:** rubrik, mening om andel, teckenförklaring, filter, lista. Rubriken står först så att länken landar på en rubrik med filtren direkt under.
+- **Teckenförklaring** (`SeasonBarKey`): en årsstapel med 8 av 10 och texten "8 av 10 år betyder minst en puderdag den veckan i 8 av de 10 senaste vintrarna", under rubrikens mening.
+- **Kontrast, uppmätt** mot fotots pixlar under texten (Range-rektanglar per textrad, texten dold, skärmbild läst pixel för pixel) vid 360, 390, 768, 1024, 1280, 1440, 1920 och 2560 px i båda lägena. Sämsta pixel: H1 7,96:1, ingressen 5,83:1, sidhuvudets ordmärke och länkar 9,09:1. Knappen (indigo) mot den mörkaste snön under texten ca 4,5:1, vit text på knappen 9,66:1. Mot platshållaren `--color-photo-snow`: 13,30 / 8,64 / 7,53:1. Ingen slöja behövs.
+- **Teknik:** `<picture>` med AVIF, WebP och JPEG, `srcset` 1200w/2400w och `sizes="(max-width: 47.99rem) 280vw, 100vw"` (mobilen visar bilden inzoomad). `width`/`height` satta, bilden ligger absolut i ingressen, så den kan inte flytta något. LCP: `loading="eager"`, `fetchpriority="high"` och `<link rel="preload" as="image" type="image/avif" imagesrcset … imagesizes …>` via routens `links()`. Källorna delas i `features/home/heroImage.ts`.
+- **`alt=""`:** bilden är stämning. H1:an bär budskapet, och en uppläst bildbeskrivning före rubriken vore brus.
+- Självhostad i `public/images/puder-tokachi-{1200,2400}.{avif,webp,jpg}`. Fotograf, källa och licens står i `public/IMAGE-CREDITS.md` och på om-sidan.
 
 ### Veckoväljare och filter (startsidan)
 
@@ -302,7 +310,8 @@ PuderSäkert är ett ideellt hobbyprojekt.
 ## Ändringslogg
 
 - **2026-12-04, granskning efter bygget:** synlig ingress med plansch och teckenförklaring på startsidan (ersätter dold H1), taglinen dold på `/`, kompakta ortfakta och topp 3-kort på mobil, diagrammets avläsning under axeln på mobil, tooltip-buggen på desktop rättad (hamnade under diagrammet), "nyår"-etikett, tabell som ryms på 360 px med jämförelse, maxbredd för tabellen. Nya tokens: `--color-plate-ink`, `--color-plate-paper`, `--hero-image-ratio`, `--chart-readout-min`, `--chart-y-axis`, `--table-max`.
-- **2026-12-04, plansch integrerad:** planschen är tryckt på sidan i stället för inklistrad. Ingen kant eller bildtext, kanterna tonas ut med `mask-image`, papperstonen är `--color-bg` i ljust läge och bläcktonen `--color-bg` i mörkt. Mobil: låg remsa 5:2 överst. Desktop: fyller högra kolumnen ut till sidans kant. Bilden är dekorativ (`alt=""`). Ny token `--mask-opaque`, borttagen `--hero-image-ratio-md`.
+- **2026-12-04, plansch integrerad (ersatt samma dag, se nästa rad):** planschen är tryckt på sidan i stället för inklistrad. Ingen kant eller bildtext, kanterna tonas ut med `mask-image`, papperstonen är `--color-bg` i ljust läge och bläcktonen `--color-bg` i mörkt. Mobil: låg remsa 5:2 överst. Desktop: fyller högra kolumnen ut till sidans kant. Bilden är dekorativ (`alt=""`). Ny token `--mask-opaque`, borttagen `--hero-image-ratio-md`.
+- **2026-12-04, ingress med helbredd foto:** den tonade planschen ersätts av Hendrik Morkels foto från Tokachi i full färg, kant till kant från skärmens överkant (58svh mobil, 76svh desktop). Sidhuvudet ligger genomskinligt ovanpå på `/`. Mörk text direkt på snön i båda lägena, uppmätt kontrast minst 5,83:1. Överraden borttagen, teckenförklaringen flyttad till rankingens rubrik, rubriken före filtren, ny länk "Se säkraste orterna ↓". Nya tokens: `--color-photo-*`, `--font-size-display`, `--site-header-height`, `--hero-height(-md)`, `--hero-zoom-mobile`, `--hero-text-max`, `--hero-lead-max`. Borttagna: `--color-plate-ink`, `--color-plate-paper`, `--mask-opaque`, `--hero-image-ratio`.
 
 ## Att tänka på i implementationen
 

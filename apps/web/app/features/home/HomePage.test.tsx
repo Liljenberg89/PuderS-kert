@@ -85,6 +85,17 @@ describe("startsidan", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("?v=9-11&land=SE");
   });
 
+  it("länken i ingressen leder till rankingen och förklaringen står vid rubriken", async () => {
+    renderAt("/?v=8");
+    await rankedNames();
+    const link = screen.getByRole("link", { name: "Se säkraste orterna" });
+    const target = link.getAttribute("href")!.slice(1);
+    expect(document.getElementById(target)).toContainElement(
+      screen.getByRole("heading", { level: 2, name: /Säkrast puder/ }),
+    );
+    expect(screen.getByText(/betyder minst en puderdag/)).toBeInTheDocument();
+  });
+
   it("använder förvald vecka när URL:en saknar vecka", async () => {
     renderAt("/");
     expect(await screen.findByLabelText("Från")).toHaveValue("8");

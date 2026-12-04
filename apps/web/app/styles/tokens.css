@@ -61,14 +61,18 @@
   --color-compare: #b0521a; /* 5,12:1 mot surface · 4,74:1 mot bg · 4,25:1 mot highlight */
 
   /*
-   * Plansch: fotot i hero tonas som ett tryck i två färger (duotone). Gråskalebilden får
-   * skuggorna i --color-plate-ink (screen) och högdagrarna i --color-plate-paper (multiply).
-   * Ljust läge: högdagrarna är exakt --color-bg, så snön blir sidans papper.
-   * Dekorativ bild, ingen text på eller över den, så inget kontrastkrav.
+   * Foto i startsidans ingress (snö, ljust i båda lägena). Text och kontroller på fotot har fasta
+   * färger som inte byts i mörkt läge. Kontrasterna är uppmätta mot fotots mörkaste pixel under
+   * texten vid 360–2560 px (se plan/visual-identity.md), och mot --color-photo-snow som syns
+   * innan bilden laddats.
    */
-  --color-plate-ink: #2b3a9a;
-  --color-plate-paper: var(--color-bg);
-  --mask-opaque: #000; /* bara alfakanalen används i mask-image, ingen synlig färg */
+  --color-photo-snow: #dfe3ef; /* platshållare under bilden, fotots medelton i textytan */
+  --color-photo-text: #141c2b; /* H1 och sidhuvud: minst 7,96:1 mot fotot (uppmätt) · 13,30:1 mot snow */
+  --color-photo-text-muted: #333c4d; /* ingressen: minst 5,83:1 mot fotot (uppmätt) · 8,64:1 mot snow */
+  --color-photo-accent: #2b3a9a; /* knapp på fotot: ca 4,5:1 mot mörkaste snön · 7,53:1 mot snow; vit text 9,66:1 */
+  --color-photo-accent-hover: #1f2b7a; /* vit text 12,46:1 */
+  --color-photo-on-accent: #ffffff;
+  --color-photo-focus: #2b3a9a; /* fokusring på fotot, samma kontrast som knappen */
 
   /* Diagram */
   --color-chart-grid: #e4dfd3; /* stödlinjer, dekorativa */
@@ -84,7 +88,7 @@
     "Helvetica Neue", Arial, sans-serif;
 
   /*
-   * Typskala, 6 steg. Flytande mellan 360 och 1280 px. rem-delen gör att zoom fungerar (WCAG 1.4.4).
+   * Typskala, 6 steg plus display (bara startsidans H1 på fotot). Flytande mellan 360 och 1280 px. rem-delen gör att zoom fungerar (WCAG 1.4.4).
    *            360 px   1280 px
    *   xs       13       13       axel- och tabellnoter
    *   sm       14       14       sekundär text, sidfot, chip
@@ -92,6 +96,7 @@
    *   lg       18       21       korttitlar, ortnamn i listan
    *   xl       22       29       H2, topp 3-veckonummer
    *   2xl      30       45       H1, ortnamn på ortsidan
+   *   display  36       61       H1 på startsidans foto (max 66 från ca 1530 px)
    */
   --font-size-xs: 0.8125rem;
   --font-size-sm: 0.875rem;
@@ -99,6 +104,11 @@
   --font-size-lg: clamp(1.125rem, 1.05rem + 0.33vw, 1.3125rem);
   --font-size-xl: clamp(1.375rem, 1.2rem + 0.78vw, 1.875rem);
   --font-size-2xl: clamp(1.875rem, 1.5rem + 1.67vw, 2.875rem);
+  --font-size-display: clamp(
+    2.25rem,
+    1.65rem + 2.67vw,
+    4.125rem
+  ); /* 36 → 66, bara H1 på startsidans foto */
 
   --line-height-tight: 1.1; /* display-rubriker */
   --line-height-snug: 1.3; /* rubriker, kort */
@@ -133,7 +143,12 @@
   --chart-y-axis: 3.5em; /* bredd på y-axelns etiketter ("100 %") */
   --season-segment-gap: 2px; /* lucka mellan årssegment i årsstapeln */
   --season-bar-height: 0.75rem;
-  --hero-image-ratio: 5 / 2; /* mobil: låg remsa överst, utfallande till kanterna */
+  --site-header-height: 5.5rem; /* sidhuvudets höjd, ingressens text börjar under det på startsidan */
+  --hero-height: 58svh; /* minsta höjd för startsidans foto, mobil */
+  --hero-height-md: 76svh; /* från --bp-md */
+  --hero-zoom-mobile: 140%; /* mobil: fotot ritas 1,4 gånger högre och visar övre delen, så åkaren hamnar under texten */
+  --hero-text-max: 34rem; /* textblocket på fotot, håller texten till vänster om åkaren */
+  --hero-lead-max: 26rem;
   --chart-readout-min: 5.5rem; /* reserverad höjd för veckoavläsningen under diagrammet på mobil */
 
   /* ---------- Kanter, radier, skuggor ---------- */
@@ -194,13 +209,6 @@
     --color-compare: #f2a35e; /* 8,20:1 mot surface · 9,02:1 mot bg · 7,47:1 mot highlight */
 
     --color-chart-grid: #222a37;
-
-    /*
-     * Mörkt läge: skuggorna är exakt --color-bg, så granarnas mörker blir sidans natt.
-     * Snön dämpas till blågrått så att den inte bländar.
-     */
-    --color-plate-ink: var(--color-bg);
-    --color-plate-paper: #8f9bb8;
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-md: 0 6px 20px rgb(0 0 0 / 0.5);
