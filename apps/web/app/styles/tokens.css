@@ -140,7 +140,7 @@
   --tap-target: 2.75rem; /* 44 px, alla knappar, chip och stjärnor */
   --chart-height: 15rem; /* mobil; 20rem från --bp-md */
   --chart-height-md: 20rem;
-  --chart-y-axis: 3.5em; /* bredd på y-axelns etiketter ("100 %") */
+  --chart-y-axis: 5em; /* bredd på y-axelns etiketter ("alla", "hälften", "inga") */
   --season-segment-gap: 2px; /* lucka mellan årssegment i årsstapeln */
   --season-bar-height: 0.75rem;
   --site-header-height: 5.5rem; /* sidhuvudets höjd, ingressens text börjar under det på startsidan */

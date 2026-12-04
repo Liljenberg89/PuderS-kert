@@ -56,15 +56,18 @@ function Ranking({ files, today }: HomePageProps) {
         Säkrast puder {formatWeeks(query.range)}
       </h2>
       <p className="lead">
-        Andel av de senaste {query.seasons} säsongerna med minst en puderdag (≥{" "}
-        {POWDER_THRESHOLD_CM} cm på ett dygn).
+        Hur många av de senaste {query.seasons} vintrarna gav minst en puderdag
+        under {formatWeeks(query.range)}? En puderdag är ett dygn med minst{" "}
+        {POWDER_THRESHOLD_CM} cm nysnö.
       </p>
-      <SeasonBarKey />
+      <SeasonBarKey seasons={query.seasons} />
       <HomeFilters query={query} onChange={change} />
       {ranked.length > 0 ? (
         <RankedResortList
           ranked={ranked}
+          files={files}
           range={query.range}
+          seasons={query.seasons}
           labelId={RANKING_HEADING_ID}
           isFavorite={favorites.isFavorite}
           onToggleFavorite={favorites.toggle}

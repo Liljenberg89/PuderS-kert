@@ -18,7 +18,7 @@ function DatasetLine({ meta }: { meta: DatasetMeta }) {
   const last = meta.seasons.at(-1);
   return (
     <p>
-      {first && last ? `Säsonger ${first}–${last} · ` : null}
+      {first && last ? `Vintrar ${first}–${last} · ` : null}
       Uppdaterad {monthYear.format(new Date(meta.generatedAt))} ·{" "}
       <Link to="/om">Om datan</Link>
     </p>
@@ -36,7 +36,7 @@ export function SiteFooter({ meta }: SiteFooterProps) {
           <ExternalLink href="https://creativecommons.org/licenses/by/4.0/">
             CC BY 4.0
           </ExternalLink>
-          ), bearbetad: sammanställd per vecka och säsong.
+          ), bearbetad: sammanställd per vecka och vinter.
         </p>
         {meta ? <DatasetLine meta={meta} /> : null}
         <p>PuderSäkert är ett ideellt hobbyprojekt.</p>

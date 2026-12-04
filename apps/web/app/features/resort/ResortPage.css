@@ -17,7 +17,7 @@
 }
 
 .resort-page__place {
-  margin: var(--space-1) 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
 }
 
@@ -60,6 +60,16 @@
 .resort-facts__note {
   margin: var(--space-2) 0 0;
   font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.top-weeks__heading {
+  margin-block-end: 0;
+}
+
+.top-weeks__lead {
+  max-inline-size: var(--measure);
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
 }
 
@@ -129,8 +139,13 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.top-week__median {
+.top-week__snow {
   grid-area: median;
+  color: var(--color-text-muted);
+}
+
+.top-week__label {
+  font-weight: var(--font-weight-regular);
   color: var(--color-text-muted);
 }
 

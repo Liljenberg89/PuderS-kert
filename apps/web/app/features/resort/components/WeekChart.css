@@ -218,6 +218,10 @@
   color: var(--color-text-muted);
 }
 
+.week-chart__tooltip-snow {
+  display: block;
+}
+
 .week-chart__x {
   grid-area: x;
   display: flex;
@@ -248,7 +252,6 @@
   line-height: 1;
 }
 
-.week-chart__minor,
 .week-chart__grid--minor {
   display: none;
 }
@@ -288,8 +291,7 @@
     inline-size: min(16rem, 100%);
   }
 
-  .week-chart__label--every2,
-  .week-chart__minor {
+  .week-chart__label--every2 {
     visibility: visible;
     display: inline;
   }

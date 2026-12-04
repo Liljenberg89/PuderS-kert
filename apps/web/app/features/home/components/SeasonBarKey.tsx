@@ -1,19 +1,41 @@
+import type { SeasonCount } from "@pudersakert/core";
+import { Link } from "react-router";
 import { SeasonBar } from "../../../components/SeasonBar";
+import { ABOUT_NUMBERS_PATH } from "../../../lib/format";
 import "./SeasonBarKey.css";
 
-const EXAMPLE = { hits: 8, seasons: 10, ratio: 0.8 } as const;
+interface SeasonBarKeyProps {
+  seasons: SeasonCount;
+}
 
-/** Teckenförklaring under rankingens rubrik: hur årsstapeln läses. */
-export function SeasonBarKey() {
+/** Exempel med blandade vintrar, så att det syns att rutorna står i tidsordning. */
+function exampleHistory(seasons: SeasonCount) {
+  return Array.from({ length: seasons }, (_, i) => ({ powder: i % 3 !== 1 }));
+}
+
+/** Teckenförklaring under rankingens ingress: hur rutorna och snöfallet läses. */
+export function SeasonBarKey({ seasons }: SeasonBarKeyProps) {
+  const history = exampleHistory(seasons);
+  const hits = history.filter((w) => w.powder).length;
   return (
-    <p className="season-bar-key">
-      <span className="season-bar-key__bar">
-        <SeasonBar safety={EXAMPLE} />
-      </span>
-      <span>
-        <strong>8 av 10 år</strong> betyder minst en puderdag den veckan i 8 av
-        de 10 senaste vintrarna.
-      </span>
-    </p>
+    <div className="season-bar-key">
+      <p className="season-bar-key__row">
+        <span className="season-bar-key__bar">
+          <SeasonBar
+            safety={{ hits, seasons, ratio: hits / seasons }}
+            history={history}
+          />
+        </span>
+        <span>
+          En ruta per vinter, äldst till vänster. <strong>Fylld ruta</strong>{" "}
+          betyder minst en puderdag den veckan.
+        </span>
+      </p>
+      <p>
+        <strong>Nysnö ett normalt år</strong> är hur många cm snö som brukar
+        falla under veckan: hälften av vintrarna fick mer, hälften mindre.{" "}
+        <Link to={ABOUT_NUMBERS_PATH}>Så läser du siffrorna</Link>
+      </p>
+    </div>
   );
 }

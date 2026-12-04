@@ -11,3 +11,22 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+
+.about h2[id] {
+  scroll-margin-block-start: var(--space-5);
+}
+
+.about__terms {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: var(--measure);
+  margin: 0;
+}
+
+.about__terms dt {
+  font-weight: var(--font-weight-semibold);
+}
+
+.about__terms dd {
+  margin: var(--space-1) 0 0;
+}

@@ -6,6 +6,7 @@ import {
 } from "@pudersakert/core";
 import { ExternalLink } from "../components/ExternalLink";
 import { dataset } from "../lib/dataset";
+import { ABOUT_NUMBERS_ID } from "../lib/format";
 import { pageMeta } from "../lib/seo";
 import "./about.css";
 
@@ -30,6 +31,43 @@ export default function About() {
         för ort. Det är statistik över tidigare vintrar, inte en prognos.
       </p>
 
+      <h2 id={ABOUT_NUMBERS_ID}>Så läser du siffrorna</h2>
+      <dl className="about__terms">
+        <div>
+          <dt>Puder 8 av 10 vintrar</dt>
+          <dd>
+            Under 8 av de senaste 10 vintrarna kom minst en puderdag den vecka
+            (eller de veckor) du valt. Du kan räkna på de senaste 5, 10 eller 20
+            vintrarna.
+          </dd>
+        </div>
+        <div>
+          <dt>Rutorna</dt>
+          <dd>
+            En ruta per vinter, den äldsta till vänster. Fylld ruta betyder
+            minst en puderdag den veckan, tom ruta att det inte kom någon. Håll
+            muspekaren över en ruta för att se vilken vinter det är. Ju fler
+            fyllda rutor, desto starkare färg.
+          </dd>
+        </div>
+        <div>
+          <dt>Nysnö ett normalt år</dt>
+          <dd>
+            Hur många cm snö som brukar falla under hela veckan, räknat som
+            medianen: hälften av vintrarna fick mer, hälften mindre. En enstaka
+            rekordvinter drar därför inte upp siffran. Har du valt flera veckor
+            är det summan för alla veckorna.
+          </dd>
+        </div>
+        <div>
+          <dt>Ordningen</dt>
+          <dd>
+            Orterna och veckorna sorteras först på hur många vintrar som gav
+            puder och sedan på nysnö ett normalt år.
+          </dd>
+        </div>
+      </dl>
+
       <h2>Puderdag</h2>
       <p>
         Ett dygn räknas som puderdag när det har fallit minst{" "}
@@ -40,21 +78,15 @@ export default function About() {
         puderdag flera dygn i rad. Dygnen räknas i ortens lokala tid.
       </p>
 
-      <h2>Pudersäkerhet</h2>
+      <h2>Vintrarna</h2>
       <p>
-        Pudersäkerheten är hur många av de senaste säsongerna som hade minst en
-        puderdag under den vecka (eller de veckor) du valt, till exempel ”8 av
-        10 år”. Orter med samma värde sorteras på mediansnöfallet under
-        veckorna. Du kan välja att räkna på de senaste 5, 10 eller 20
-        säsongerna.
+        En vinter räknas från vecka 40 till vecka 17, och bara avslutade vintrar
+        räknas med.
         {seasons && seasons.length > 0
-          ? ` Datan omfattar säsongerna ${seasons[0]}–${seasons.at(-1)}.`
-          : ""}
-      </p>
-      <p>
-        En säsong räknas från vecka 40 till vecka 17. Vecka 53, som finns vissa
-        år, räknas in i vecka 52. Saknas data för en vecka räknas den säsongen
-        inte med för den veckan, och inget fylls i.
+          ? ` Datan omfattar vintrarna ${seasons[0]}–${seasons.at(-1)}.`
+          : ""}{" "}
+        Vecka 53, som finns vissa år, räknas in i vecka 52. Saknas data för en
+        vecka räknas den vintern inte med för den veckan, och inget fylls i.
       </p>
 
       <h2>Mäthöjd</h2>
@@ -85,7 +117,7 @@ export default function About() {
           CC BY 4.0
         </ExternalLink>
         . Datan är bearbetad: timvärden har sammanställts till puderdagar,
-        största snöfall på 24 timmar och total nysnö per vecka och säsong.
+        största snöfall på 24 timmar och total nysnö per vecka och vinter.
       </p>
       <p>
         Innehåller modifierad Copernicus Climate Change Service-information.

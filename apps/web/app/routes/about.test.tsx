@@ -14,6 +14,13 @@ describe("om-sidan", () => {
     expect(
       screen.getAllByText(new RegExp(`${POWDER_THRESHOLD_CM} cm`)).length,
     ).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Så läser du siffrorna" }),
+    ).toHaveAttribute("id", "sa-laser-du-siffrorna");
+    expect(screen.getByText("Nysnö ett normalt år")).toBeInTheDocument();
+    expect(
+      screen.getByText(/hälften av vintrarna fick mer/),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open-Meteo/ })).toHaveAttribute(
       "href",
       "https://open-meteo.com/",

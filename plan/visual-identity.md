@@ -52,6 +52,21 @@ Storlek `1.25em` (följer texten), `strokeWidth={1.75}`, `aria-hidden="true"` n�
 - **Rörelse:** bara `--duration-*` och `--ease-out`. Tokens sätts till 0.01ms under `prefers-reduced-motion`, så komponenter behöver ingen egen media query. Inga animationer av rankingens ordning, inget skimmer på skelett.
 - **Almanackslinjen:** sidhuvud och sidfot avgränsas av en tjock linje (`--rule-heavy`, `--color-text`) med en tunn linje (`--border-width`, `--color-border`) under/över. Det är identitetens återkommande grafiska element. Använd den inte på fler ställen.
 
+## Ordförråd för statistiken
+
+Samma ord överallt, så att besökaren känner igen siffrorna från startsidan till ortsidan. Gränsen för puderdag skrivs alltid från `POWDER_THRESHOLD_CM`, aldrig som siffra i koden.
+
+| Begrepp            | Skriv                                                                                                                                                                                                                                        | Skriv inte                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Pudersäkerhet      | **Puder 4 av 10 vintrar** (etikett "Puder", värde `formatSafety`). I tabellen rubriken "Vintrar med puder" och "4 av 10", smal tabell med jämförelse "4/10".                                                                                 | säsonger, år, procent, andel                                                                       |
+| `medianCm`         | **Normalt 20 cm nysnö under veckan** (under v.8 i rankingen, i löptext och tooltip). Kolumnrubrik och kort etikett: "Nysnö ett normalt år". Förklaras i teckenförklaringen och på om-sidan: "hälften av vintrarna fick mer, hälften mindre". | median (i rubrikläget), "typiskt snöfall" (säger inte under vilken tid), bara "20 cm" utan etikett |
+| Puderdag           | "ett dygn med minst {gräns} cm nysnö"                                                                                                                                                                                                        | ≥-tecken i löptext                                                                                 |
+| Period             | "de senaste 10 vintrarna", chip-suffix "vintrar"                                                                                                                                                                                             | säsonger, år                                                                                       |
+| Rutorna            | "En ruta per vinter, äldst till vänster. Fylld ruta betyder minst en puderdag den veckan."                                                                                                                                                   |                                                                                                    |
+| Diagrammets y-axel | "alla", "hälften", "inga" (andel vintrar, oberoende av 5/10/20)                                                                                                                                                                              | 0–100 %                                                                                            |
+
+Om-sidan har avsnittet "Så läser du siffrorna" (`/om#sa-laser-du-siffrorna`, `ABOUT_NUMBERS_PATH` i `lib/format.ts`). Startsidans teckenförklaring och ortsidans topp 3 länkar dit.
+
 ## Komponenter
 
 Mått i skisserna: `│` = kant, `▮` = fyllt årssegment, `▯` = tomt årssegment.
@@ -137,17 +152,18 @@ Mobil (360)                              Desktop (≥ 48rem)
 
 ### Rankad ortlista
 
-Rubrik ovanför listan: "Säkrast puder v.8–9" (Fraunces `--font-size-xl`), plus en rad i `--color-text-muted`: "Andel av de senaste 10 säsongerna med minst en puderdag (≥ 15 cm på ett dygn)."
+Rubrik ovanför listan: "Säkrast puder v.8–9" (Fraunces `--font-size-xl`), plus en fråga i `--color-text-muted`: "Hur många av de senaste 10 vintrarna gav minst en puderdag under v.8–9? En puderdag är ett dygn med minst 10 cm nysnö." Under den teckenförklaringen (`SeasonBarKey`): exempelstapel med rutorna, "Nysnö ett normalt år" förklarat och länken "Så läser du siffrorna".
 
 Listan är en `<ol>`, så rangordningen finns semantiskt.
 
-**Desktop-rad (≥ 48rem)**, CSS grid med kolumnerna `3ch | 1fr | minmax(10rem, 16rem) | 9ch | 7ch | var(--tap-target)`:
+**Desktop-rad (≥ 48rem)**, CSS grid med kolumnerna `3ch | 1fr | minmax(8rem, 16rem) | 16ch | 8ch | var(--tap-target)`. Ovanför listan en rubrikrad (`aria-hidden`, små versaler, linje i `--color-border-strong`): "PUDER" över stapel och siffra, "TYPISKT SNÖFALL" högerställt över cm. I raderna finns etiketterna kvar visuellt dolda för skärmläsare.
 
 ```
- 1   St. Anton am Arlberg     ▮▮▮▮▮▮▮▮▮▯   9 av 10 år   58 cm   ☆
+                              PUDER                   TYPISKT SNÖFALL
+ 1   St. Anton am Arlberg     ▮▮▯▮▮▮▮▮▮▮   9 av 10 vintrar   58 cm   ☆
      Österrike · Tyrolen
 ───────────────────────────────────────────────────────────────────
- 2   Engelberg                ▮▮▮▮▮▮▮▮▯▯   8 av 10 år   61 cm   ★
+ 2   Engelberg                ▮▯▮▮▮▮▯▮▮▮   8 av 10 vintrar   61 cm   ★
      Schweiz · Obwalden
 ```
 
@@ -157,17 +173,18 @@ Listan är en `<ol>`, så rangordningen finns semantiskt.
 ┌────────────────────────────────────┐
 │ 1  St. Anton am Arlberg         ☆  │
 │    Österrike · Tyrolen             │
-│    ▮▮▮▮▮▮▮▮▮▯                      │
-│    9 av 10 år · median 58 cm       │
+│    ▮▮▯▮▮▮▮▮▮▮                      │
+│    Puder 9 av 10 vintrar           │
+│    Normalt 58 cm nysnö under v.8   │
 └────────────────────────────────────┘
 ```
 
 - **Rangnummer:** Fraunces, `--font-size-lg`, `--font-weight-bold`, `--color-text-muted`, tabular-nums.
 - **Ortnamn:** Fraunces `--font-size-lg` `--font-weight-display`, `--color-text`. Det är den enda länken i raden (till `/skidort/:id?v=8-9`). Med `::after { position:absolute; inset:0 }` blir hela raden klickbar. Raden har `position: relative`.
 - **Land · region:** Plex `--font-size-sm`, `--color-text-muted`.
-- **Årsstapeln:** N segment (5, 10 eller 20, lika med faktiskt antal säsonger N) i en flexrad med `gap: var(--season-segment-gap)`, höjd `--season-bar-height`, radie `--radius-sm`. Fyllda segment (första `hits` från vänster): bakgrund `--color-safety-{steg}`, där steg = `ratio` i femtedelar (0–19 % → 1 … 80–100 % → 5). Tomma segment: ingen fyllning, kant `--border-width` `--color-border-strong`. Fylld och tom skiljs alltså åt både av form och av färg. `ratio === null`: alla segment streckade i `--color-safety-none` och texten "Data saknas". Stapeln är `aria-hidden`, och texten bredvid bär informationen.
-- **"9 av 10 år":** Plex `--font-weight-semibold`, `--color-text`, tabular-nums. Procent visas inte i listan.
-- **Median:** "58 cm", `--color-text-muted`. På mobil "median 58 cm" i samma rad. `null` ger "–".
+- **Årsstapeln:** N segment (5, 10 eller 20, lika med faktiskt antal säsonger N) i en flexrad med `gap: var(--season-segment-gap)`, höjd `--season-bar-height`, radie `--radius-sm`. Segmenten står i tidsordning, äldsta vintern till vänster, och varje segment har `title` "2019/20: puder" eller "2019/20: inget puder" (`winterHistory` i `lib/seasonHistory.ts`, samma urval som `powderSafety`). Fyllda segment: bakgrund `--color-safety-{steg}`, där steg = `ratio` i femtedelar (0–19 % → 1 … 80–100 % → 5). Tomma segment: ingen fyllning, kant `--border-width` `--color-border-strong`. Fylld och tom skiljs alltså åt både av form och av färg. `ratio === null`: alla segment streckade i `--color-safety-none` och texten "Data saknas". Stapeln är `aria-hidden`, och texten bredvid bär informationen.
+- **"Puder 9 av 10 vintrar":** etiketten "Puder" i `--font-weight-regular` `--color-text-muted`, värdet i Plex `--font-weight-semibold`, `--color-text`, tabular-nums. Procent visas inte i listan.
+- **Nysnö ett normalt år:** "58 cm", `--color-text-muted`, högerställt. På mobil "Normalt 58 cm nysnö under v.8" på samma rad som puder när det får plats, annars på raden under (flex-wrap). `null` ger "–".
 - **Stjärna:** `<button aria-pressed aria-label="Spara St. Anton am Arlberg som favorit">` (eller "Ta bort … från favoriter"), `--tap-target` × `--tap-target`, `position: relative; z-index: var(--z-raised)` ovanpå radlänken. Kontur `Star` i `--color-text-muted`. Som favorit: fylld `Star` i `--color-accent`.
 - **Rad:** padding `--space-4` vertikalt, avdelare `--border-width` `--color-border`. Hover: bakgrund `--color-surface-sunken`, ortnamnet understruket. Fokus på länken: ringen ritas på `::after`-ytan (`a:focus-visible::after { outline: … }`) så att hela raden ringas in.
 - **Mobilkort:** `--color-surface`, `--radius-lg`, `--shadow-sm`, kant `--color-border`, `--space-3` mellan korten, padding `--space-4`. Stjärnan uppe till höger.
@@ -186,50 +203,55 @@ St. Anton am Arlberg                         ☆ Spara som favorit
 │ 1 304 m     │ │ 2 811 m     │ │ 2 058 m      │   ← <dl>, 3 kolumner från 40rem, annars 1 kolumn med 3 rader
 └─────────────┘ └─────────────┘ └──────────────┘
 
-Säkraste veckorna (senaste 10 säsongerna)
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│ 1            │ │ 2            │ │ 3            │
-│ v.6          │ │ v.8          │ │ v.3          │   ← Fraunces --font-size-2xl
-│ ▮▮▮▮▮▮▮▮▮▮   │ │ ▮▮▮▮▮▮▮▮▮▯   │ │ ▮▮▮▮▮▮▮▮▮▯   │
-│ 10 av 10 år  │ │ 9 av 10 år   │ │ 9 av 10 år   │
-│ median 71 cm │ │ median 58 cm │ │ median 52 cm │
-└──────────────┘ └──────────────┘ └──────────────┘
+Säkraste veckorna
+Veckorna som gav puder flest av de senaste 10 vintrarna. Så läser du siffrorna
+┌──────────────────────┐ ┌──────────────────────┐ ┌──────────────────────┐
+│ 1                    │ │ 2                    │ │ 3                    │
+│ v.6                  │ │ v.8                  │ │ v.3                  │   ← Fraunces --font-size-2xl
+│ ▮▮▮▮▮▮▮▮▮▮           │ │ ▮▮▮▮▮▮▮▮▮▯           │ │ ▮▮▮▮▮▮▮▮▮▯           │
+│ Puder 10 av 10 vintr.│ │ Puder 9 av 10 vintrar│ │ Puder 9 av 10 vintrar│
+│ Normalt 71 cm nysnö  │ │ Normalt 58 cm nysnö  │ │ Normalt 52 cm nysnö  │
+└──────────────────────┘ └──────────────────────┘ └──────────────────────┘
 ```
 
 - Tillbakalänk: `ArrowLeft` + "Alla orter", med vald vecka i texten om `?v=` finns. `--font-size-sm`, `--color-accent`.
 - H1: Fraunces `--font-size-2xl`, `--line-height-tight`. Stjärnan har här synlig text ("Spara som favorit" / "Sparad som favorit") och samma tillstånd som i listan.
 - Fakta: `<dl>` i tre kolumner i alla bredder (på mobil kompakt: `--space-2`/`--space-3` padding och `<dd>` i `--font-size-lg`, från 40rem `--font-size-xl`). `<dt>` i små versaler (`--font-size-xs`, `--letter-spacing-caps`, `--color-text-muted`), `<dd>` Fraunces tabular-nums. Höjder med mellanslag som tusentalsavgränsare (`Intl.NumberFormat("sv")`). Mäthöjden har en hjälptext: "Data hämtas för mäthöjden, mitt emellan dal och topp."
-- Topp 3: `<ol>` med kort. Under 40rem är kortet liggande: placering och veckonummer till vänster, stapel, "X av N år" och median till höger. Det halverar höjden på mobil.
+- Topp 3: `<ol>` med kort. Under 40rem är kortet liggande: placering och veckonummer till vänster, stapel, "Puder X av N vintrar" och "Normalt Y cm nysnö under veckan" till höger. Vilka vintrar som gav puder står som visuellt dold text efter siffran ("(2015/16, 2016/17, …)"). Det halverar höjden på mobil.
   Kortet: `--color-surface`, `--radius-lg`, `--shadow-sm`, padding `--space-4`. Placeringen i `--color-text-muted`. Kortet för veckan som är markerad via `?v=` får `--color-highlight` som bakgrund och etiketten "Din vecka". En kolumn under 40rem, tre från 40rem.
 - Tokens: `--space-5` mellan sektioner, `--space-7` mellan huvudblock.
 
-### Diagram: pudersäkerhet per vecka
+### Diagram: vintrar med puder, vecka för vecka
+
+Rubrik "Vintrar med puder, vecka för vecka". Legenden avslutas med axelförklaringen "Stapelns höjd: hur många av de senaste 10 vintrarna som gav puder den veckan".
 
 ```
-Pudersäkerhet per vecka            ■ St. Anton am Arlberg   ◆── Engelberg
+Vintrar med puder, vecka för vecka ■ St. Anton am Arlberg   ◆── Engelberg
                                    [Jämför med: Ingen ▾]  Period ( 5 )(10)(20)
-100 % ┤                       ┊        ◆
+  alla ┤                       ┊        ◆
       │                ▆   ◆──┊─◆──▆──◆ █
- 50 % ┤        ◆──◆──▆ █ ▆ █  ┊ █  █  █ █ ▆
+hälften┤       ◆──◆──▆ █ ▆ █  ┊ █  █  █ █ ▆
       │  ◆──▂──▃  █  █ █ █ █  ┊ █  █  █ █ █ ▅ ▃
-  0 % ┼──┴──┴──┴──┴──┴─┴─┴─┴──┊─┴──┴──┴─┴─┴─┴─┴──
+  inga ┼──┴──┴──┴──┴──┴─┴─┴─┴──┊─┴──┴──┴─┴─┴─┴─┴──
        40    44    48    52   ┊ 4     8▲   12   16
                             nyår       v.8
       ┌────────────────────────────────────┐
       │ v.8                                │  ← tooltip vid aktiv vecka
-      │ ■ St. Anton  9 av 10 år · 58 cm    │
-      │ ◆ Engelberg  7 av 10 år · 61 cm    │
+      │ ■ St. Anton                        │
+      │   Puder 9 av 10 vintrar · typiskt  │
+      │   snöfall 58 cm                    │
+      │ ◆ Engelberg  Puder 7 av 10 … 61 cm │
       └────────────────────────────────────┘
 ```
 
 - `<figure>` med `<figcaption>` (rubrik + legend). SVG med `viewBox` och `width: 100%`, höjd `--chart-height` (mobil) eller `--chart-height-md` (≥ 48rem). Inga fasta pixelbredder, så 360 px fungerar.
-- **Y-axel:** 0, 50 och 100 % på mobil, 0/25/50/75/100 % från 48rem. Etiketter Plex `--font-size-xs` `--color-chart-axis`. Stödlinjer `--color-chart-grid`, 1px.
+- **Y-axel:** orden "inga", "hälften" och "alla" (bredd `--chart-y-axis`). Stödlinjer vid 25 och 75 % från 48rem, utan etikett. Etiketter Plex `--font-size-xs` `--color-chart-axis`. Stödlinjer `--color-chart-grid`, 1px.
 - **X-axel:** 30 veckor. Etiketter var fjärde vecka på mobil (40, 44, 48, 52, 4, 8, 12, 16), varannan från 48rem, alla från 80rem. Den markerade veckan har alltid etikett. En streckad vertikal linje mellan v.52 och v.1 med texten "nyår" (`--color-chart-axis`).
 - **Staplar:** bredd ca 70 % av kolumnen, endast överkanten rundad (`--radius-sm`). Fyllning `--color-safety-{steg}` efter veckans ratio. Ingen data: streckad kontur `--color-safety-none`. 0 % ritas som en 2px-linje vid baslinjen, så att 0 skiljer sig från saknad data.
 - **Markerad vecka (`?v=`):** band bakom kolumnen i `--color-highlight`, etikett i fetstil `--color-text`, och en liten triangel ▲ under axeln. Valet bärs alltså av form och text, inte bara av färg.
 - **Jämförelseserie (`?jamfor=`):** linje 2px `--color-compare` med romb-markörer (4px) per vecka. Linjen ritas med en kontur i `--color-surface` (`paint-order: stroke`, 4px) så att den syns ovanför staplar av alla steg. Hoppa över veckor utan data (bruten linje). Legend med text: "■ Huvudort" och "◆── Jämförelseort". Formen skiljer serierna åt, inte bara färgen.
 - **Väljare:** `<select>` "Jämför med", första alternativet "Ingen jämförelse", orter grupperade per land (`<optgroup>`), den egna orten utesluten. Periodväljaren är samma chip-radiogrupp som på startsidan.
-- **Tooltip / aktiv vecka:** varje vecka har en osynlig träffyta i full höjd. Hover (mus) eller tryck (touch) gör veckan aktiv. Tooltipen: `--color-surface`, kant `--color-border`, `--radius-lg`, `--shadow-md`, padding `--space-3`, `--font-size-sm`, `z-index: var(--z-tooltip)`. Innehåll: veckan (Fraunces), sedan per serie symbolen, ortnamnet i halvfet och på raden under "X av N år · median Y cm" i `--color-text-muted`.
+- **Tooltip / aktiv vecka:** varje vecka har en osynlig träffyta i full höjd. Hover (mus) eller tryck (touch) gör veckan aktiv. Tooltipen: `--color-surface`, kant `--color-border`, `--radius-lg`, `--shadow-md`, padding `--space-3`, `--font-size-sm`, `z-index: var(--z-tooltip)`. Innehåll: veckan (Fraunces), sedan per serie symbolen, ortnamnet i halvfet och på raden under "Puder X av N vintrar" och på egen rad "Normalt Y cm nysnö under veckan", i `--color-text-muted`.
   - **Under 48rem** ligger avläsningen som ett kort under x-axeln, inte över staplarna (på 360 px täckte den annars halva diagrammet). Ytan har `min-block-size: var(--chart-readout-min)` så att sidan inte hoppar. Utan aktiv vecka visas tipset "Peka eller tryck på en vecka för att se siffrorna." (`aria-hidden`, utanför live-regionen så att den är tom i viloläge).
   - **Från 48rem** ligger tooltipen överst i plot-ytan ovanför kolumnen och kläms inom diagrammets bredd. Avläsningen är ett absolut positionerat grid-barn med `grid-area: plot`, så plot-ytan är referensen.
 - **Nyår:** etiketten "nyår" står överst vid den streckade linjen, i `--color-chart-axis` på `--color-bg`.
@@ -240,10 +262,10 @@ Pudersäkerhet per vecka            ■ St. Anton am Arlberg   ◆── Engelbe
 ### Tabell
 
 ```
-Pudersäkerhet per vecka, senaste 10 säsongerna
-┌───────┬──────────────────┬────────┬──────────────────┬────────┐
-│ Vecka │ St. Anton        │        │ Engelberg        │        │
-│       │ År med puder     │ Median │ År med puder     │ Median │
+Alla veckor i siffror, senaste 10 vintrarna
+┌───────┬───────────────────┬─────────────────┬───────────────────┬─────────────────┐
+│ Vecka │ St. Anton         │                 │ Engelberg         │                 │
+│       │ Vintrar med puder │ Nysnö ett normalt år │ Vintrar med puder │ Nysnö ett normalt år │
 ├───────┼──────────────────┼────────┼──────────────────┼────────┤
 │ v.40  │ 0 av 10          │  2 cm  │ 1 av 10          │  4 cm  │
 │▌v.8   │ 9 av 10   Vald   │ 58 cm  │ 7 av 10          │ 61 cm  │ ← --color-highlight + 3px vänsterkant --color-accent
@@ -293,8 +315,8 @@ Den här sidan står inte i almanackan. Kanske stavades ortnamnet fel?
 ```
 ────────────────────────────────────────────────────────
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Väderdata: Open-Meteo ↗ (CC BY 4.0 ↗), bearbetad: sammanställd per vecka och säsong.
-Säsonger 2006/07–2025/26 · Uppdaterad december 2026 · Om datan
+Väderdata: Open-Meteo ↗ (CC BY 4.0 ↗), bearbetad: sammanställd per vecka och vinter.
+Vintrar 2006/07–2025/26 · Uppdaterad december 2026 · Om datan
 PuderSäkert är ett ideellt hobbyprojekt.
 ```
 
@@ -312,6 +334,9 @@ PuderSäkert är ett ideellt hobbyprojekt.
 - **2026-12-04, granskning efter bygget:** synlig ingress med plansch och teckenförklaring på startsidan (ersätter dold H1), taglinen dold på `/`, kompakta ortfakta och topp 3-kort på mobil, diagrammets avläsning under axeln på mobil, tooltip-buggen på desktop rättad (hamnade under diagrammet), "nyår"-etikett, tabell som ryms på 360 px med jämförelse, maxbredd för tabellen. Nya tokens: `--color-plate-ink`, `--color-plate-paper`, `--hero-image-ratio`, `--chart-readout-min`, `--chart-y-axis`, `--table-max`.
 - **2026-12-04, plansch integrerad (ersatt samma dag, se nästa rad):** planschen är tryckt på sidan i stället för inklistrad. Ingen kant eller bildtext, kanterna tonas ut med `mask-image`, papperstonen är `--color-bg` i ljust läge och bläcktonen `--color-bg` i mörkt. Mobil: låg remsa 5:2 överst. Desktop: fyller högra kolumnen ut till sidans kant. Bilden är dekorativ (`alt=""`). Ny token `--mask-opaque`, borttagen `--hero-image-ratio-md`.
 - **2026-12-04, ingress med helbredd foto:** den tonade planschen ersätts av Hendrik Morkels foto från Tokachi i full färg, kant till kant från skärmens överkant (58svh mobil, 76svh desktop). Sidhuvudet ligger genomskinligt ovanpå på `/`. Mörk text direkt på snön i båda lägena, uppmätt kontrast minst 5,83:1. Överraden borttagen, teckenförklaringen flyttad till rankingens rubrik, rubriken före filtren, ny länk "Se säkraste orterna ↓". Nya tokens: `--color-photo-*`, `--font-size-display`, `--site-header-height`, `--hero-height(-md)`, `--hero-zoom-mobile`, `--hero-text-max`, `--hero-lead-max`. Borttagna: `--color-plate-ink`, `--color-plate-paper`, `--mask-opaque`, `--hero-image-ratio`.
+
+- **2026-12-04, statistiken i klarspråk:** ett ordförråd (se "Ordförråd för statistiken"): "Puder X av N vintrar" och "Typiskt snöfall" i stället för år, säsonger, procent och median. Rankingens ingress är en fråga, teckenförklaringen förklarar rutorna och typiskt snöfall och länkar till nya avsnittet "Så läser du siffrorna" på om-sidan. Rankingen har kolumnrubriker på desktop och etiketter på mobil. Årsstapelns rutor står i tidsordning med vinterns namn som `title`. Diagrammets y-axel i ord (alla/hälften/inga). Ändrad token: `--chart-y-axis` 3.5em → 5em.
+- **2026-12-04, snöfallet förtydligat:** "Typiskt snöfall 7 cm" sade inte under vilken tid snön föll. Nu "Normalt 7 cm nysnö under veckan" (under v.8 eller intervallet i rankingen), kolumnrubriken "Nysnö ett normalt år". Tooltipen har snöfallet på egen rad.
 
 ## Att tänka på i implementationen
 

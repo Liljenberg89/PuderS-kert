@@ -53,7 +53,9 @@ describe("startsidan", () => {
       "Ischgl",
       "Kitzbühel",
     ]);
-    expect(screen.getByText("9 av 10 år")).toBeInTheDocument();
+    const first = screen.getAllByRole("listitem")[0]!;
+    expect(first).toHaveTextContent("Puder 9 av 10 vintrar");
+    expect(first).toHaveTextContent("Normalt 60 cm nysnö under v.9");
     expect(screen.getByRole("radio", { name: "Österrike" })).toBeChecked();
     expect(screen.getByLabelText("Från")).toHaveValue("9");
   });
@@ -93,7 +95,29 @@ describe("startsidan", () => {
     expect(document.getElementById(target)).toContainElement(
       screen.getByRole("heading", { level: 2, name: /Säkrast puder/ }),
     );
-    expect(screen.getByText(/betyder minst en puderdag/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Hur många av de senaste 10 vintrarna gav minst en puderdag under v\.8\?/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/En ruta per vinter, äldst till vänster/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Så läser du siffrorna" }),
+    ).toHaveAttribute("href", "/om#sa-laser-du-siffrorna");
+  });
+
+  it("ritar rutorna vinter för vinter med vinterns namn", async () => {
+    renderAt("/?v=9&land=AT");
+    const list = await screen.findByRole("list", { name: /Säkrast puder/ });
+    const segments = list
+      .querySelector(".ranked-row")!
+      .querySelectorAll(".season-bar__segment");
+    expect(segments).toHaveLength(10);
+    // St. Anton: puder de 9 äldsta vintrarna, inte den senaste (2024/25).
+    expect(segments[0]).toHaveAttribute("title", "2015/16: puder");
+    expect(segments[9]).toHaveAttribute("title", "2024/25: inget puder");
   });
 
   it("använder förvald vecka när URL:en saknar vecka", async () => {

@@ -72,7 +72,11 @@ test("länken i ingressen flyttar fokus till rankingens rubrik", async ({
   });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport();
-  // Nästa Tab går in i filtren under rubriken.
+  // Nästa Tab går till teckenförklaringens länk och sedan in i filtren under rubriken.
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Så läser du siffrorna" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Från")).toBeFocused();
 });

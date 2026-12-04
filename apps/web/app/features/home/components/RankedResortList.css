@@ -77,15 +77,31 @@
   max-inline-size: 16rem;
 }
 
-.ranked-row__safety {
+/* Mobil: båda siffrorna med etikett på en rad, eller två rader när de inte får plats. */
+.ranked-row__stats {
   grid-area: stats;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.ranked-row__safety {
   font-weight: var(--font-weight-semibold);
 }
 
-.ranked-row__median {
-  grid-area: stats;
-  justify-self: end;
+.ranked-row__snow {
   color: var(--color-text-muted);
+}
+
+.ranked-row__label {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+/* Kolumnrubrikerna finns bara på desktop. */
+.ranked-head {
+  display: none;
 }
 
 .ranked-row__star {
@@ -110,13 +126,39 @@
     gap: 0;
   }
 
+  .ranked-head,
   .ranked-row {
-    grid-template-columns: 3ch 1fr minmax(10rem, 16rem) 10ch 7ch var(
+    grid-template-columns: 3ch 1fr minmax(8rem, 16rem) 16ch 8ch var(
         --tap-target
       );
-    grid-template-areas: "rank name bar safety median star";
-    align-items: center;
+    grid-template-areas: "rank name bar safety snow star";
     column-gap: var(--space-4);
+  }
+
+  .ranked-head {
+    display: grid;
+    align-items: end;
+    padding: 0 var(--space-2) var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-border-strong);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  /* "Puder" står över både rutorna och siffran. */
+  .ranked-head__safety {
+    grid-column: bar / safety;
+  }
+
+  .ranked-head__snow {
+    grid-area: snow;
+    text-align: end;
+  }
+
+  .ranked-row {
+    align-items: center;
     padding: var(--space-4) var(--space-2);
     border: 0;
     border-block-end: var(--border-width) solid var(--color-border);
@@ -125,12 +167,18 @@
     box-shadow: none;
   }
 
+  /* Barnen placeras direkt i radens kolumner. */
+  .ranked-row__stats {
+    display: contents;
+  }
+
   .ranked-row__safety {
     grid-area: safety;
   }
 
-  .ranked-row__median {
-    grid-area: median;
+  .ranked-row__snow {
+    grid-area: snow;
+    text-align: end;
   }
 
   .ranked-row__star {
@@ -138,7 +186,13 @@
     margin-block: 0;
   }
 
-  .ranked-row__median-label {
-    display: none;
+  /* Kolumnrubriken tar över etiketten. Den finns kvar för skärmläsare. */
+  .ranked-row__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

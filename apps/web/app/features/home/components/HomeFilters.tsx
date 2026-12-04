@@ -71,7 +71,7 @@ export function HomeFilters({ query, onChange }: HomeFiltersProps) {
         name="ar"
         options={seasonOptions}
         value={String(query.seasons)}
-        suffix="år"
+        suffix="vintrar"
         onChange={(value) =>
           onChange({ seasons: Number(value) as SeasonCount })
         }

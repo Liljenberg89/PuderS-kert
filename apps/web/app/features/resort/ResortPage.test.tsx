@@ -13,7 +13,7 @@ import { ResortPage } from "./ResortPage";
 
 const stAnton = getResort("st-anton")!;
 
-// v.6 puder alla 10 år, v.8 och v.3 9 av 10 år (v.8 har högre median).
+// v.6 puder alla 10 vintrar, v.8 och v.3 9 av 10 vintrar (v.8 har mer nysnö ett normalt år).
 const powder = (w: SeasonWeek, s: number) =>
   w === 6 || ((w === 8 || w === 3) && s < 9) ? 1 : 0;
 const totalCm = (w: SeasonWeek) =>
@@ -68,15 +68,24 @@ describe("ortsidan", () => {
     expect(
       cards.map((c) => within(c).getByRole("heading").textContent),
     ).toEqual(["v.6", "v.8", "v.3"]);
-    expect(cards[0]).toHaveTextContent("10 av 10 år");
-    expect(cards[1]).toHaveTextContent("median 58 cm");
+    expect(cards[0]).toHaveTextContent("Puder 10 av 10 vintrar");
+    expect(cards[1]).toHaveTextContent("Normalt 58 cm nysnö under veckan");
+    // Vilka vintrar som gav puder finns som text för skärmläsare.
+    expect(cards[1]).toHaveTextContent(/2015\/16, .*2023\/24\)/);
+    expect(cards[1]).not.toHaveTextContent("2024/25");
   });
 
-  it("visar en tabell med pudersäkerhet och median per vecka", async () => {
+  it("visar en tabell med vintrar med puder och nysnö ett normalt år per vecka", async () => {
     renderAt("/skidort/st-anton");
     const table = await screen.findByRole("table", {
-      name: /Pudersäkerhet per vecka/,
+      name: /Alla veckor i siffror, senaste 10 vintrarna/,
     });
+    expect(
+      within(table).getByRole("columnheader", { name: "Vintrar med puder" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByRole("columnheader", { name: "Nysnö ett normalt år" }),
+    ).toBeInTheDocument();
     expect(within(table).getAllByRole("row")).toHaveLength(31);
     const v8 = within(table)
       .getByRole("rowheader", { name: /^v\.8/ })
@@ -88,7 +97,7 @@ describe("ortsidan", () => {
   it("markerar veckan från ?v=8", async () => {
     renderAt("/skidort/st-anton?v=8");
     const table = await screen.findByRole("table", {
-      name: /Pudersäkerhet per vecka/,
+      name: /Alla veckor i siffror/,
     });
     const v8 = within(table)
       .getByRole("rowheader", { name: /^v\.8/ })
@@ -105,7 +114,13 @@ describe("ortsidan", () => {
     renderAt("/skidort/st-anton?v=8");
     await user.click(await screen.findByRole("radio", { name: "5" }));
     expect(screen.getByTestId("location")).toHaveTextContent("?v=8&ar=5");
-    expect(screen.getByText("5 av 5 år")).toBeInTheDocument();
+    expect(
+      screen.getByRole("table", { name: /senaste 5 vintrarna/ }),
+    ).toBeInTheDocument();
+    const top = screen.getByRole("list", { name: /Säkraste veckorna/ });
+    expect(within(top).getAllByRole("listitem")[0]).toHaveTextContent(
+      "Puder 5 av 5 vintrar",
+    );
   });
 
   it("har en favoritknapp med synlig text", async () => {

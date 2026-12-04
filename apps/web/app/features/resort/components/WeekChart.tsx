@@ -18,6 +18,13 @@ interface WeekChartProps {
 
 const percent = (x: number) => `${x}%`;
 
+/** Y-axeln i ord i stället för procent: andelen vintrar, oavsett om perioden är 5, 10 eller 20. */
+const Y_LABELS = [
+  { pct: 100, label: "alla" },
+  { pct: 50, label: "hälften" },
+  { pct: 0, label: "inga" },
+] as const;
+
 function Tooltip({
   index,
   main,
@@ -57,7 +64,10 @@ function Tooltip({
                 {series.resort.name}
               </span>{" "}
               <span className="week-chart__tooltip-values">
-                {formatSafety(p.safety)} · median {formatCm(p.medianCm)}
+                Puder {formatSafety(p.safety)}{" "}
+                <span className="week-chart__tooltip-snow">
+                  Normalt {formatCm(p.medianCm)} nysnö under veckan
+                </span>
               </span>
             </li>
           );
@@ -98,7 +108,7 @@ export function WeekChart({
   return (
     <figure className="week-chart" aria-labelledby="diagram-rubrik">
       <figcaption>
-        <h2 id="diagram-rubrik">Pudersäkerhet per vecka</h2>
+        <h2 id="diagram-rubrik">Vintrar med puder, vecka för vecka</h2>
         <p className="week-chart__legend">
           <span>
             <span className="week-chart__symbol" aria-hidden="true">
@@ -118,7 +128,8 @@ export function WeekChart({
             </span>
           ) : null}
           <span className="week-chart__period">
-            Senaste {seasons} säsongerna
+            Stapelns höjd: hur många av de senaste {seasons} vintrarna som gav
+            puder den veckan
           </span>
         </p>
       </figcaption>
@@ -130,13 +141,9 @@ export function WeekChart({
         onKeyDown={onKeyDown}
       >
         <div className="week-chart__y" aria-hidden="true">
-          {[100, 75, 50, 25, 0].map((pct) => (
-            <span
-              key={pct}
-              className={pct % 50 === 0 ? undefined : "week-chart__minor"}
-              style={{ top: percent(100 - pct) }}
-            >
-              {pct} %
+          {Y_LABELS.map(({ pct, label }) => (
+            <span key={pct} style={{ top: percent(100 - pct) }}>
+              {label}
             </span>
           ))}
         </div>

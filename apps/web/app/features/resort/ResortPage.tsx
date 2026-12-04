@@ -97,7 +97,7 @@ export function ResortPage({ resort, files }: ResortPageProps) {
               name="ar"
               options={seasonOptions}
               value={String(query.seasons)}
-              suffix="år"
+              suffix="vintrar"
               onChange={(value) =>
                 update({ seasons: Number(value) as SeasonCount })
               }
@@ -110,6 +110,7 @@ export function ResortPage({ resort, files }: ResortPageProps) {
           </div>
           <TopWeeks
             top={top}
+            file={file}
             seasons={query.seasons}
             highlighted={highlighted}
           />

@@ -8,13 +8,14 @@ describe("format", () => {
     expect(formatWeeks(makeWeekRange(51, 2)!)).toBe("v.51–2");
   });
 
-  it("skriver pudersäkerhet som X av N år, kort på smal skärm", () => {
-    expect(formatSafety({ hits: 9, seasons: 10, ratio: 0.9 })).toBe(
-      "9 av 10 år",
+  it("skriver pudersäkerhet som X av N vintrar, utan ordet eller kort", () => {
+    const safety = { hits: 9, seasons: 10, ratio: 0.9 };
+    expect(formatSafety(safety)).toBe("9 av 10 vintrar");
+    expect(formatSafety({ hits: 1, seasons: 1, ratio: 1 })).toBe(
+      "1 av 1 vinter",
     );
-    expect(formatSafety({ hits: 9, seasons: 10, ratio: 0.9 }, true)).toBe(
-      "9/10",
-    );
+    expect(formatSafety(safety, "count")).toBe("9 av 10");
+    expect(formatSafety(safety, "short")).toBe("9/10");
     expect(formatSafety({ hits: 0, seasons: 0, ratio: null })).toBe(
       "Data saknas",
     );

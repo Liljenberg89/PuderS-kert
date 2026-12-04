@@ -53,7 +53,7 @@ describe("jämförelse", () => {
   it("ger två serier med ?jamfor=chamonix", async () => {
     renderAt("/skidort/st-anton?jamfor=chamonix");
     const figure = await screen.findByRole("figure", {
-      name: /Pudersäkerhet per vecka/,
+      name: /Vintrar med puder, vecka för vecka/,
     });
     expect(within(figure).getByText("Chamonix")).toBeInTheDocument();
     const table = screen.getByRole("table");
@@ -68,7 +68,9 @@ describe("jämförelse", () => {
 
   it("ignorerar jämförelse med samma ort", async () => {
     renderAt("/skidort/st-anton?jamfor=st-anton");
-    await screen.findByRole("figure", { name: /Pudersäkerhet per vecka/ });
+    await screen.findByRole("figure", {
+      name: /Vintrar med puder, vecka för vecka/,
+    });
     expect(
       screen.queryByRole("columnheader", { name: "St. Anton am Arlberg" }),
     ).not.toBeInTheDocument();
@@ -118,9 +120,11 @@ describe("diagrammet", () => {
     const live = await screen.findByTestId("chart-live");
     expect(live).toHaveTextContent("v.8");
     expect(live).toHaveTextContent(
-      "St. Anton am Arlberg 9 av 10 år · median 58 cm",
+      "St. Anton am Arlberg Puder 9 av 10 vintrar Normalt 58 cm nysnö under veckan",
     );
-    expect(live).toHaveTextContent("Chamonix 7 av 10 år · median 61 cm");
+    expect(live).toHaveTextContent(
+      "Chamonix Puder 7 av 10 vintrar Normalt 61 cm nysnö under veckan",
+    );
   });
 
   it("döljer SVG:n för skärmläsare och har inga fokuserbara element i den", async () => {

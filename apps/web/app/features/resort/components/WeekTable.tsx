@@ -30,10 +30,10 @@ function SafetyCell({ profile }: { profile: WeekProfile }) {
   return (
     <td>
       <span className="week-table__long">
-        {formatSafety(profile.safety).replace(" år", "")}
+        {formatSafety(profile.safety, "count")}
       </span>
       <span className="week-table__short" aria-hidden="true">
-        {formatSafety(profile.safety, true)}
+        {formatSafety(profile.safety, "short")}
       </span>
     </td>
   );
@@ -56,7 +56,7 @@ export function WeekTable({
       tabIndex={0}
     >
       <table className="week-table">
-        <caption>Pudersäkerhet per vecka, senaste {seasons} säsongerna</caption>
+        <caption>Alla veckor i siffror, senaste {seasons} vintrarna</caption>
         <thead>
           {compare ? (
             <tr>
@@ -72,10 +72,10 @@ export function WeekTable({
             <th scope="col">Vecka</th>
             {series.map((s) => [
               <th key={`${s.resort.id}-ar`} scope="col">
-                År med puder
+                Vintrar med puder
               </th>,
               <th key={`${s.resort.id}-median`} scope="col">
-                Median
+                Nysnö ett normalt år
               </th>,
             ])}
           </tr>
