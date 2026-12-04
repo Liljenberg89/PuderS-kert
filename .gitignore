@@ -147,3 +147,7 @@ plan/ralph.log
 
 # Dataskriptets cache (Open-Meteo-rådata)
 .cache/
+
+# v2-webben: byggutdata och genererade typer
+apps/web/build/
+apps/web/.react-router/

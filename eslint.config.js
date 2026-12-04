@@ -49,4 +49,28 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ["apps/web/**/*.{ts,tsx}"],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    // Webben får inte dra in zod i klientbunten (ADR 0001). Datan valideras i dataset.test.ts.
+    files: ["apps/web/app/**/*.{ts,tsx}"],
+    ignores: ["apps/web/app/**/*.test.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "zod", message: "zod hör inte hemma i klientkoden." },
+            {
+              name: "@pudersakert/core/schemas",
+              allowTypeImports: true,
+              message: "Scheman drar in zod.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

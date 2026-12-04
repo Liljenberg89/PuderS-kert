@@ -1,0 +1,20 @@
+.site-footer {
+  margin-block-start: var(--space-8);
+  border-block-start: var(--border-width) solid var(--color-border);
+  border-block-end: var(--rule-heavy) solid var(--color-text);
+  padding-block: var(--space-6);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+  color: var(--color-text-muted);
+}
+
+.site-footer__inner {
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-footer__inner p {
+  max-inline-size: var(--measure);
+  margin: 0 0 var(--space-2);
+}

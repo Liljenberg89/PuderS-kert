@@ -78,3 +78,20 @@
 - Insikter: höjden minskar bara snöfallet under cellhöjden. ERA5 jämnar ut dumpar, och Åre fick 0 puderdagar vid 15 cm hela säsongen 2023/24. Gränsen kalibreras därför i T12.
 - `gridElevation` blir lika med begärd höjd (Open-Meteo ekar den). Det är dokumenterat som en begränsning i ADR 0002.
 - Experimentets svar för mitthöjd och `era5_seamless` ligger i cachen och återanvänds i T12.
+
+## T14: Webbskelett med förrendering (2026-12-04)
+
+- **Nya npm-paket** (användaren har godkänt paket för webben från T14 och framåt):
+  - `apps/web`: `react` 19.3, `react-dom` 19.3, `react-router` 8.5, `@fontsource-variable/fraunces` 5.3, `@fontsource-variable/ibm-plex-sans` 5.3, `lucide-react` 1.87.
+  - Dev i `apps/web`: `@react-router/dev` 8.5, `vite` 8.4, `@types/react`, `@types/react-dom`.
+  - Dev i roten: `@testing-library/react` 16.3, `@testing-library/user-event` 14.6, `@testing-library/jest-dom` 8.0, `jsdom` 31.
+- React Router finns nu i v8 (designen sa v7). Framework-läget med `ssr: false` och `prerender` fungerar likadant.
+- `apps/web` är en ny workspace med rotskripten `dev` och `build`. Den har:
+  - rotlayout med sidhuvud ("almanackslinjen") och sidfot med källhänvisning till Open-Meteo och CC BY 4.0
+  - `app/lib/dataset.ts` med statisk `import.meta.glob` av `data/`
+  - en 404-route (splat), som förrenderas till `/404`
+  - en enkel startsida som listar ortnamnen.
+- Ortnamnen kommer från ortlistan i core, eftersom `data/` inte finns än. T15 byter till rankingen.
+- `npm run build` kör `scripts/verify-build.mjs`. Det kontrollerar att `/` och `/404` är förrenderade med innehåll och att zod inte finns i klientbunten.
+- ESLint förbjuder `zod` och `@pudersakert/core/schemas` (utom typer) i `apps/web/app`.
+- Vitest-projektet `web` kör med jsdom och har en egen `vitest.config.ts`, så att React Router-pluginet inte laddas i testerna.

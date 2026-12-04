@@ -67,7 +67,7 @@
   - Klart när: användaren har godkänt en riktning och tokens finns i `apps/web`. (AC L2:1)
   - Interaktiv: ja
 
-- [ ] **T14 [frontend]: Webbskelett med förrendering**
+- [x] **T14 [frontend]: Webbskelett med förrendering**
   - Gör: `apps/web` med React Router v7 framework-läge (`ssr: false`, `prerender`), rotlayout med sidfot och källhänvisning, `app/lib/dataset.ts` (statisk import av `data/`), 404-route och en tom startsida som renderar ortnamn från datan.
   - Klart när: `npm run build` ger förrenderad `index.html` som innehåller ortnamn, ett test renderar layouten, och zod ingår inte i klientbunten. (AC L2:7)
 
