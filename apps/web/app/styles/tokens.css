@@ -1,0 +1,196 @@
+/*
+ * PuderSäkert v2: designtokens, riktning "Snöalmanacka" (se plan/visual-identity.md).
+ *
+ * Regler:
+ * - Komponenter använder bara tokens härifrån. Saknas ett värde: lägg till en token, inget engångsvärde.
+ * - Kontrastvärden i kommentarer är uträknade med WCAG 2.x-formeln (relativ luminans), inte gissade.
+ *   Krav: text 4,5:1, stor text och UI-element/grafik 3:1.
+ *
+ * Brytpunkter (media queries kan inte läsa custom properties, så de står här som referens):
+ *   bas      360 px och uppåt (mobil först, inga media queries)
+ *   --bp-sm  40rem  (640 px)   två kolumner i ortfakta och topp 3
+ *   --bp-md  48rem  (768 px)   ortlistan går från kort till tabellrader, filter på en rad
+ *   --bp-lg  80rem  (1280 px)  full innehållsbredd, alla veckoetiketter i diagrammet
+ *   Använd: @media (min-width: 48rem) { … }
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- Färg: ljust läge (standard) ---------- */
+
+  /* Ytor. "Papper" med varm underton, ytan något ljusare än bakgrunden. */
+  --color-bg: #f7f5f0;
+  --color-surface: #fffefb;
+  --color-surface-sunken: #eeebe3; /* spår bakom staplar, skelett, hover på rad */
+  --color-highlight: #efe9d6; /* vald vecka: band i diagrammet, rad i tabellen. 1,20:1 mot surface, så valet bärs också av etikett och markör */
+
+  /* Text. "Bläck". */
+  --color-text: #141c2b; /* 15,66:1 mot bg · 16,92:1 mot surface · 14,32:1 mot sunken · 14,05:1 mot highlight */
+  --color-text-muted: #4f5868; /* 6,58:1 mot bg · 7,11:1 mot surface · 6,02:1 mot sunken · 5,91:1 mot highlight */
+
+  /* Kanter */
+  --color-border: #ddd8cc; /* dekorativ avdelare, 1,41:1, bär ingen information */
+  --color-border-strong: #7d786b; /* kontrollers kanter, tomma årssegment: 4,04:1 mot bg · 4,36:1 mot surface */
+
+  /* Accent: indigo bläck. Länkar, vald kontroll, stjärna. */
+  --color-accent: #2b3a9a; /* 8,86:1 mot bg · 9,58:1 mot surface · 7,95:1 mot highlight */
+  --color-accent-hover: #1f2b7a;
+  --color-on-accent: #ffffff; /* text på accent: 9,66:1 · på accent-hover: 12,46:1 */
+
+  /* Fokus: 2 px ring + 2 px avstånd, alltid synlig mot bg och surface. */
+  --color-focus: #2b3a9a; /* 8,86:1 mot bg · 9,58:1 mot surface */
+
+  /*
+   * Sekventiell skala för pudersäkerhet (andel år med minst en puderdag).
+   *   1 = 0–19 %   2 = 20–39 %   3 = 40–59 %   4 = 60–79 %   5 = 80–100 %
+   * Ljust läge: mörkare = säkrare. Alla steg klarar 3:1 mot bg och surface (grafik, WCAG 1.4.11).
+   * Steget är förstärkning, aldrig enda bäraren: värdet står alltid i text bredvid ("8 av 10 år").
+   */
+  --color-safety-1: #7a849b; /* 3,72:1 mot surface · 3,44:1 mot bg · 3,09:1 mot highlight (gråblå, "tunt") */
+  --color-safety-2: #5a72ae; /* 4,68:1 mot surface */
+  --color-safety-3: #3d5bbb; /* 6,10:1 mot surface */
+  --color-safety-4: #2a3f9c; /* 9,09:1 mot surface */
+  --color-safety-5: #1a2873; /* 13,05:1 mot surface */
+  /* Intilliggande steg: 1,26 · 1,30 · 1,49 · 1,44 (luminanssteg) */
+  --color-safety-none: var(
+    --color-border-strong
+  ); /* ingen fullständig säsong: streckad kontur, ingen fyllning */
+
+  /* Jämförelseserien: bränd ockra. Ritas som linje med romb-markörer, aldrig som stapel. */
+  --color-compare: #b0521a; /* 5,12:1 mot surface · 4,74:1 mot bg · 4,25:1 mot highlight */
+
+  /* Diagram */
+  --color-chart-grid: #e4dfd3; /* stödlinjer, dekorativa */
+  --color-chart-axis: var(--color-text-muted);
+
+  /* ---------- Typografi ---------- */
+
+  /* Paket: @fontsource-variable/fraunces (opsz.css) och @fontsource-variable/ibm-plex-sans (wght.css). */
+  --font-display:
+    "Fraunces Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body:
+    "IBM Plex Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /*
+   * Typskala, 6 steg. Flytande mellan 360 och 1280 px. rem-delen gör att zoom fungerar (WCAG 1.4.4).
+   *            360 px   1280 px
+   *   xs       13       13       axel- och tabellnoter
+   *   sm       14       14       sekundär text, sidfot, chip
+   *   md       16       16       brödtext
+   *   lg       18       21       korttitlar, ortnamn i listan
+   *   xl       22       29       H2, topp 3-veckonummer
+   *   2xl      30       45       H1, ortnamn på ortsidan
+   */
+  --font-size-xs: 0.8125rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: clamp(1.125rem, 1.05rem + 0.33vw, 1.3125rem);
+  --font-size-xl: clamp(1.375rem, 1.2rem + 0.78vw, 1.875rem);
+  --font-size-2xl: clamp(1.875rem, 1.5rem + 1.67vw, 2.875rem);
+
+  --line-height-tight: 1.1; /* display-rubriker */
+  --line-height-snug: 1.3; /* rubriker, kort */
+  --line-height-body: 1.55; /* brödtext */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-display: 560; /* Fraunces variabel, rubriker */
+
+  --letter-spacing-caps: 0.06em; /* små versaler i etiketter ("LAND", "PERIOD") */
+  --measure: 68ch; /* max radlängd för löptext */
+
+  /* ---------- Spacing (4/8/12/16/24/32/48/64) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* ---------- Layout ---------- */
+  --content-max: 72rem; /* 1152 px */
+  --gutter: var(--space-4); /* sidmarginal på mobil, --space-6 från --bp-md */
+  --tap-target: 2.75rem; /* 44 px, alla knappar, chip och stjärnor */
+  --chart-height: 15rem; /* mobil; 20rem från --bp-md */
+  --chart-height-md: 20rem;
+  --season-segment-gap: 2px; /* lucka mellan årssegment i årsstapeln */
+  --season-bar-height: 0.75rem;
+
+  /* ---------- Kanter, radier, skuggor ---------- */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --rule-heavy: 3px; /* almanackslinjen: tjock linje över sidhuvud och sidfot */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  --radius-sm: 2px; /* årssegment, staplar (bara överkant) */
+  --radius-md: 6px; /* chip, knappar, fält */
+  --radius-lg: 10px; /* kort, tooltip */
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(20 28 43 / 0.06);
+  --shadow-md: 0 4px 16px rgb(20 28 43 / 0.12); /* tooltip */
+
+  /* ---------- Lager ---------- */
+  --z-raised: 1; /* stjärnknapp ovanpå utsträckt radlänk */
+  --z-sticky: 10;
+  --z-tooltip: 20;
+
+  /* ---------- Rörelse ---------- */
+  --duration-fast: 150ms; /* hover, fokus, tooltip */
+  --duration-base: 200ms; /* staplar som byter höjd vid periodbyte */
+  --duration-slow: 250ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- Mörkt läge ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0e131b;
+    --color-surface: #161d28;
+    --color-surface-sunken: #0a0e14;
+    --color-highlight: #1d2532; /* 1,10:1 mot surface */
+
+    --color-text: #e9edf3; /* 15,85:1 mot bg · 14,41:1 mot surface · 16,46:1 mot sunken · 13,11:1 mot highlight */
+    --color-text-muted: #a6b0bf; /* 8,50:1 mot bg · 7,73:1 mot surface · 7,03:1 mot highlight */
+
+    --color-border: #2a3442; /* dekorativ, 1,34:1 */
+    --color-border-strong: #6f7b8e; /* 4,35:1 mot bg · 3,95:1 mot surface */
+
+    --color-accent: #aab5ff; /* 9,54:1 mot bg · 8,68:1 mot surface · 7,90:1 mot highlight */
+    --color-accent-hover: #c8cfff;
+    --color-on-accent: #0e131b; /* 9,54:1 på accent · 12,26:1 på accent-hover */
+
+    --color-focus: #aab5ff; /* 9,54:1 mot bg · 8,68:1 mot surface */
+
+    /* Mörkt läge: ljusare = säkrare ("snöljus"). Alla steg ≥ 3:1 mot bg och surface. */
+    --color-safety-1: #67728a; /* 3,51:1 mot surface · 3,86:1 mot bg · 3,19:1 mot highlight */
+    --color-safety-2: #6a85cc; /* 4,71:1 mot surface */
+    --color-safety-3: #7f98e8; /* 6,09:1 mot surface */
+    --color-safety-4: #adbef6; /* 9,25:1 mot surface */
+    --color-safety-5: #dfe7ff; /* 13,71:1 mot surface */
+    /* Intilliggande steg: 1,34 · 1,29 · 1,52 · 1,48 */
+
+    --color-compare: #f2a35e; /* 8,20:1 mot surface · 9,02:1 mot bg · 7,47:1 mot highlight */
+
+    --color-chart-grid: #222a37;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 6px 20px rgb(0 0 0 / 0.5);
+  }
+}
+
+/* ---------- Minskad rörelse ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}

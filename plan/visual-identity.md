@@ -1,0 +1,273 @@
+# Visuell identitet: PuderSäkert v2
+
+Status: vald av `ui-designer` (fria händer från användaren) · Datum: 2026-12-04 · Tokens: `apps/web/app/styles/tokens.css`
+
+## Riktning: Snöalmanacka
+
+Sajten ska kännas som en almanacka eller ett tabellverk för snö: varmt papper, bläckblå text, serif-siffror i stor grad och siffror som huvudperson. Det passar produkten. Svaret är statistik över 20 vintrar, inte en liveprognos, och formen ska säga "beprövat och lugnt", inte "larm och neon". Signaturelementet är **årsstapeln**: "8 av 10 år" ritas som 10 små segment där 8 är fyllda. Stapeln säger därmed exakt det texten säger, utan att låtsas vara mer exakt än datan.
+
+Bortvalda:
+
+- **Pistkarta** (grafiska pistfärger grön/blå/röd/svart): pistfärgerna har redan en betydelse (svårighetsgrad), som krockar med en datafärgskala.
+- **Nattlig instrumentpanel** (mörkt först, neonaccenter, glas): känns som en live-väderapp och lovar en precision som ERA5-data inte har.
+
+Skillnad mot v1: v1 hade Archivo + Inter, himmelsblått och orange. v2 har serif + Plex, papper och indigo bläck, och ingen orange accent (ockran finns bara som jämförelseserie).
+
+## Typsnitt (självhostade via Fontsource)
+
+| Roll                                         | Paket                                | Import                                                 | Familj i CSS               |
+| -------------------------------------------- | ------------------------------------ | ------------------------------------------------------ | -------------------------- |
+| Rubriker, ortnamn, stora siffror, ordmärke   | `@fontsource-variable/fraunces`      | `import "@fontsource-variable/fraunces/opsz.css"`      | `"Fraunces Variable"`      |
+| Brödtext, kontroller, tabeller, diagramaxlar | `@fontsource-variable/ibm-plex-sans` | `import "@fontsource-variable/ibm-plex-sans/wght.css"` | `"IBM Plex Sans Variable"` |
+
+- Båda är OFL-1.1 och variabla. Fraunces `opsz.css` ger axlarna `wght` 100–900 och `opsz`, så att rubriker får display-snitt automatiskt (`font-optical-sizing: auto`, standard). Plex `wght.css` ger 100–700.
+- **Bara upprätt stil.** Importera inte `*-italic.css`. Kursiv behövs inte.
+- **Subset:** CSS-filerna deklarerar alla subsets med `unicode-range`. Webbläsaren hämtar bara `latin` för svensk text (U+0000–00FF täcker å ä ö é ü). Latin-filerna är ca 67 kB (Fraunces opsz) och 46 kB (Plex), woff2. Vite kopierar övriga subsets till `dist/`, men de laddas aldrig.
+- Vikter som används: Plex 400, 500, 600. Fraunces 560 (`--font-weight-display`) och 700 för stora siffror.
+- Siffror: sätt `font-variant-numeric: tabular-nums` på tabeller, ranking, axlar och "X av N år" så att kolumner står rakt.
+- `font-display: swap` finns redan i Fontsource-CSS:en. Ingen preload behövs i v1.
+
+## Ikoner
+
+**`lucide-react`** (ISC, en ESM-export per ikon, tree-shakas, ca 0,5 kB per ikon, ingen nätverkstrafik). Använd bara namngivna importer.
+
+| Ikon           | Används till                                                        |
+| -------------- | ------------------------------------------------------------------- |
+| `Star`         | favoritknapp (kontur = ej favorit, `fill="currentColor"` = favorit) |
+| `ArrowLeft`    | "Alla orter" på ortsidan, 404                                       |
+| `ChevronDown`  | egen pil på `<select>` (`appearance: none`)                         |
+| `Mountain`     | ortfakta (höjder)                                                   |
+| `SearchX`      | tomt läge                                                           |
+| `ExternalLink` | externa länkar i sidfot och på om-sidan                             |
+
+Storlek `1.25em` (följer texten), `strokeWidth={1.75}`, `aria-hidden="true"` när ikonen står bredvid text. Ikonknappar (stjärnan) har `aria-label`. Vill vi slippa beroendet går det att kopiera in dessa 6 SVG:er som komponenter i `app/components/icons/`. Det är ett likvärdigt val.
+
+## Grundregler för alla komponenter
+
+- **Fokus:** `:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--focus-ring-offset); }` globalt. Ta aldrig bort outline utan ersättning.
+- **Klickytor:** knappar, chip, stjärnor och select har `min-block-size: var(--tap-target)`.
+- **Hover** ändrar aldrig layout, bara färg, bakgrund eller understrykningstjocklek. Hover-stilar läggs i `@media (hover: hover)`.
+- **Vald** markeras alltid med två signaler, färg plus form/vikt (fylld vs kontur, fet vikt, bock, etikett).
+- **Inaktiv:** undvik. Ogiltiga val visas inte alls (t.ex. "till"-veckor före "från"). Behövs det: `opacity: 0.5`, `cursor: not-allowed` och `aria-disabled`.
+- **Rörelse:** bara `--duration-*` och `--ease-out`. Tokens sätts till 0.01ms under `prefers-reduced-motion`, så komponenter behöver ingen egen media query. Inga animationer av rankingens ordning, inget skimmer på skelett.
+- **Almanackslinjen:** sidhuvud och sidfot avgränsas av en tjock linje (`--rule-heavy`, `--color-text`) med en tunn linje (`--border-width`, `--color-border`) under/över. Det är identitetens återkommande grafiska element. Använd den inte på fler ställen.
+
+## Komponenter
+
+Mått i skisserna: `│` = kant, `▮` = fyllt årssegment, `▯` = tomt årssegment.
+
+### Sidhuvud
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ← --rule-heavy, --color-text
+PuderSäkert                               Orter   Om datan
+Vilken vecka ger oftast puder?
+────────────────────────────────────────────────────────  ← --border-width, --color-border
+```
+
+- Ordmärke: Fraunces, `--font-size-xl`, `--font-weight-display`, `--color-text`, är en länk till `/`. Tagline: Plex `--font-size-sm`, `--color-text-muted`. På 360 px döljs taglinen bara på andra sidor än `/`.
+- Navigering: `<nav aria-label="Huvudmeny">`, länkar Plex 500 `--font-size-sm`. Aktiv sida: `aria-current="page"` och understrykning 2px i `--color-accent` (form + färg).
+- Hover: understrykning. Fokus: global ring.
+- Tokens: `--color-bg`, `--color-text`, `--color-text-muted`, `--color-accent`, `--rule-heavy`, `--space-4`/`--space-5` (vertikalt), `--gutter`, `--content-max`.
+- Inte sticky. Sidan är kort, och sticky tar yta på mobil.
+
+### Veckoväljare och filter (startsidan)
+
+```
+Mobil (360)                              Desktop (≥ 48rem)
+┌──────────────────────────────┐        VECKA                      LAND                                      PERIOD
+│ VECKA                        │        [Från v.8 ▾] – [Till v.9 ▾] (Alla)(Sverige)(Norge)(Österrike)…      (5)(10)(20) år
+│ [Från v.8      ▾]            │        ☐ Bara mina favoriter
+│ [Till v.9      ▾]            │
+│ LAND                         │
+│ (Alla)(Sverige)(Norge)       │
+│ (Österrike)(Frankrike)…      │   ← chip radbryts, aldrig horisontell scroll
+│ PERIOD                       │
+│ ( 5 )( 10 )( 20 ) år         │
+│ ☐ Bara mina favoriter        │
+└──────────────────────────────┘
+```
+
+- `<form>` utan submit. Ändringar skrivs direkt till URL:en.
+- **Vecka:** två `<select>` med synliga `<label>` ("Från", "Till"). Alternativ i säsongsordning v.40 … v.52, v.1 … v.17, med texten "v.8". "Till" visar bara veckor ≥ "Från" i säsongsordning och har som första alternativ samma vecka som "Från". Egen pil (`ChevronDown`), `appearance: none`, bakgrund `--color-surface`, kant `--border-width` `--color-border-strong`, radie `--radius-md`, höjd `--tap-target`, `--font-size-md` (aldrig under 16 px, annars zoomar iOS).
+- **Land och period:** radiogrupper i `<fieldset>` med `<legend>` i små versaler (`--font-size-xs`, `--font-weight-semibold`, `--letter-spacing-caps`, `--color-text-muted`). Riktiga `<input type="radio">`, visuellt dolda, med label som chip.
+  - Chip, normal: `--color-surface`, kant `--color-border-strong`, text `--color-text`, `--radius-full`, `--tap-target` högt, padding `--space-3`/`--space-4`.
+  - Hover: bakgrund `--color-surface-sunken`.
+  - Vald: bakgrund `--color-accent`, text `--color-on-accent`, `--font-weight-semibold` (fylld + fet).
+  - Fokus: global ring på chipet via `:has(:focus-visible)`.
+  - Land skrivs ut med svenskt namn, inte landskod.
+- **Favoriter:** `<input type="checkbox">` med label, inte en switch-imitation. Bock i `--color-accent` (`accent-color`).
+- Grupperna har `--space-5` mellan sig, och `--space-2` mellan etikett och kontroll. Från 48rem: vecka och land på första raden, period och favoriter till höger. Panelen ligger direkt på `--color-bg`, ingen ruta.
+
+### Rankad ortlista
+
+Rubrik ovanför listan: "Säkrast puder v.8–9" (Fraunces `--font-size-xl`), plus en rad i `--color-text-muted`: "Andel av de senaste 10 säsongerna med minst en puderdag (≥ 15 cm på ett dygn)."
+
+Listan är en `<ol>`, så rangordningen finns semantiskt.
+
+**Desktop-rad (≥ 48rem)**, CSS grid med kolumnerna `3ch | 1fr | minmax(10rem, 16rem) | 9ch | 7ch | var(--tap-target)`:
+
+```
+ 1   St. Anton am Arlberg     ▮▮▮▮▮▮▮▮▮▯   9 av 10 år   58 cm   ☆
+     Österrike · Tyrolen
+───────────────────────────────────────────────────────────────────
+ 2   Engelberg                ▮▮▮▮▮▮▮▮▯▯   8 av 10 år   61 cm   ★
+     Schweiz · Obwalden
+```
+
+**Mobilkort (< 48rem):**
+
+```
+┌────────────────────────────────────┐
+│ 1  St. Anton am Arlberg         ☆  │
+│    Österrike · Tyrolen             │
+│    ▮▮▮▮▮▮▮▮▮▯                      │
+│    9 av 10 år · median 58 cm       │
+└────────────────────────────────────┘
+```
+
+- **Rangnummer:** Fraunces, `--font-size-lg`, `--font-weight-bold`, `--color-text-muted`, tabular-nums.
+- **Ortnamn:** Fraunces `--font-size-lg` `--font-weight-display`, `--color-text`. Det är den enda länken i raden (till `/skidort/:id?v=8-9`). Med `::after { position:absolute; inset:0 }` blir hela raden klickbar. Raden har `position: relative`.
+- **Land · region:** Plex `--font-size-sm`, `--color-text-muted`.
+- **Årsstapeln:** N segment (5, 10 eller 20, lika med faktiskt antal säsonger N) i en flexrad med `gap: var(--season-segment-gap)`, höjd `--season-bar-height`, radie `--radius-sm`. Fyllda segment (första `hits` från vänster): bakgrund `--color-safety-{steg}`, där steg = `ratio` i femtedelar (0–19 % → 1 … 80–100 % → 5). Tomma segment: ingen fyllning, kant `--border-width` `--color-border-strong`. Fylld och tom skiljs alltså åt både av form och av färg. `ratio === null`: alla segment streckade i `--color-safety-none` och texten "Data saknas". Stapeln är `aria-hidden`, och texten bredvid bär informationen.
+- **"9 av 10 år":** Plex `--font-weight-semibold`, `--color-text`, tabular-nums. Procent visas inte i listan.
+- **Median:** "58 cm", `--color-text-muted`. På mobil "median 58 cm" i samma rad. `null` ger "–".
+- **Stjärna:** `<button aria-pressed aria-label="Spara St. Anton am Arlberg som favorit">` (eller "Ta bort … från favoriter"), `--tap-target` × `--tap-target`, `position: relative; z-index: var(--z-raised)` ovanpå radlänken. Kontur `Star` i `--color-text-muted`. Som favorit: fylld `Star` i `--color-accent`.
+- **Rad:** padding `--space-4` vertikalt, avdelare `--border-width` `--color-border`. Hover: bakgrund `--color-surface-sunken`, ortnamnet understruket. Fokus på länken: ringen ritas på `::after`-ytan (`a:focus-visible::after { outline: … }`) så att hela raden ringas in.
+- **Mobilkort:** `--color-surface`, `--radius-lg`, `--shadow-sm`, kant `--color-border`, `--space-3` mellan korten, padding `--space-4`. Stjärnan uppe till höger.
+- **Före hydrering:** 8 skelettrader med samma höjd som riktiga rader. Grå block `--color-surface-sunken`, ingen animation. Listan har `aria-busy="true"` och en visuellt dold text "Rankingen laddas". Ingen layoutförskjutning när datan kommer.
+- **Rörelse:** när filtret ändras byts listan utan animation. Segmentens fyllning tonar in (`background-color var(--duration-fast) var(--ease-out)`).
+
+### Ortsidan: rubrik, fakta och topp 3
+
+```
+← Alla orter (v.8)
+
+St. Anton am Arlberg                         ☆ Spara som favorit
+Österrike · Tyrolen
+
+┌ Dalstation ─┐ ┌ Topp ───────┐ ┌ Mäthöjd ─────┐
+│ 1 304 m     │ │ 2 811 m     │ │ 2 058 m      │   ← <dl>, 3 kolumner från 40rem, annars 1 kolumn med 3 rader
+└─────────────┘ └─────────────┘ └──────────────┘
+
+Säkraste veckorna (senaste 10 säsongerna)
+┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+│ 1            │ │ 2            │ │ 3            │
+│ v.6          │ │ v.8          │ │ v.3          │   ← Fraunces --font-size-2xl
+│ ▮▮▮▮▮▮▮▮▮▮   │ │ ▮▮▮▮▮▮▮▮▮▯   │ │ ▮▮▮▮▮▮▮▮▮▯   │
+│ 10 av 10 år  │ │ 9 av 10 år   │ │ 9 av 10 år   │
+│ median 71 cm │ │ median 58 cm │ │ median 52 cm │
+└──────────────┘ └──────────────┘ └──────────────┘
+```
+
+- Tillbakalänk: `ArrowLeft` + "Alla orter", med vald vecka i texten om `?v=` finns. `--font-size-sm`, `--color-accent`.
+- H1: Fraunces `--font-size-2xl`, `--line-height-tight`. Stjärnan har här synlig text ("Spara som favorit" / "Sparad som favorit") och samma tillstånd som i listan.
+- Fakta: `<dl>`. `<dt>` i små versaler (`--font-size-xs`, `--letter-spacing-caps`, `--color-text-muted`), `<dd>` Fraunces `--font-size-xl` tabular-nums. Höjder med mellanslag som tusentalsavgränsare (`Intl.NumberFormat("sv")`). Mäthöjden har en hjälptext: "Data hämtas för mäthöjden, mitt emellan dal och topp."
+- Topp 3: `<ol>` med kort. Kortet: `--color-surface`, `--radius-lg`, `--shadow-sm`, padding `--space-4`. Placeringen i `--color-text-muted`. Kortet för veckan som är markerad via `?v=` får `--color-highlight` som bakgrund och etiketten "Din vecka". En kolumn under 40rem, tre från 40rem.
+- Tokens: `--space-5` mellan sektioner, `--space-7` mellan huvudblock.
+
+### Diagram: pudersäkerhet per vecka
+
+```
+Pudersäkerhet per vecka            ■ St. Anton am Arlberg   ◆── Engelberg
+                                   [Jämför med: Ingen ▾]  Period ( 5 )(10)(20)
+100 % ┤                       ┊        ◆
+      │                ▆   ◆──┊─◆──▆──◆ █
+ 50 % ┤        ◆──◆──▆ █ ▆ █  ┊ █  █  █ █ ▆
+      │  ◆──▂──▃  █  █ █ █ █  ┊ █  █  █ █ █ ▅ ▃
+  0 % ┼──┴──┴──┴──┴──┴─┴─┴─┴──┊─┴──┴──┴─┴─┴─┴─┴──
+       40    44    48    52   ┊ 4     8▲   12   16
+                            nyår       v.8
+      ┌────────────────────────────────────┐
+      │ v.8                                │  ← tooltip vid aktiv vecka
+      │ ■ St. Anton  9 av 10 år · 58 cm    │
+      │ ◆ Engelberg  7 av 10 år · 61 cm    │
+      └────────────────────────────────────┘
+```
+
+- `<figure>` med `<figcaption>` (rubrik + legend). SVG med `viewBox` och `width: 100%`, höjd `--chart-height` (mobil) eller `--chart-height-md` (≥ 48rem). Inga fasta pixelbredder, så 360 px fungerar.
+- **Y-axel:** 0, 50 och 100 % på mobil, 0/25/50/75/100 % från 48rem. Etiketter Plex `--font-size-xs` `--color-chart-axis`. Stödlinjer `--color-chart-grid`, 1px.
+- **X-axel:** 30 veckor. Etiketter var fjärde vecka på mobil (40, 44, 48, 52, 4, 8, 12, 16), varannan från 48rem, alla från 80rem. Den markerade veckan har alltid etikett. En streckad vertikal linje mellan v.52 och v.1 med texten "nyår" (`--color-chart-axis`).
+- **Staplar:** bredd ca 70 % av kolumnen, endast överkanten rundad (`--radius-sm`). Fyllning `--color-safety-{steg}` efter veckans ratio. Ingen data: streckad kontur `--color-safety-none`. 0 % ritas som en 2px-linje vid baslinjen, så att 0 skiljer sig från saknad data.
+- **Markerad vecka (`?v=`):** band bakom kolumnen i `--color-highlight`, etikett i fetstil `--color-text`, och en liten triangel ▲ under axeln. Valet bärs alltså av form och text, inte bara av färg.
+- **Jämförelseserie (`?jamfor=`):** linje 2px `--color-compare` med romb-markörer (4px) per vecka. Linjen ritas med en kontur i `--color-surface` (`paint-order: stroke`, 4px) så att den syns ovanför staplar av alla steg. Hoppa över veckor utan data (bruten linje). Legend med text: "■ Huvudort" och "◆── Jämförelseort". Formen skiljer serierna åt, inte bara färgen.
+- **Väljare:** `<select>` "Jämför med", första alternativet "Ingen jämförelse", orter grupperade per land (`<optgroup>`), den egna orten utesluten. Periodväljaren är samma chip-radiogrupp som på startsidan.
+- **Tooltip / aktiv vecka:** varje vecka har en osynlig träffyta i full höjd. Hover (mus) eller tryck (touch) gör veckan aktiv. Tooltipen: `--color-surface`, kant `--color-border`, `--radius-lg`, `--shadow-md`, padding `--space-3`, `--font-size-sm`, `z-index: var(--z-tooltip)`. Den placeras ovanför kolumnen men kläms inom figurens bredd (aldrig utanför på 360 px). Innehåll: veckan, per serie "X av N år · median Y cm", med serie-symbolen före namnet. Fade in `opacity var(--duration-fast)`.
+- **Tangentbord:** SVG:n har `aria-hidden="true"`. Runt den finns en `<div tabindex="0" role="group" aria-label="Diagram. Byt vecka med vänster- och högerpil. Samma data finns i tabellen nedan.">`. Pilar flyttar aktiv vecka (Home/End: första/sista), Esc döljer tooltipen. Tooltip-texten ligger i ett element med `aria-live="polite"` utanför SVG:n. Fokusringen ritas runt hela diagrammet. Inget fokuserbart element ligger inuti `aria-hidden`.
+- **Startläge:** aktiv vecka = markerad vecka om den finns, annars ingen tooltip.
+- **Rörelse:** staplarnas höjd övergår (`transform: scaleY`, `transform-origin: bottom`) med `--duration-base` vid periodbyte. Ingen animation vid första renderingen.
+
+### Tabell
+
+```
+Pudersäkerhet per vecka, senaste 10 säsongerna
+┌───────┬──────────────────┬────────┬──────────────────┬────────┐
+│ Vecka │ St. Anton        │        │ Engelberg        │        │
+│       │ År med puder     │ Median │ År med puder     │ Median │
+├───────┼──────────────────┼────────┼──────────────────┼────────┤
+│ v.40  │ 0 av 10          │  2 cm  │ 1 av 10          │  4 cm  │
+│▌v.8   │ 9 av 10   Vald   │ 58 cm  │ 7 av 10          │ 61 cm  │ ← --color-highlight + 3px vänsterkant --color-accent
+│ v.9   │ 8 av 10          │ 49 cm  │ …                │        │
+└───────┴──────────────────┴────────┴──────────────────┴────────┘
+```
+
+- Riktig `<table>` med `<caption>`. `<th scope="col">` och vecka som `<th scope="row">`. Vid jämförelse: två rubrikrader, ortnamnen med `colspan="2"` och `scope="colgroup"`.
+- Plex `--font-size-sm`, tabular-nums, siffror högerjusterade. Padding `--space-2` × `--space-3`. Rubriker `--font-weight-semibold`, `--color-text-muted`. Radavdelare `--border-width` `--color-border`. Ingen zebra.
+- Markerad vecka: bakgrund `--color-highlight`, `box-shadow: inset var(--rule-heavy) 0 0 var(--color-accent)` och texten "Vald" (`--font-size-xs`, `--font-weight-semibold`) i cellen. Topp 3-veckorna får en liten siffra "1", "2" eller "3" efter veckan, med visuellt dold text "(plats 1)".
+- 360 px: utan jämförelse ryms tre kolumner bekvämt. Med jämförelse (5 kolumner) skriv "9/10" i stället för "9 av 10" under 40rem. Lägg tabellen i en `<div role="region" aria-label="Tabell" tabindex="0" style="overflow-x:auto">` som skyddsnät. Sidan får aldrig scrolla horisontellt.
+- Saknad data: "–" och visuellt dold text "data saknas".
+
+### Tomt läge
+
+```
+            ⌕ (SearchX, 2rem, --color-text-muted)
+         Inga orter matchar
+  Du har inga favoriter än. Tryck på stjärnan
+  vid en ort för att spara den.
+         [ Visa alla orter ]
+```
+
+- I listans plats, centrerat, max `--measure`, padding `--space-7`, kant `--border-width` streckad `--color-border-strong`, `--radius-lg`.
+- Rubrik: Fraunces `--font-size-lg`. Text: `--color-text-muted`.
+- Varianter: inga favoriter alls (texten ovan), favoriter finns men inte i valt land ("Ingen av dina favoriter ligger i Österrike." + knapp "Visa alla länder").
+- Knapp (sekundär): kant `--border-width-strong` `--color-accent`, text `--color-accent`, `--radius-md`, höjd `--tap-target`. Hover: bakgrund `--color-accent`, text `--color-on-accent`.
+- Flytta fokus till rubriken (`tabindex="-1"`) bara om läget uppstod genom en egen handling (bocka i favoritfiltret). Annars inget fokusbyte.
+
+### 404
+
+```
+━━━━━━━━━ (sidhuvud)
+404
+Sidan finns inte
+Den här sidan står inte i almanackan. Kanske stavades ortnamnet fel?
+← Till startsidan       Alla orter: Åre · Sälen · St. Anton · …
+```
+
+- "404" i Fraunces `--font-size-2xl` `--color-text-muted`, H1 "Sidan finns inte" Fraunces `--font-size-xl`. Text `--measure`.
+- Under: ortlistan som enkla länkar i `--font-size-sm`, grupperad per land (det är ofta det man letade efter). `<title>`: "Sidan finns inte – PuderSäkert".
+
+### Sidfot
+
+```
+────────────────────────────────────────────────────────
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Väderdata: Open-Meteo ↗ (CC BY 4.0 ↗), bearbetad: sammanställd per vecka och säsong.
+Säsonger 2006/07–2025/26 · Uppdaterad december 2026 · Om datan
+PuderSäkert är ett ideellt hobbyprojekt.
+```
+
+- Almanackslinjen omvänd (tunn ovanför, tjock under) för att stänga sidan. Padding `--space-6` vertikalt.
+- `--font-size-sm`, `--color-text-muted`, `--line-height-body`, `--measure`. Länkar `--color-accent`, understrukna, `ExternalLink` (`aria-hidden`) efter externa länkar.
+- Länkar: `https://open-meteo.com/` och `https://creativecommons.org/licenses/by/4.0/`. Säsongsintervallet och datumet hämtas från `meta.json`.
+
+### Länkar och knappar (gemensamt)
+
+- Länk i löptext: `--color-accent`, understruken (`text-underline-offset: 0.15em`). Hover: `--color-accent-hover` och tjockare understrykning. Besökt: samma färg.
+- Primärknapp (används sparsamt): `--color-accent` / `--color-on-accent`, `--radius-md`, `--tap-target`, `--font-weight-semibold`. Hover: `--color-accent-hover`.
+
+## Att tänka på i implementationen
+
+- Ladda `tokens.css` först, sedan typsnittens CSS, och sist globala stilar (`body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); line-height: var(--line-height-body); }`).
+- Stegfunktionen för färgskalan (ratio → 1–5) bör vara en ren hjälpfunktion som delas av lista, topp 3 och diagram.
+- SVG-diagrammet läser färger via `fill="var(--color-safety-3)"` eller klasser, så att mörkt läge följer med utan JS.
+- Kontrollera manuellt vid 360/768/1280 px i båda färglägena: radbrytning av landschip, tabellen med jämförelse vid 360, att tooltipen inte går utanför figuren, och tangentbordsflödet filter → lista → stjärna → ortsida → diagram (pilar) → tabell.
