@@ -63,10 +63,12 @@
   /*
    * Plansch: fotot i hero tonas som ett tryck i två färger (duotone). Gråskalebilden får
    * skuggorna i --color-plate-ink (screen) och högdagrarna i --color-plate-paper (multiply).
-   * Dekorativ ton, ingen text på bilden, så inget kontrastkrav.
+   * Ljust läge: högdagrarna är exakt --color-bg, så snön blir sidans papper.
+   * Dekorativ bild, ingen text på eller över den, så inget kontrastkrav.
    */
   --color-plate-ink: #2b3a9a;
-  --color-plate-paper: #f3eedf;
+  --color-plate-paper: var(--color-bg);
+  --mask-opaque: #000; /* bara alfakanalen används i mask-image, ingen synlig färg */
 
   /* Diagram */
   --color-chart-grid: #e4dfd3; /* stödlinjer, dekorativa */
@@ -131,8 +133,7 @@
   --chart-y-axis: 3.5em; /* bredd på y-axelns etiketter ("100 %") */
   --season-segment-gap: 2px; /* lucka mellan årssegment i årsstapeln */
   --season-bar-height: 0.75rem;
-  --hero-image-ratio: 16 / 7; /* mobil: bred remsa */
-  --hero-image-ratio-md: 3 / 2; /* från --bp-md: plansch bredvid texten */
+  --hero-image-ratio: 5 / 2; /* mobil: låg remsa överst, utfallande till kanterna */
   --chart-readout-min: 5.5rem; /* reserverad höjd för veckoavläsningen under diagrammet på mobil */
 
   /* ---------- Kanter, radier, skuggor ---------- */
@@ -194,9 +195,12 @@
 
     --color-chart-grid: #222a37;
 
-    /* Mörkt läge: dämpad plansch, så att snön inte bländar mot den mörka sidan. */
-    --color-plate-ink: #0e131b;
-    --color-plate-paper: #a9b6d6;
+    /*
+     * Mörkt läge: skuggorna är exakt --color-bg, så granarnas mörker blir sidans natt.
+     * Snön dämpas till blågrått så att den inte bländar.
+     */
+    --color-plate-ink: var(--color-bg);
+    --color-plate-paper: #8f9bb8;
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-md: 0 6px 20px rgb(0 0 0 / 0.5);

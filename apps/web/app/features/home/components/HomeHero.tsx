@@ -3,7 +3,7 @@ import "./HomeHero.css";
 
 const EXAMPLE = { hits: 8, seasons: 10, ratio: 0.8 } as const;
 
-/** Startsidans ingress: rubrik, vad sajten svarar på, hur årsstapeln läses och en plansch. */
+/** Startsidans ingress: rubrik, vad sajten svarar på, hur årsstapeln läses och en plansch som tonar ut i sidans papper. */
 export function HomeHero() {
   return (
     <header className="home-hero">
@@ -27,21 +27,17 @@ export function HomeHero() {
           </span>
         </p>
       </div>
-      <figure className="home-hero__plate">
-        <span className="home-hero__tint">
-          <img
-            src="/images/nysno-la-clusaz.webp"
-            width={960}
-            height={597}
-            alt="Två skidåkare går uppför ett spår i djup nysnö mellan granar tyngda av snö."
-            decoding="async"
-            fetchPriority="high"
-          />
-        </span>
-        <figcaption>
-          La Clusaz, Franska Alperna. Foto: Victoire Joncheray
-        </figcaption>
-      </figure>
+      {/* Ren stämning, därför alt="". Fotograf och källa står på om-sidan och i IMAGE-CREDITS.md. */}
+      <div className="home-hero__plate">
+        <img
+          src="/images/nysno-la-clusaz.webp"
+          width={960}
+          height={597}
+          alt=""
+          decoding="async"
+          fetchPriority="high"
+        />
+      </div>
     </header>
   );
 }

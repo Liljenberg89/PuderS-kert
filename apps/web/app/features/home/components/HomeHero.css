@@ -55,37 +55,51 @@
 }
 
 /*
- * Planschen: gråskalefoto tonat i två färger som ett tryck. Skuggorna lyfts till bläck (screen),
- * högdagrarna dras ner till papper (multiply). Kant som en inklistrad bild i en almanacka.
+ * Planschen: gråskalefoto tonat i två färger som ett tryck, tryckt direkt på sidan.
+ * Skuggorna lyfts till bläck (screen), högdagrarna dras ner till papper (multiply).
+ * Ljust läge: papperet är --color-bg, så snön blir sidan. Mörkt läge: bläcket är --color-bg,
+ * så granarnas mörker blir sidan. Kanterna tonas ut med mask-image, ingen kant och ingen ram.
+ * Mobil: låg remsa överst som fyller hela bredden och möter sidhuvudets linje.
  */
 .home-hero__plate {
-  margin: 0;
-}
-
-.home-hero__tint {
   position: relative;
-  display: block;
-  overflow: hidden;
+  order: -1;
   isolation: isolate;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
+  margin-block: calc(-1 * var(--space-6)) calc(-1 * var(--space-3));
+  margin-inline: calc(-1 * var(--gutter));
   background: var(--color-plate-ink);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--mask-opaque) 18%,
+    var(--mask-opaque) 62%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--mask-opaque) 18%,
+    var(--mask-opaque) 62%,
+    transparent
+  );
 }
 
-.home-hero__tint::before,
-.home-hero__tint::after {
+.home-hero__plate::before,
+.home-hero__plate::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.home-hero__tint::before {
+.home-hero__plate::before {
+  z-index: 1;
   background: var(--color-plate-ink);
   mix-blend-mode: screen;
 }
 
-.home-hero__tint::after {
+.home-hero__plate::after {
+  z-index: 2;
   background: var(--color-plate-paper);
   mix-blend-mode: multiply;
 }
@@ -96,28 +110,68 @@
   block-size: auto;
   aspect-ratio: var(--hero-image-ratio);
   object-fit: cover;
-  object-position: 50% 78%;
+  object-position: 50% 90%;
   filter: grayscale(1);
 }
 
-.home-hero__plate figcaption {
-  margin-block-start: var(--space-2);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
+/*
+ * Från 48rem: planschen fyller högra halvan av ingressen, från sidhuvudets linje ner till
+ * avdelaren och ut till sidans kant. Höjden följer texten, så bilden flyttar inget.
+ * Vänsterkanten tonas ut mot texten, nederkanten mot avdelaren.
+ */
 @media (min-width: 48rem) {
   .home-hero {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-6);
     margin-block-end: var(--space-7);
     padding-block-end: var(--space-6);
     border-block-end: var(--border-width) solid var(--color-border);
   }
 
+  .home-hero__plate {
+    order: 0;
+    align-self: stretch;
+    margin-block: calc(-1 * var(--space-6));
+    margin-inline: 0 calc(-1 * var(--gutter));
+    -webkit-mask-image:
+      linear-gradient(
+        to right,
+        transparent,
+        var(--mask-opaque) 40%,
+        var(--mask-opaque) 88%,
+        transparent
+      ),
+      linear-gradient(
+        to bottom,
+        transparent,
+        var(--mask-opaque) 12%,
+        var(--mask-opaque) 55%,
+        transparent
+      );
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(
+        to right,
+        transparent,
+        var(--mask-opaque) 40%,
+        var(--mask-opaque) 88%,
+        transparent
+      ),
+      linear-gradient(
+        to bottom,
+        transparent,
+        var(--mask-opaque) 12%,
+        var(--mask-opaque) 55%,
+        transparent
+      );
+    mask-composite: intersect;
+  }
+
   .home-hero__plate img {
-    aspect-ratio: var(--hero-image-ratio-md);
-    object-position: 50% 60%;
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    aspect-ratio: auto;
+    object-position: 50% 62%;
   }
 }

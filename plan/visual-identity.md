@@ -75,26 +75,29 @@ Vilken vecka ger oftast puder?
 
 ```
 Mobil (360)                         Desktop (≥ 48rem)
-SNÖALMANACKA FÖR NORDEN OCH ALPERNA SNÖALMANACKA FÖR …            ┌───────────────────┐
-Vilken vecka ger                    Vilken vecka ger              │                   │
-oftast puder?                       oftast puder?                 │  plansch 3:2      │
-Välj en vecka och se …              Välj en vecka och se …        │                   │
-──────────────────────              ─────────────────────         └───────────────────┘
-▮▮▮▮▮▮▮▮▯▯  8 av 10 år betyder …    ▮▮▮▮▮▮▮▮▯▯ 8 av 10 år …       La Clusaz … Foto: …
-┌────────────────────────┐          ───────────────────────────────────────────────────
-│ plansch 16:7           │
-└────────────────────────┘
-La Clusaz … Foto: …
+══════════════════════════ sidhuvud ════════════════════════════════════════
+░░▒▒▓▓ plansch 5:2, hela bredden ▓▓▒▒░░   SNÖALMANACKA FÖR …   ░▒▓▓ plansch ▓▓▒░
+░░░░░ tonar ut i papperet ░░░░░░░░░   Vilken vecka ger      ░▒▓ fyller högra ▓▒░
+SNÖALMANACKA FÖR NORDEN OCH ALPERNA  oftast puder?         ░▒▓ halvan, tonar ▒░
+Vilken vecka ger                     Välj en vecka och se … ░▒ ut åt vänster, ░
+oftast puder?                        ─────────────────────   ░ nedåt och höger
+Välj en vecka och se …               ▮▮▮▮▮▮▮▮▯▯ 8 av 10 år …  ░░░░░░░░░░░░░░░
+──────────────────────               ──────────────────────────────────────────
+▮▮▮▮▮▮▮▮▯▯  8 av 10 år betyder …
 ```
 
 - `HomeHero` (`features/home/components/`) ersätter den visuellt dolda H1:an. Den förrenderas, så den ger ingen layoutförskjutning vid hydrering.
 - Överrad i små versaler (`--font-size-xs`, `--letter-spacing-caps`, `--color-text-muted`). H1 Fraunces `--font-size-2xl`, `text-wrap: balance`. Ingress `--font-size-lg`, `--line-height-snug`, `--color-text-muted`, max `--measure`.
 - **Teckenförklaring:** en årsstapel med 8 av 10 och texten "8 av 10 år betyder minst en puderdag den veckan i 8 av de 10 senaste vintrarna". Den lär ut signaturelementet innan listan kommer. Tunn linje (`--color-border`) ovanför.
-- **Planschen:** fotot är ett gråskalefoto som tonas i två färger som ett tryck: skuggorna lyfts till `--color-plate-ink` (`mix-blend-mode: screen`) och högdagrarna dras ner till `--color-plate-paper` (`multiply`). I ljust läge blir det indigo bläck på varmt papper. I mörkt läge blir det dämpat blågrått, så att snön inte bländar. Kant `--border-width` `--color-border-strong`, `--radius-sm`, som en inklistrad bild i en almanacka. Ingen text på bilden.
-- Bildtext under planschen: plats och fotograf, `--font-size-xs`, `--color-text-muted`.
-- Mått: `width`/`height` på `<img>` och `aspect-ratio` `--hero-image-ratio` (16:7, mobil) eller `--hero-image-ratio-md` (3:2, från 48rem), `object-fit: cover`. Inga layoutskiften.
-- Från 48rem: två kolumner (text 1,15fr, plansch 1fr) och en tunn avdelare under ingressen.
-- Bilden är självhostad (`public/images/nysno-la-clusaz.webp`, 960 × 597, ca 125 kB). Källa och licens står i `public/IMAGE-CREDITS.md` och på om-sidan.
+- **Planschen är tryckt på sidan, inte inklistrad.** Ingen kant, ingen skugga, ingen ram och ingen bildtext. Gråskalefotot tonas i två färger: skuggorna lyfts till `--color-plate-ink` (`mix-blend-mode: screen`) och högdagrarna dras ner till `--color-plate-paper` (`multiply`). Färgerna är valda så att bilden smälter in i `--color-bg`:
+  - Ljust läge: papperet är exakt `--color-bg` och bläcket indigo (`#2b3a9a`). Snön blir sidans papper, granarna blir indigo bläck, som en cyanotypi.
+  - Mörkt läge: bläcket är exakt `--color-bg` och papperet dämpat blågrått (`#8f9bb8`). Granarnas mörker blir sidans natt och snön lyser svagt utan att blända.
+- Kanterna tonas ut med `mask-image` (linjära gradienter mot `--mask-opaque`, som bara bär alfa). Mobil: överkanten tonas in under sidhuvudets linje och nederkanten ut mot överraden. Desktop: två gradienter kombineras med `mask-composite: intersect`, så att bilden tonar ut åt vänster mot texten, nedåt mot avdelaren och åt höger mot sidans kant.
+- **Mobil:** låg remsa (`--hero-image-ratio`, 5:2, ca 144 px vid 360) överst, före texten (`order: -1`), utfallande till skärmkanterna (negativ `--gutter`) och upp till sidhuvudets linje. Remsan är låg för att rankingen inte ska hamna längre ner.
+- **Från 48rem:** två lika kolumner. Planschen fyller högra kolumnen från sidhuvudets linje ner till avdelaren och ut till sidans kant. Bilden ligger absolut i cellen med `object-fit: cover`, så höjden följer texten och bilden kan inte flytta något. Ingen text ligger över bilden, så den har inget kontrastkrav, och texten behåller sina kontraster mot `--color-bg`.
+- Mått: `width`/`height` på `<img>` och `aspect-ratio` på mobil. Inga layoutskiften.
+- **`alt=""`:** bilden är ren stämning utan information som behövs för att använda sidan. Den tonas ut och saknar bildtext, så en uppläst beskrivning skulle bara vara brus före rubriken.
+- Bilden är självhostad (`public/images/nysno-la-clusaz.webp`, 960 × 597, ca 125 kB). Fotograf, källa och licens står i `public/IMAGE-CREDITS.md` och på om-sidan. Unsplash-licensen kräver ingen kreditering vid bilden.
 
 ### Veckoväljare och filter (startsidan)
 
@@ -298,7 +301,8 @@ PuderSäkert är ett ideellt hobbyprojekt.
 
 ## Ändringslogg
 
-- **2026-12-04, granskning efter bygget:** synlig ingress med plansch och teckenförklaring på startsidan (ersätter dold H1), taglinen dold på `/`, kompakta ortfakta och topp 3-kort på mobil, diagrammets avläsning under axeln på mobil, tooltip-buggen på desktop rättad (hamnade under diagrammet), "nyår"-etikett, tabell som ryms på 360 px med jämförelse, maxbredd för tabellen. Nya tokens: `--color-plate-ink`, `--color-plate-paper`, `--hero-image-ratio`, `--hero-image-ratio-md`, `--chart-readout-min`, `--chart-y-axis`, `--table-max`.
+- **2026-12-04, granskning efter bygget:** synlig ingress med plansch och teckenförklaring på startsidan (ersätter dold H1), taglinen dold på `/`, kompakta ortfakta och topp 3-kort på mobil, diagrammets avläsning under axeln på mobil, tooltip-buggen på desktop rättad (hamnade under diagrammet), "nyår"-etikett, tabell som ryms på 360 px med jämförelse, maxbredd för tabellen. Nya tokens: `--color-plate-ink`, `--color-plate-paper`, `--hero-image-ratio`, `--chart-readout-min`, `--chart-y-axis`, `--table-max`.
+- **2026-12-04, plansch integrerad:** planschen är tryckt på sidan i stället för inklistrad. Ingen kant eller bildtext, kanterna tonas ut med `mask-image`, papperstonen är `--color-bg` i ljust läge och bläcktonen `--color-bg` i mörkt. Mobil: låg remsa 5:2 överst. Desktop: fyller högra kolumnen ut till sidans kant. Bilden är dekorativ (`alt=""`). Ny token `--mask-opaque`, borttagen `--hero-image-ratio-md`.
 
 ## Att tänka på i implementationen
 
