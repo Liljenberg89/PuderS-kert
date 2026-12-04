@@ -87,7 +87,7 @@
   - Gör: SVG-diagram för pudersäkerhet per vecka v.40–17 med tooltip för median, markerad vecka och en andra serie via `?jamfor=`, plus en väljare för jämförelseort. Diagrammet döljs för skärmläsare och tabellen från T17 är alternativet.
   - Klart när: tester visar att `?jamfor=chamonix` ger två serier, att `jamfor` med samma ort ignoreras, och att diagrammet går att använda med tangentbord. (AC L2:6)
 
-- [ ] **T19 [frontend]: Om-sidan**
+- [x] **T19 [frontend]: Om-sidan**
   - Gör: `/om` med text om puderdag, pudersäkerhet, mäthöjd, v.53, modellens begränsningar (enligt resultatet i T11), Open-Meteo CC BY 4.0 med licenslänk och "bearbetad", samt Copernicus-raden.
   - Klart när: ett test kontrollerar att sidan innehåller gränsvärdet (från `POWDER_THRESHOLD_CM`), länken till Open-Meteo och licenslänken. (AC L2:8)
 

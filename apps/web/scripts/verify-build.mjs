@@ -17,6 +17,7 @@ function expectPage(route, ...texts) {
 
 expectPage("", "<title>PuderSäkert", "Åre", "Chamonix", 'lang="sv"');
 expectPage("404", "Sidan finns inte");
+expectPage("om", "Om datan", "CC BY 4.0", "Copernicus");
 expectPage("skidort/are", "<h1>Åre</h1>", "Mäthöjd");
 
 function jsFiles(dir) {

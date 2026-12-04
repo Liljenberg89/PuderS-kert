@@ -145,3 +145,13 @@
 - `CompareSelect` ("Jämför med") har orter grupperade per land, utan den egna orten. `?jamfor=` med samma eller okänd ort ignoreras redan av `parseResortQuery`. Tabellen visar båda serierna.
 - Ingen övergång på stapelhöjden vid periodbyte (designen föreslog `scaleY`). Det utelämnades för enkelhetens skull.
 - `.select`-stilarna flyttade till `global.css`, eftersom de används på båda sidorna.
+
+## T19: Om-sidan (2026-12-04)
+
+- `/om` (`routes/about.tsx`) förklarar följande:
+  - puderdag (med gränsen från `POWDER_THRESHOLD_CM`) och pudersäkerhet
+  - säsong och v.53
+  - mäthöjd, med St. Anton som exempel
+  - modellens begränsningar enligt T11: ERA5-snöfall på 25–30 km, nedskalat med ~9 km, jämnar ut dumpar
+  - källan: Open-Meteo med licenslänk CC BY 4.0 och "bearbetad", plus Copernicus-raden.
+- Sidan förrenderas, och `verify-build.mjs` kontrollerar den.
