@@ -151,3 +151,6 @@ plan/ralph.log
 # v2-webben: byggutdata och genererade typer
 apps/web/build/
 apps/web/.react-router/
+
+apps/web/test-results/
+apps/web/playwright-report/

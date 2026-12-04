@@ -29,7 +29,7 @@
 
 .week-chart__frame {
   display: grid;
-  grid-template-columns: 3.5em 1fr;
+  grid-template-columns: 3.5em minmax(0, 1fr);
   grid-template-areas:
     "y plot"
     ". x";
@@ -189,6 +189,8 @@
 
 .week-chart__label {
   flex: 1 1 0;
+  min-inline-size: 0;
+  white-space: nowrap;
   visibility: hidden;
   text-align: center;
 }

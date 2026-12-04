@@ -173,3 +173,18 @@
   - JSON-LD på alla ortsidor
   - 42 URL:er i sitemapen
   - att `robots.txt`, `og.png` och `favicon.svg` finns.
+
+## T21: Kontroll av tillgänglighet och externa anrop (2026-12-04)
+
+- **Nya npm-paket** (dev i `apps/web`): `@playwright/test` 1.65, `@axe-core/playwright` 4.14.
+- `npm run e2e` kör Playwright mot det förrenderade bygget. Det serveras av `apps/web/scripts/serve.mjs`, en statisk server utan beroenden som ger 404-sidan med status 404 för okänd sökväg.
+- Lokalt används installerad Edge (`channel: "msedge"`), så ingen webbläsare laddas ner. I CI installeras Chromium.
+- Tester (12):
+  - axe (WCAG 2.0/2.1/2.2 A och AA) i ljust och mörkt läge på start-, ort-, om- och 404-sidan
+  - tangentbordsflödet: filter → första orten → stjärna → ortsida → diagram med pilar, med synlig fokus
+  - ingen horisontell scroll vid 360 px på fyra sidor
+  - inga anrop till andra domäner.
+- **Bugg hittad och rättad:** diagrammet vid 360 px gav 100 px horisontell scroll. Veckoetiketterna satte en minsta bredd på grid-kolumnen, och det löstes med `minmax(0, 1fr)`.
+- Körningen gjordes mot en **tillfällig lokal `data/`** med de 24 orter som var helt hämtade. Den committades inte. Hela sviten ska köras igen med fullständig data i T12.
+- CI-jobbet `e2e` är aktiverat (`npm run build`, Playwright Chromium, `npm run e2e`). Det kräver att `data/` är committad och är inte verifierat i CI, eftersom inget har pushats.
+- Kvar att finslipa: tabellen med jämförelse är bredare än skärmen vid 360 px. Den ligger i en scrollbar region, så sidan scrollar inte, men den kan göras smalare.

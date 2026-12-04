@@ -19,7 +19,8 @@
     "data:build": "tsx scripts/data/src/cli.ts",
     "data:experiment": "tsx scripts/data/src/experiment.ts",
     "dev": "npm run dev -w @pudersakert/web",
-    "build": "npm run build -w @pudersakert/web"
+    "build": "npm run build -w @pudersakert/web",
+    "e2e": "npm run e2e -w @pudersakert/web"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

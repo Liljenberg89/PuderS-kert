@@ -97,7 +97,7 @@
   - Gör: `meta` per route med unik titel och beskrivning per ort, JSON-LD `SkiResort` på ortsidor, `sitemap.xml` som förrenderad resource route från ortlistan, `robots.txt` och OG-bild.
   - Klart när: ett byggtest visar 42 förrenderade sidor med unika `<title>`, JSON-LD på ortsidorna, och 42 URL:er i sitemap. (AC L3:1, L3:2)
 
-- [ ] **T21 [devops]: Kontroll av tillgänglighet och externa anrop**
+- [x] **T21 [devops]: Kontroll av tillgänglighet och externa anrop**
   - Gör: lägg till Playwright med `@axe-core/playwright` (nya paket kräver godkännande) och `npm run e2e`. Tester för tangentbordsflödet på start- och ortsida, för 360 px utan horisontell scroll, och för att inga anrop görs till andra domäner. Aktivera e2e-jobbet i CI.
   - Klart när: `npm run e2e` är grönt lokalt och i CI. (AC L3:3, L3:4, L3:5)
 

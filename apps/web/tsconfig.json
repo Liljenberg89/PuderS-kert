@@ -9,6 +9,8 @@
   "include": [
     "app",
     "test",
+    "e2e",
+    "playwright.config.ts",
     "react-router.config.ts",
     "vite.config.ts",
     "vitest.config.ts",
