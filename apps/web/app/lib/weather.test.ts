@@ -8,7 +8,7 @@ import {
 } from "./weather";
 
 const MINUS = "−";
-const NBSP = " ";
+const NBSP = "\u00a0";
 
 describe("formatTemp", () => {
   it("avrundar till hela grader med riktigt minustecken och mellanslag före °C", () => {
