@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Källa till public/og.png (1200 × 630). Rendera om med: npm run og -w @pudersakert/web -->
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Fraunces";
+        src: url("../../../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2")
+          format("woff2");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "Plex";
+        src: url("../../../../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2")
+          format("woff2");
+        font-weight: 100 700;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        background: #f7f5f0;
+        color: #141c2b;
+        font-family: "Plex", sans-serif;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-sizing: border-box;
+        padding: 64px 80px;
+        border-top: 16px solid #141c2b;
+      }
+      .word {
+        font-family: "Fraunces", serif;
+        font-weight: 560;
+        font-size: 96px;
+        line-height: 1;
+        margin: 0;
+      }
+      .tag {
+        font-size: 40px;
+        color: #4f5868;
+        margin: 20px 0 0;
+      }
+      .bar {
+        display: flex;
+        gap: 10px;
+        height: 56px;
+        width: 640px;
+      }
+      .bar span {
+        flex: 1;
+        box-sizing: border-box;
+        border-radius: 6px;
+        background: #2a3f9c;
+      }
+      .bar span.empty {
+        background: none;
+        border: 3px solid #7d786b;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+      }
+      .fact {
+        font-size: 44px;
+        font-weight: 600;
+      }
+      .foot {
+        font-size: 26px;
+        color: #4f5868;
+        border-top: 2px solid #ddd8cc;
+        padding-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <p class="word">PuderSäkert</p>
+      <p class="tag">Vilken vecka ger oftast puder?</p>
+    </div>
+    <div class="row">
+      <div class="bar">
+        <span></span><span></span><span></span><span></span><span></span
+        ><span></span><span></span><span></span><span class="empty"></span
+        ><span class="empty"></span>
+      </div>
+      <span class="fact">8 av 10 år</span>
+    </div>
+    <p class="foot">40 skidorter i Norden och Alperna · 20 års väderdata</p>
+  </body>
+</html>

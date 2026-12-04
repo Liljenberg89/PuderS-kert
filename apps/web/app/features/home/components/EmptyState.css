@@ -1,0 +1,27 @@
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+  padding: var(--space-7) var(--space-5);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.empty-state h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.empty-state__icon {
+  inline-size: 2rem;
+  block-size: 2rem;
+  color: var(--color-text-muted);
+}

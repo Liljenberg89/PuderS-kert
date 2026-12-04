@@ -141,3 +141,16 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+plan/ralph.log
+.claude/settings.local.json
+.claude/settings.json.bak
+
+# Dataskriptets cache (Open-Meteo-rådata)
+.cache/
+
+# v2-webben: byggutdata och genererade typer
+apps/web/build/
+apps/web/.react-router/
+
+apps/web/test-results/
+apps/web/playwright-report/

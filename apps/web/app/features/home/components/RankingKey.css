@@ -1,0 +1,16 @@
+.ranking-key {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.ranking-key .chance-key {
+  color: var(--color-text);
+}
+
+.ranking-key p {
+  max-inline-size: var(--measure);
+  margin: 0;
+}

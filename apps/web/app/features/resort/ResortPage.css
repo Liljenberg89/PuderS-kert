@@ -1,0 +1,473 @@
+.resort-page__back {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.resort-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.resort-page__header h1 {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+}
+
+.resort-page__place {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+.resort-page section,
+.resort-page .chip-group {
+  margin-block-start: var(--space-7);
+}
+
+.resort-page .best-period {
+  margin-block-start: var(--space-6);
+}
+
+/* Höjderna: en diskret rad under kalendern. */
+.resort-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-6) 0 0;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.resort-facts div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.resort-facts dt {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.resort-facts dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.resort-facts__note {
+  max-inline-size: var(--measure);
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Tabell, hopfälld under "Alla veckor i siffror" */
+.week-table-details {
+  margin-block-start: var(--space-7);
+}
+
+.week-table-details__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: fit-content;
+  min-block-size: var(--tap-target);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-display);
+  cursor: pointer;
+  list-style: none;
+}
+
+.week-table-details__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Pil som vrids när tabellen är öppen. */
+.week-table-details__summary::before {
+  content: "";
+  flex: none;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  border-inline-end: var(--border-width-strong) solid var(--color-accent);
+  border-block-end: var(--border-width-strong) solid var(--color-accent);
+  transform: translateY(-0.15em) rotate(45deg);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.week-table-details[open] .week-table-details__summary::before {
+  transform: translateY(0.1em) rotate(-135deg);
+}
+
+@media (hover: hover) {
+  .week-table-details__summary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width-strong);
+    text-underline-offset: 0.15em;
+  }
+}
+
+/* position: relative, så att visuellt dold text i tabellen stannar inom ytan och inte breddar sidan. */
+.week-table-scroll {
+  position: relative;
+  margin-block-start: var(--space-3);
+  overflow-x: auto;
+}
+
+.week-table {
+  inline-size: 100%;
+  max-inline-size: var(--table-max);
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-table th,
+.week-table td {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-border);
+  text-align: end;
+}
+
+.week-table th[scope="colgroup"] {
+  padding-block-end: var(--space-1);
+  border-block-end-color: var(--color-border-strong);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-display);
+}
+
+.week-table thead th:not([scope="colgroup"]) {
+  vertical-align: bottom;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.week-table td {
+  white-space: nowrap;
+}
+
+.week-table th[scope="row"],
+.week-table thead th:first-child {
+  text-align: start;
+  font-weight: var(--font-weight-medium);
+}
+
+.week-table__selected {
+  background: var(--color-highlight);
+  box-shadow: inset var(--rule-heavy) 0 0 var(--color-accent);
+}
+
+.week-table__chosen {
+  margin-inline-start: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.week-table__short {
+  display: none;
+}
+
+/* Hur pudret brukar vara står efter temperaturen, mindre och dämpat ("−8 °C ❄ torrt"). */
+.week-table__quality {
+  margin-inline-start: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Torrt puder: full kontrast, halvfet och snöflinga (form + vikt, inte färg). */
+.week-table__quality[data-quality="torrt"] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.week-table__icon {
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--space-1);
+  vertical-align: -0.125em;
+}
+
+/* Smal skärm med jämförelse: "9/10", "−8°" och korta kolumnrubriker. Långa formen finns kvar för skärmläsare. */
+@media (max-width: 39.99rem) {
+  .week-table:has(th[scope="colgroup"]) .week-table__long {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .week-table:has(th[scope="colgroup"]) .week-table__short {
+    display: inline;
+  }
+
+  /* Sju kolumner ska rymmas på 360 px: tätare celler, "−8°" och "Vald" under veckan. */
+  .week-table:has(th[scope="colgroup"]) :is(th, td) {
+    padding-inline: var(--space-1);
+  }
+
+  /* Alla tabeller: pudret på raden under temperaturen och tätare celler, så att fyra kolumner ryms. */
+  .week-table .week-table__quality {
+    display: block;
+    margin-inline-start: 0;
+  }
+
+  .week-table :is(th, td) {
+    padding-inline: var(--space-2);
+  }
+
+  /* Sju kolumner: tabellens minsta textsteg, så att den ryms på 360 px utan att scrolla. */
+  .week-table:has(th[scope="colgroup"]) {
+    font-size: var(--font-size-xs);
+  }
+
+  /* Snöflingan får inte plats här. "torrt" i halvfet står kvar. */
+  .week-table:has(th[scope="colgroup"]) .week-table__icon {
+    display: none;
+  }
+
+  .week-table:has(th[scope="colgroup"]) .week-table__chosen {
+    display: block;
+    margin-inline-start: 0;
+  }
+}
+
+.resort-page__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-5) var(--space-6);
+  margin-block-start: var(--space-7);
+}
+
+.resort-page__controls .chip-group {
+  margin-block-start: 0;
+}
+
+.compare-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Bästa period ---------- */
+.best-period__label {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.best-period__answer {
+  max-inline-size: var(--measure);
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-display);
+  line-height: var(--line-height-snug);
+  text-wrap: balance;
+}
+
+.best-period__time {
+  color: var(--color-text-muted);
+}
+
+.best-period__weeks,
+.season-calendar__weeks {
+  white-space: nowrap;
+}
+
+.best-period__answer--none {
+  font-size: var(--font-size-lg);
+  text-wrap: pretty;
+}
+
+.best-period__note {
+  max-inline-size: var(--measure);
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Raderna under meningen: veckor, rutor vinter för vinter, nivå. */
+.best-rows {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.best-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "weeks" "bar" "stats" "weather";
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.best-row--current {
+  background: var(--color-highlight);
+  box-shadow: inset var(--rule-heavy) 0 0 var(--color-accent);
+}
+
+.best-row__weeks {
+  grid-area: weeks;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.best-row__dates {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.best-row__bar {
+  grid-area: bar;
+  align-self: center;
+  max-inline-size: 16rem;
+}
+
+.best-row__stats {
+  grid-area: stats;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.best-row__level {
+  font-weight: var(--font-weight-semibold);
+}
+
+.best-row__count {
+  color: var(--color-text-muted);
+}
+
+.best-row__weather {
+  grid-area: weather;
+  font-size: var(--font-size-sm);
+}
+
+@media (min-width: 40rem) {
+  .best-row {
+    grid-template-columns: 13rem minmax(8rem, 14rem) minmax(0, 1fr);
+    grid-template-areas:
+      "weeks bar stats"
+      "weeks bar weather";
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+}
+
+/* ---------- Kalenderremsan ---------- */
+.season-calendar {
+  margin-block-start: var(--space-5);
+}
+
+.season-calendar__heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 30 lika breda kolumner: rutor, veckonummer, månader. Krymper till 360 px utan scroll. */
+.season-calendar__strip {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  column-gap: var(--season-segment-gap);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.season-calendar__cell {
+  grid-row: 1;
+  block-size: var(--calendar-cell-height);
+  border-radius: var(--radius-sm);
+  background: var(--chance-color);
+}
+
+.season-calendar__cell--none {
+  border: var(--border-width) dashed var(--color-chance-none);
+  background: none;
+}
+
+.season-calendar__week {
+  grid-row: 2;
+  justify-self: center;
+  padding-block-start: var(--space-1);
+  line-height: var(--line-height-snug);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.season-calendar__week--highlight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.season-calendar__marker {
+  line-height: 1;
+}
+
+.season-calendar__month {
+  grid-row: 3;
+  padding-block-start: var(--space-1);
+  border-inline-start: var(--border-width) solid var(--color-border-strong);
+  padding-inline-start: var(--space-1);
+  white-space: nowrap;
+}
+
+.season-calendar__key {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: var(--measure);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.season-calendar__key li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.season-calendar__level {
+  font-weight: var(--font-weight-semibold);
+}
+
+.season-calendar__limits {
+  color: var(--color-text-muted);
+}
+
+.season-calendar__swatch-none {
+  border: var(--border-width) dashed var(--color-chance-none);
+  background: none;
+}

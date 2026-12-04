@@ -1,0 +1,62 @@
+# Körs på varje pull request och push till main.
+# Samma kommandon som lokalt: npm ci → npm run check → npm run build.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Lämna inte kvar en git-token i arbetskatalogen för senare steg.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installera beroenden
+        run: npm ci
+
+      - name: Dolda Unicode-tecken
+        run: node scripts/check-hidden-unicode.mjs
+
+      - name: Typecheck, lint och test
+        run: npm run check
+
+      - name: Bygg
+        run: npm run build --if-present
+
+      - name: Säkerhetsgranskning av beroenden
+        run: npm audit --omit=dev --audit-level=high
+
+  # Tillgänglighet (axe), tangentbord, 360 px och externa anrop mot det förrenderade bygget.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: npm run e2e

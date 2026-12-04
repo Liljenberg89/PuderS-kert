@@ -1,0 +1,10 @@
+/* Rubriken är mål för länken i ingressen: lite luft ovanför när den scrollas fram. */
+.ranking-heading {
+  margin-block-end: 0;
+  scroll-margin-block-start: var(--space-5);
+}
+
+.ranking-lead {
+  margin-block: var(--space-2) 0;
+  font-size: var(--font-size-sm);
+}

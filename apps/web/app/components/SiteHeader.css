@@ -1,0 +1,79 @@
+.site-header {
+  border-block-start: var(--rule-heavy) solid var(--color-text);
+  border-block-end: var(--border-width) solid var(--color-border);
+  padding-block: var(--space-4) var(--space-5);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-header__wordmark {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-display);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-header__tagline {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.site-header__nav {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.site-header__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  text-decoration: none;
+  text-underline-offset: 0.3em;
+}
+
+.site-header__nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--border-width-strong);
+}
+
+@media (hover: hover) {
+  .site-header__nav a:hover {
+    text-decoration: underline;
+  }
+}
+
+/*
+ * Startsidan: genomskinligt ovanpå ingressens foto, utan linje under. Fotot är ljust i båda
+ * lägena, så färgerna är fasta (--color-photo-*), också almanackslinjen överst.
+ */
+.site-header--over-photo {
+  --color-text: var(--color-photo-text);
+  --color-text-muted: var(--color-photo-text-muted);
+  --color-accent: var(--color-photo-accent);
+  --color-accent-hover: var(--color-photo-accent-hover);
+  --color-focus: var(--color-photo-focus);
+
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-raised);
+  border-block-end: 0;
+  color: var(--color-text);
+  color-scheme: light;
+}

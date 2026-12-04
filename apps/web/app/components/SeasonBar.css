@@ -1,0 +1,36 @@
+.season-bar {
+  display: flex;
+  gap: var(--season-segment-gap);
+  block-size: var(--season-bar-height);
+}
+
+.season-bar__segment {
+  flex: 1 1 0;
+  min-inline-size: 2px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.season-bar__segment--hit {
+  border-color: transparent;
+  background: var(--segment-color);
+}
+
+.season-bar[data-level="nastan-aldrig"] {
+  --segment-color: var(--color-chance-nastan-aldrig);
+}
+.season-bar[data-level="sma"] {
+  --segment-color: var(--color-chance-sma);
+}
+.season-bar[data-level="goda"] {
+  --segment-color: var(--color-chance-goda);
+}
+.season-bar[data-level="mycket-goda"] {
+  --segment-color: var(--color-chance-mycket-goda);
+}
+
+.season-bar--none .season-bar__segment {
+  border-style: dashed;
+  border-color: var(--color-chance-none);
+}

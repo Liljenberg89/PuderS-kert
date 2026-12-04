@@ -1,0 +1,326 @@
+.week-chart {
+  margin: var(--space-7) 0 0;
+}
+
+.week-chart h2 {
+  margin: 0;
+}
+
+.week-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.week-chart__period {
+  color: var(--color-text-muted);
+}
+
+.week-chart__symbol {
+  color: var(--color-chance-goda);
+}
+
+.week-chart__symbol--compare {
+  color: var(--color-compare);
+  font-weight: var(--font-weight-bold);
+}
+
+.week-chart__frame {
+  display: grid;
+  grid-template-columns: var(--chart-y-axis) minmax(0, 1fr);
+  grid-template-areas:
+    "y plot"
+    ". x"
+    "readout readout";
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-md);
+}
+
+.week-chart__y {
+  grid-area: y;
+  position: relative;
+  color: var(--color-chart-axis);
+}
+
+.week-chart__y span {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.week-chart__plot {
+  grid-area: plot;
+  position: relative;
+  block-size: var(--chart-height);
+}
+
+.week-chart__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.week-chart__svg line,
+.week-chart__svg rect,
+.week-chart__svg polyline {
+  vector-effect: non-scaling-stroke;
+}
+
+.week-chart__band {
+  fill: var(--color-highlight);
+}
+
+.week-chart__grid {
+  stroke: var(--color-chart-grid);
+  stroke-width: 1;
+}
+
+.week-chart__new-year {
+  stroke: var(--color-chart-axis);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.week-chart__bar--nastan-aldrig {
+  fill: var(--color-chance-nastan-aldrig);
+}
+.week-chart__bar--sma {
+  fill: var(--color-chance-sma);
+}
+.week-chart__bar--goda {
+  fill: var(--color-chance-goda);
+}
+.week-chart__bar--mycket-goda {
+  fill: var(--color-chance-mycket-goda);
+}
+
+.week-chart__zero {
+  stroke: var(--color-chance-nastan-aldrig);
+  stroke-width: 2;
+}
+
+.week-chart__missing {
+  fill: none;
+  stroke: var(--color-chance-none);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.week-chart__compare-halo {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.week-chart__compare {
+  fill: none;
+  stroke: var(--color-compare);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.week-chart__diamond {
+  position: absolute;
+  inline-size: 8px;
+  block-size: 8px;
+  background: var(--color-compare);
+  outline: 2px solid var(--color-surface);
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.week-chart__hits {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.week-chart__hits > div {
+  flex: 1 1 0;
+}
+
+/*
+ * Avläsningen av aktiv vecka. Mobil: ett kort under axeln, så att den inte täcker staplarna.
+ * Från --bp-md: tooltip ovanför kolumnen, kläms inom diagrammets bredd.
+ */
+.week-chart__readout {
+  grid-area: readout;
+  min-block-size: var(--chart-readout-min);
+  margin-block-start: var(--space-3);
+}
+
+.week-chart__hint {
+  margin: 0;
+  padding-block: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.week-chart__new-year-label {
+  position: absolute;
+  inset-block-start: 0;
+  padding-inline: var(--space-1);
+  background: var(--color-bg);
+  color: var(--color-chart-axis);
+  line-height: var(--line-height-snug);
+  pointer-events: none;
+}
+
+.week-chart__tooltip {
+  z-index: var(--z-tooltip);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.week-chart__tooltip p,
+.week-chart__tooltip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-chart__tooltip-week {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-display);
+}
+
+.week-chart__tooltip li {
+  display: grid;
+  grid-template-columns: 1.25em minmax(0, 1fr);
+  margin-block-start: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-chart__tooltip li > .week-chart__symbol {
+  grid-row: span 2;
+}
+
+/* Nivåns färgruta framför ordet, kopplar ordet till stapelns färg. */
+.week-chart__tooltip-level .chance-swatch {
+  margin-inline-end: var(--space-1);
+}
+
+.week-chart__tooltip-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.week-chart__tooltip-values {
+  color: var(--color-text-muted);
+}
+
+.week-chart__tooltip-level {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.week-chart__tooltip-snow {
+  display: block;
+}
+
+/* Avläsningen är smal: temperaturen och pudret på var sin rad, utan punkt emellan. */
+.week-chart__tooltip-weather {
+  display: flex;
+  flex-direction: column;
+}
+
+.week-chart__tooltip-weather .weather-note__sep {
+  display: none;
+}
+
+.week-chart__x {
+  grid-area: x;
+  display: flex;
+  padding-block-start: var(--space-1);
+  color: var(--color-chart-axis);
+}
+
+.week-chart__label {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  white-space: nowrap;
+  visibility: hidden;
+  text-align: center;
+}
+
+.week-chart__label--every4,
+.week-chart__label--highlight {
+  visibility: visible;
+}
+
+.week-chart__label--highlight {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.week-chart__marker {
+  display: block;
+  line-height: 1;
+}
+
+.week-chart__grid--minor {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .week-chart__frame {
+    position: relative;
+  }
+
+  .week-chart__plot {
+    block-size: var(--chart-height-md);
+  }
+
+  /* Absolut positionerat grid-barn: grid-ytan "plot" blir referens, så tooltipen hamnar ovanför kolumnen. */
+  .week-chart__readout {
+    grid-area: plot;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    min-block-size: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .week-chart__hint {
+    display: none;
+  }
+
+  .week-chart__live {
+    position: relative;
+  }
+
+  .week-chart__tooltip {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: clamp(0px, calc(var(--x) - 8rem), calc(100% - 16rem));
+    inline-size: min(16rem, 100%);
+  }
+
+  .week-chart__label--every2 {
+    visibility: visible;
+    display: inline;
+  }
+
+  .week-chart__grid--minor {
+    display: inline;
+  }
+}
+
+@media (min-width: 80rem) {
+  .week-chart__label {
+    visibility: visible;
+  }
+}

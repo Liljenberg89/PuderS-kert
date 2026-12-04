@@ -1,0 +1,27 @@
+.ranking-skeleton {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-5) var(--space-6);
+}
+
+.ranking-skeleton__filters {
+  block-size: 4rem; /* stängd filterknapp på mobil */
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.ranking-skeleton__row {
+  block-size: 6.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+@media (min-width: 48rem) {
+  .ranking-skeleton__filters {
+    block-size: 5rem;
+  }
+
+  .ranking-skeleton__row {
+    block-size: 4.5rem;
+  }
+}

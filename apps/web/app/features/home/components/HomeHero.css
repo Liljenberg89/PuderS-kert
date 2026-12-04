@@ -1,0 +1,143 @@
+/*
+ * Startsidans ingress: fotot i full färg, obehandlat, kant till kant från skärmens överkant.
+ * Sidhuvudet ligger genomskinligt ovanpå (SiteHeader, --over-photo). Fotot är ljust i båda
+ * lägena, så ingressen byter temats färger mot fasta färger för text på foto. Sidan under
+ * fotot följer temat som vanligt.
+ */
+.home-hero {
+  --color-text: var(--color-photo-text);
+  --color-text-muted: var(--color-photo-text-muted);
+  --color-focus: var(--color-photo-focus);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: start;
+  min-block-size: var(--hero-height);
+  overflow: hidden;
+  background: var(--color-photo-snow);
+  color: var(--color-text);
+  color-scheme: light;
+}
+
+.home-hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/*
+ * Mobil: bilden ritas --hero-zoom-mobile gånger högre än ingressen och visar övre delen,
+ * så att åkaren och snöröken hamnar under texten i stället för bakom den.
+ */
+.home-hero__photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--hero-zoom-mobile);
+  object-fit: cover;
+  object-position: 56% 0;
+}
+
+.home-hero__inner {
+  inline-size: 100%;
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding: calc(var(--site-header-height) + var(--space-4)) var(--gutter)
+    var(--space-7);
+}
+
+.home-hero__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-inline-size: var(--hero-text-max);
+}
+
+.home-hero__text > :where(*) {
+  margin: 0;
+}
+
+.home-hero h1 {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-tight);
+  text-wrap: balance;
+}
+
+.home-hero__lead {
+  max-inline-size: var(--hero-lead-max);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+.home-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap-target);
+  margin-block-start: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-photo-accent);
+  color: var(--color-photo-on-accent);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .home-hero__cta:hover {
+    background: var(--color-photo-accent-hover);
+    color: var(--color-photo-on-accent);
+    text-decoration: none;
+  }
+}
+
+.home-hero__cta:active {
+  background: var(--color-photo-accent-hover);
+}
+
+/* Från 48rem: fotot fyller ingressen utan zoom, åkaren hamnar till höger om texten. */
+@media (min-width: 48rem) {
+  .home-hero {
+    min-block-size: var(--hero-height-md);
+  }
+
+  .home-hero__photo img {
+    block-size: 100%;
+    object-position: 50% 58%;
+  }
+
+  .home-hero__inner {
+    padding-block-start: calc(var(--site-header-height) + var(--space-7));
+  }
+}
+
+/*
+ * Lägre ingress när en vecka är vald (?v=): höjden följer texten, och fotot behåller exakt samma
+ * beskärning som i full höjd (behållaren är lika hög som den fulla ingressen och klipps nertill).
+ * Texten hamnar därför på samma pixlar som kontrasten mättes mot.
+ */
+.home-hero--compact {
+  min-block-size: 0;
+}
+
+.home-hero--compact .home-hero__photo {
+  inset: 0 0 auto;
+  block-size: max(100%, var(--hero-height));
+}
+
+.home-hero--compact .home-hero__inner {
+  padding-block-end: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .home-hero--compact {
+    min-block-size: var(--hero-height-compact-md);
+  }
+
+  .home-hero--compact .home-hero__photo {
+    block-size: max(100%, var(--hero-height-md));
+  }
+}
