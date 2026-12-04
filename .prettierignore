@@ -1,9 +1,5 @@
 apps/web/build/
 apps/web/.react-router/
-# v1, tas bort i T23
-backend/
-frontend/
-
 # Genererat
 data/
 .cache/

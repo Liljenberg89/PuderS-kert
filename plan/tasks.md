@@ -108,6 +108,6 @@
   - Klart när: sajten är nåbar på domänen och 404 fungerar för okänd URL. (AC L4:1)
   - Interaktiv: ja
 
-- [ ] **T23 [devops]: Ta bort gamla appen och uppdatera dokumentationen**
+- [x] **T23 [devops]: Ta bort gamla appen och uppdatera dokumentationen**
   - Gör: ta bort `backend/` och `frontend/`, ta bort undantagen för dem från T2, och skriv om `CLAUDE.md` (avvikelser, domänbegrepp, kommandon) och `README.md` för den nya strukturen.
   - Klart när: `npm run check` och `npm run build` är gröna, och `CLAUDE.md` hänvisar till ADR 0001 och 0002. (AC L4:2)

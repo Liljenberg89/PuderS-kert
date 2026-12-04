@@ -188,3 +188,13 @@
 - Körningen gjordes mot en **tillfällig lokal `data/`** med de 24 orter som var helt hämtade. Den committades inte. Hela sviten ska köras igen med fullständig data i T12.
 - CI-jobbet `e2e` är aktiverat (`npm run build`, Playwright Chromium, `npm run e2e`). Det kräver att `data/` är committad och är inte verifierat i CI, eftersom inget har pushats.
 - Kvar att finslipa: tabellen med jämförelse är bredare än skärmen vid 360 px. Den ligger i en scrollbar region, så sidan scrollar inte, men den kan göras smalare.
+
+## T23: Ta bort gamla appen och uppdatera dokumentationen (2026-12-04)
+
+- `backend/` och `frontend/` är borttagna ur git. De finns kvar i taggen `v1-legacy`. Lokalt ligger deras `node_modules` kvar som ignorerade kataloger och kan tas bort för hand.
+- Undantagen för v1 är borta ur `eslint.config.js` och `.prettierignore`.
+- `CLAUDE.md` är omskriven:
+  - avvikelser med hänvisning till ADR 0001 och 0002
+  - domänbegrepp, agenter, kommandon och lärdomar.
+- `README.md` är omskriven för v2.
+- T22 (hosting och domän) är **inte gjord**. Den kräver användarens val av värd och tillgång till domänen.

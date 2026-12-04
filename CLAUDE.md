@@ -1,14 +1,8 @@
 # PuderSäkert
 
-<!--
-  Projektets egen fil. Skrivs aldrig över när standarden uppdateras.
-  Den gemensamma standarden laddas automatiskt från .claude/rules/standard/.
-  Håll filen kort (under ~100 rader). Den läses in i varje session.
--->
-
 ## Vad det är
 
-Räknar ut vilka veckor som oftast ger mest puder/nysnö, ort för ort, för skidorter i Norden och Alperna. Historisk snödata och prognoser kommer från Open-Meteo.
+Räknar ut vilka veckor som oftast ger puder, ort för ort, för 40 skidorter i Norden och Alperna. Historisk snödata kommer från Open-Meteo (ERA5). Ingen prognos i v1.
 
 ## Regler som aldrig bryts
 
@@ -18,43 +12,46 @@ Vill du bryta mot en regel? Säg det och fråga först.
 
 ## Avvikelser från standarden
 
-> **Remake pågår** (`plan/prd.md`). Målstrukturen är en statisk sajt utan backend och databas, med npm workspaces `apps/web`, `packages/core`, `scripts/data` och `data/`. Se [ADR 0001](docs/adr/0001-statisk-sajt-med-forberaknad-data.md). Punkterna nedan beskriver den gamla koden tills den tas bort i leverans 4.
-
-- **Struktur:** `backend/` (Express 5 + TypeScript) och `frontend/` (React + Vite + TypeScript) med **egna `package.json`**. Inga npm workspaces, inget `apps/`. Rot-`package.json` har bara skript som delegerar (`npm run check`, `typecheck`, `lint`, `build`, `install:all`).
-- **Ingen databas.** Ingen MongoDB/Mongoose. Ortlistan är statisk (`backend/src/data/resorts.ts`), och väderdata hämtas och cachas i minnet från Open-Meteo.
-- **Backend är platt och funktionsindelad:** `routes/` + `services/` + `data/` + `utils/`. Ingen lager- eller modulstruktur (`src/modules/<modul>/`) förrän skalan kräver det.
-- **Backend kör `tsx`** i dev (inte `ts-node`, som inte fungerar med TypeScript 7).
-- **Frontend använder inte TanStack Query** än. Anrop går via `frontend/src/api.ts` och Vite-proxyn `/api` → `localhost:3000`.
-- **Tester saknas än.** `npm run check` kör unicode-kontroll, typecheck och lint, men inga tester. Lägg till Vitest innan första `/implement-task`.
+- **Statisk sajt utan backend och databas** ([ADR 0001](docs/adr/0001-statisk-sajt-med-forberaknad-data.md)). Ingen Express, ingen MongoDB, ingen TanStack Query. Datan förberäknas av ett skript, committas i `data/` och importeras statiskt vid bygget.
+- **Struktur:** npm workspaces `apps/web` (React Router v8 i framework-läge, `ssr: false` + `prerender`), `packages/core` (domänlogik, ortlista, zod-scheman) och `scripts/data` (hämtning och aggregering). `data/` är en vanlig katalog. Det finns inget `apps/api` och inget `packages/shared`.
+- **`packages/core` i stället för `packages/shared`:** huvudingången är fri från zod (ESLint-regel). Scheman importeras via `@pudersakert/core/schemas` och får inte användas i `apps/web/app`, så att zod inte hamnar i klientbunten.
+- **Webben organiseras under `apps/web/app/`** (React Routers konvention) med `features/<feature>/`, `components/`, `lib/`, `routes/` och `styles/`.
+- **Open-Meteo-hämtningen** (modell `era5_seamless`, UTC, ett anrop per ort × säsong, viktbudget) beskrivs i [ADR 0002](docs/adr/0002-open-meteo-hamtning.md).
 
 ## Domänbegrepp
 
-- **Ort (resort):** skidort med id och koordinater i `resorts.ts`. Klienten skickar alltid `resortId`, aldrig lat/lon.
-- **Vecka:** ISO-vecka. Vintersäsongen är v.40–v.17.
-- **Puder/nysnö:** snöfall i cm från Open-Meteos archive-API (reanalys ERA5, ~9 km rutnät). Duger för att ranka veckor relativt varandra, men inte för exakta cm.
+- **Ort (resort):** skidort i `packages/core/src/resorts.ts` med id (används i URL:er och får aldrig ändras), land, region, koordinater samt dal- och topphöjd.
+- **Mäthöjd:** `round((bas + topp) / 2)`. Snöfallet hämtas för den höjden.
+- **Säsong:** v.40 år N till v.17 år N+1, etikett `"2024/25"`. Vecka 53 räknas in i vecka 52. Bara avslutade säsonger räknas.
+- **Puderdag:** minst `POWDER_THRESHOLD_CM` på 24 timmar i följd som slutar det dygnet, där minst hälften föll samma dygn. Lokal tid för orten.
+- **Pudersäkerhet:** andel av de senaste N säsongerna (5/10/20) med minst en puderdag i vald vecka eller vecka-intervall, visat som "X av N år". Median-cm är andra sorteringsnyckel.
+- **Datan är modellerad** (ERA5, ~25–30 km). Den duger för att jämföra veckor och orter, inte för exakta cm.
 
 ## Agenter
 
-- `ui-designer` för allt som syns på sidan.
-- `security` för nya externa API-anrop, beroenden och allt som tar emot användarinput i backend.
-- `database` är inte aktuell förrän projektet får en databas.
+- `ui-designer` för allt som syns på sidan. Identiteten "Snöalmanacka" beskrivs i `plan/visual-identity.md` och tokens i `apps/web/app/styles/tokens.css`.
+- `security` för nya externa API-anrop, nya beroenden och ändringar i dataskriptets hämtning.
+- `backend` och `database` är inte aktuella (ingen server, ingen databas).
 
 ## Lokalt
 
 ```bash
-npm install                        # v2-workspaces (packages/core m.fl.)
-npm run check                      # unicode, format, typecheck, lint, test (bara v2, inte backend/ och frontend/)
+npm install
+npm run check             # unicode, format, typecheck, lint, test (Vitest)
+npm run dev               # webben på :5173
+npm run build             # förrendera till apps/web/build/client och kontrollera bygget
+npm run e2e               # Playwright (axe, tangentbord, 360 px, externa anrop) mot bygget
 
-# Gamla v1 (tas bort i T23), egna node_modules:
-cd backend && npm ci && npm run dev     # API på :3000
-cd frontend && npm ci && npm run dev    # Vite, proxar /api till backend
+npm run data:build -- --dry-run   # plan och vikt för datahämtningen, utan nätverk
+npm run data:build                # hämta (cachas i .cache/), bygg data/ och kalibreringsrapporten
+npm run data:build -- --report-only
 ```
 
-`npx --no <verktyg>` kör inte verktyget med npm 11 här (skriver bara ut npm-versionen). Använd npm-skript eller `./node_modules/.bin/<verktyg>`.
+- Den fulla hämtningen tar ungefär 2 dygn på grund av Open-Meteos dygnskvot. Kör kommandot igen tills det slutar med exit 0. Exit 2 betyder att kvoten är slut.
+- `npm run e2e` använder installerad Edge lokalt och Chromium i CI.
 
 ## Lärdomar
 
-<!--
-  Lägg till en rad när agenten gör samma misstag två gånger.
-  Gäller lärdomen alla projekt? Flytta den till claude-standard i stället.
--->
+- `npx --no <verktyg>` kör inte verktyget med npm 11 här, utan skriver bara ut npm-versionen. Använd npm-skript eller `./node_modules/.bin/<verktyg>`.
+- npm 11 blockerar esbuilds postinstall. Vite, tsx och React Router fungerar ändå, så skriptet är medvetet inte godkänt.
+- Prettier formaterar om filer efter varje redigering. Skriptade sök-och-ersätt måste matcha den formaterade koden.

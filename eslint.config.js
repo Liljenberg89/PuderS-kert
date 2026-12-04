@@ -4,11 +4,9 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    // backend/ och frontend/ är v1 och tas bort i T23. data/ och .cache/ genereras.
+    // data/ och .cache/ genereras.
     // .claude/ ägs av claude-standard.
     ignores: [
-      "backend/",
-      "frontend/",
       "data/",
       ".cache/",
       ".claude/",
