@@ -15,7 +15,7 @@ const SUSPICIOUS = [
   [0xfeff, 0xfeff, 'byte order mark'],
 ];
 
-const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|pdf)$/i;
+const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|pdf)$/i;
 
 const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
   .split(String.fromCharCode(0))
