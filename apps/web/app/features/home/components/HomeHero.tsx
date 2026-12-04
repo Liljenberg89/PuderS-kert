@@ -1,4 +1,7 @@
-import type { MouseEvent } from "react";
+import { QUERY_KEYS } from "@pudersakert/core";
+import { useState, type MouseEvent } from "react";
+import { useSearchParams } from "react-router";
+import { useHydrated } from "../../../lib/useHydrated";
 import { HERO_IMAGE } from "../heroImage";
 import "./HomeHero.css";
 
@@ -27,12 +30,26 @@ function goToRanking(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 /**
+ * Ingressen är lägre när besökaren kommer med en vald vecka (?v=), så att svaret syns tidigare.
+ * Avgörs en gång efter hydrering, så att ingressen inte krymper medan filtren ändras och så att
+ * förrenderingen (utan URL-parametrar) matchar vid hydrering.
+ */
+function useCompactHero(): boolean {
+  const hydrated = useHydrated();
+  const [params] = useSearchParams();
+  const [compact, setCompact] = useState<boolean | null>(null);
+  if (hydrated && compact === null) setCompact(params.has(QUERY_KEYS.weeks));
+  return compact === true;
+}
+
+/**
  * Startsidans ingress: helbredd foto i full färg med frågan, en mening om underlaget och en
  * länk ner till rankingen. Texten står mörk direkt på snön, uppe till vänster.
  */
 export function HomeHero() {
+  const compact = useCompactHero();
   return (
-    <header className="home-hero">
+    <header className={compact ? "home-hero home-hero--compact" : "home-hero"}>
       {/* Ren stämning, därför alt="". H1:an bär budskapet. Fotograf och källa står på om-sidan och i IMAGE-CREDITS.md. */}
       <picture className="home-hero__photo">
         <source

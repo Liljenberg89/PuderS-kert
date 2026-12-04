@@ -7,6 +7,7 @@ import {
   type Country,
   type HomeQuery,
   type SeasonCount,
+  type SeasonStartYear,
 } from "@pudersakert/core";
 import { ChipGroup } from "../../../components/ChipGroup";
 import { COUNTRY_NAMES } from "../../../lib/countries";
@@ -15,6 +16,8 @@ import "./HomeFilters.css";
 
 interface HomeFiltersProps {
   query: HomeQuery;
+  /** Säsongen som veckornas datum räknas för. */
+  season: SeasonStartYear;
   onChange: (next: Partial<HomeQuery>) => void;
 }
 
@@ -31,7 +34,7 @@ const seasonOptions = SEASON_COUNTS.map((count) => ({
   label: String(count),
 }));
 
-export function HomeFilters({ query, onChange }: HomeFiltersProps) {
+export function HomeFilters({ query, season, onChange }: HomeFiltersProps) {
   const { start, end } = query.range;
   const endWeeks = SEASON_WEEKS.slice(seasonWeekIndex(start));
   return (
@@ -42,6 +45,7 @@ export function HomeFilters({ query, onChange }: HomeFiltersProps) {
           label="Från"
           value={start}
           weeks={SEASON_WEEKS}
+          season={season}
           onChange={(week) => {
             const range = makeWeekRange(week, end) ?? makeWeekRange(week, week);
             if (range) onChange({ range });
@@ -51,6 +55,7 @@ export function HomeFilters({ query, onChange }: HomeFiltersProps) {
           label="Till"
           value={end}
           weeks={endWeeks}
+          season={season}
           onChange={(week) => {
             const range = makeWeekRange(start, week);
             if (range) onChange({ range });

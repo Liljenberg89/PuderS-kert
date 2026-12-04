@@ -30,3 +30,21 @@
 .about__terms dd {
   margin: var(--space-1) 0 0;
 }
+
+.about__levels {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about__levels li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.about__levels strong {
+  font-weight: var(--font-weight-semibold);
+}

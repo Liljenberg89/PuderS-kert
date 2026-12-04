@@ -105,16 +105,16 @@ describe("parseHomeQuery", () => {
     expect(parseHomeQuery(params(), today)).toEqual({
       range: { start: 8, end: 8 },
       country: null,
-      seasons: 10,
+      seasons: 20,
       favoritesOnly: false,
     });
   });
 
   it("tolkar giltiga värden", () => {
-    expect(parseHomeQuery(params("v=8-9&land=AT&ar=20&fav=1"), today)).toEqual({
+    expect(parseHomeQuery(params("v=8-9&land=AT&ar=10&fav=1"), today)).toEqual({
       range: { start: 8, end: 9 },
       country: "AT",
-      seasons: 20,
+      seasons: 10,
       favoritesOnly: true,
     });
   });
@@ -123,7 +123,7 @@ describe("parseHomeQuery", () => {
     expect(parseHomeQuery(params("v=9-8&land=DE&ar=7&fav=ja"), today)).toEqual({
       range: { start: 8, end: 8 },
       country: null,
-      seasons: 10,
+      seasons: 20,
       favoritesOnly: false,
     });
   });
@@ -155,7 +155,7 @@ describe("parseResortQuery", () => {
     expect(parseResortQuery(params(), "are", known)).toEqual({
       highlight: null,
       compareId: null,
-      seasons: 10,
+      seasons: 20,
     });
   });
 });

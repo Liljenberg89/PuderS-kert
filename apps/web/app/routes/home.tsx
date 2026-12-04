@@ -1,5 +1,6 @@
 import { HomePage } from "../features/home/HomePage";
 import { HERO_IMAGE } from "../features/home/heroImage";
+import { calendarSeason } from "../lib/chance";
 import { dataset } from "../lib/dataset";
 import { pageMeta } from "../lib/seo";
 import { todayIso } from "../lib/today";
@@ -28,5 +29,12 @@ export function links() {
 }
 
 export default function Home() {
-  return <HomePage files={dataset.files} today={todayIso()} />;
+  const today = todayIso();
+  return (
+    <HomePage
+      files={dataset.files}
+      today={today}
+      season={calendarSeason(dataset.meta, today)}
+    />
+  );
 }

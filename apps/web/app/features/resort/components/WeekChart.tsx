@@ -1,5 +1,6 @@
 import type { Resort, SeasonWeek, WeekProfile } from "@pudersakert/core";
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { chanceOf } from "../../../lib/chance";
 import { formatCm, formatSafety } from "../../../lib/format";
 import { ChartSvg, NEW_YEAR_INDEX } from "./ChartSvg";
 import "./WeekChart.css";
@@ -48,6 +49,7 @@ function Tooltip({
       <ul>
         {rows.map((series, s) => {
           const p = series.profile[index]!;
+          const level = chanceOf(p.safety);
           return (
             <li key={series.resort.id}>
               <span
@@ -64,6 +66,18 @@ function Tooltip({
                 {series.resort.name}
               </span>{" "}
               <span className="week-chart__tooltip-values">
+                {level ? (
+                  <span
+                    className="week-chart__tooltip-level"
+                    data-chance={level.id}
+                  >
+                    {/* Färgrutan bara för huvudorten: jämförelsen ritas som linje, inte stapel. */}
+                    {s === 0 ? (
+                      <span className="chance-swatch" aria-hidden="true" />
+                    ) : null}
+                    {level.label}
+                  </span>
+                ) : null}{" "}
                 Puder {formatSafety(p.safety)}{" "}
                 <span className="week-chart__tooltip-snow">
                   Normalt {formatCm(p.medianCm)} nysnö under veckan

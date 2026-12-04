@@ -1,100 +1,88 @@
 import {
   formatWeekRange,
   type RankedResort,
-  type ResortWeeklyFile,
-  type SeasonCount,
   type WeekRange,
 } from "@pudersakert/core";
-import { Link } from "react-router";
-import { FavoriteButton } from "../../../components/FavoriteButton";
-import { SeasonBar } from "../../../components/SeasonBar";
-import { COUNTRY_NAMES } from "../../../lib/countries";
-import { formatCm, formatSafety, formatWeeks } from "../../../lib/format";
-import { winterHistory } from "../../../lib/seasonHistory";
+import { chanceOf } from "../../../lib/chance";
+import { formatWeeks } from "../../../lib/format";
+import { RankedResortRow } from "./RankedResortRow";
 import "./RankedResortList.css";
 
 interface RankedResortListProps {
   ranked: readonly RankedResort[];
-  /** Datafilerna, för årsstapelns vinter-för-vinter-ordning. */
-  files: ReadonlyMap<string, ResortWeeklyFile>;
   range: WeekRange;
-  seasons: SeasonCount;
   labelId: string;
   isFavorite: (id: string) => boolean;
   onToggleFavorite: (id: string) => void;
 }
 
-/** Etiketter för siffrorna. Synliga i mobilkortet, kolumnrubriker på desktop. */
-const SAFETY_LABEL = "Puder";
-const SNOW_LABEL = "Nysnö ett normalt år";
+/** Orter under "små chanser" (eller utan data). De står sist, eftersom listan är sorterad på andel. */
+function isRare(item: RankedResort): boolean {
+  const level = chanceOf(item.safety);
+  return level === null || level.id === "nastan-aldrig";
+}
+
+/** "Visa 12 orter där v.8 nästan aldrig gett puder", anpassat för en ort och för intervall. */
+function rareText(count: number, range: WeekRange): string {
+  const resorts = count === 1 ? "1 ort" : `${count} orter`;
+  const tail = range.start === range.end ? "" : " någon av veckorna";
+  return `${resorts} där ${formatWeeks(range)} nästan aldrig gett puder${tail}`;
+}
 
 export function RankedResortList({
   ranked,
-  files,
   range,
-  seasons,
   labelId,
   isFavorite,
   onToggleFavorite,
 }: RankedResortListProps) {
-  const weeks = formatWeekRange(range);
+  const weeksParam = formatWeekRange(range);
+  const weeksText = formatWeeks(range);
+  const firstRare = ranked.findIndex(isRare);
+  // Fäll bara ihop när det finns något ovanför. Når ingen ort "små chanser" visas alla.
+  const split = firstRare > 0 ? firstRare : ranked.length;
+  const main = ranked.slice(0, split);
+  const rare = ranked.slice(split);
+  const row = (item: RankedResort, index: number) => (
+    <RankedResortRow
+      key={item.resort.id}
+      item={item}
+      rank={index + 1}
+      weeksParam={weeksParam}
+      weeksText={weeksText}
+      favorite={isFavorite(item.resort.id)}
+      onToggleFavorite={() => onToggleFavorite(item.resort.id)}
+    />
+  );
   return (
     <div className="ranked">
       {/* Kolumnrubriker på desktop. Dolda för skärmläsare, varje rad har egna etiketter. */}
       <div className="ranked-head" aria-hidden="true">
-        <span className="ranked-head__safety">{SAFETY_LABEL}</span>
-        <span className="ranked-head__snow">{SNOW_LABEL}</span>
+        <span className="ranked-head__safety">Puder</span>
+        <span className="ranked-head__snow">Nysnö {weeksText}</span>
       </div>
       <ol className="ranked-list" aria-labelledby={labelId}>
-        {ranked.map(({ resort, safety, medianCm }, index) => {
-          const file = files.get(resort.id);
-          return (
-            <li key={resort.id} className="ranked-row">
-              <span className="ranked-row__rank">{index + 1}</span>
-              <div className="ranked-row__name">
-                <Link
-                  to={`/skidort/${resort.id}?v=${weeks}`}
-                  className="ranked-row__link"
-                >
-                  {resort.name}
-                </Link>
-                <span className="ranked-row__place">
-                  {COUNTRY_NAMES[resort.country]} · {resort.region}
-                </span>
-              </div>
-              <div className="ranked-row__bar">
-                <SeasonBar
-                  safety={safety}
-                  history={
-                    file ? winterHistory(file, range, seasons) : undefined
-                  }
-                />
-              </div>
-              <div className="ranked-row__stats">
-                <span className="ranked-row__safety">
-                  <span className="ranked-row__label">{SAFETY_LABEL} </span>
-                  {formatSafety(safety)}
-                </span>
-                <span className="ranked-row__snow">
-                  <span className="ranked-row__label">Normalt </span>
-                  {formatCm(medianCm)}
-                  <span className="ranked-row__label">
-                    {" "}
-                    nysnö under {formatWeeks(range)}
-                  </span>
-                </span>
-              </div>
-              <span className="ranked-row__star">
-                <FavoriteButton
-                  resort={resort}
-                  active={isFavorite(resort.id)}
-                  onToggle={() => onToggleFavorite(resort.id)}
-                />
-              </span>
-            </li>
-          );
-        })}
+        {main.map((item, i) => row(item, i))}
       </ol>
+      {rare.length > 0 ? (
+        <details className="ranked-rare">
+          <summary className="ranked-rare__summary">
+            <span className="ranked-rare__show">
+              Visa {rareText(rare.length, range)}
+            </span>
+            <span className="ranked-rare__hide">
+              Dölj {rareText(rare.length, range)}
+            </span>
+          </summary>
+          <ol
+            className="ranked-list"
+            start={split + 1}
+            aria-label={`Orter där ${weeksText} nästan aldrig gett puder`}
+          >
+            {rare.map((item, i) => row(item, split + i))}
+          </ol>
+        </details>
+      ) : null}
     </div>
   );
 }

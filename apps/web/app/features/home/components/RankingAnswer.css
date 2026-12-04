@@ -1,0 +1,27 @@
+.ranking-answer {
+  max-inline-size: var(--measure);
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+  text-wrap: pretty;
+}
+
+.ranking-answer strong {
+  font-weight: var(--font-weight-display);
+}
+
+.ranking-answer__lead {
+  color: var(--color-text-muted);
+}
+
+/* Nivån som liten etikett efter namnen: färgruta + ord, Plex som resten av statistiken. */
+.ranking-answer__level {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}

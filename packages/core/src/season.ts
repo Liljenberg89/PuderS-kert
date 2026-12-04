@@ -77,6 +77,19 @@ export function seasonDateRange(startYear: SeasonStartYear): {
   };
 }
 
+/** Måndag och söndag för en säsongsvecka i säsongen som börjar startYear. */
+export function weekDates(
+  startYear: SeasonStartYear,
+  week: SeasonWeek,
+): { first: IsoDate; last: IsoDate } {
+  const isoYear = week >= 40 ? startYear : startYear + 1;
+  const monday = mondayOfIsoWeek(isoYear, week);
+  return {
+    first: formatIsoDate(monday),
+    last: formatIsoDate(monday + 6 * DAY_MS),
+  };
+}
+
 /** Senaste säsong som är avslutad: när det gått 7 dagar efter söndag v.17. */
 export function lastCompletedSeason(today: IsoDate): SeasonStartYear {
   const candidate = new Date(parseIsoDate(today)).getUTCFullYear() - 1;

@@ -77,7 +77,7 @@
   max-inline-size: 16rem;
 }
 
-/* Mobil: båda siffrorna med etikett på en rad, eller två rader när de inte får plats. */
+/* Mobil: nivån och antalet på en rad, snöfallet på raden under (eller bredvid när det ryms). */
 .ranked-row__stats {
   grid-area: stats;
   display: flex;
@@ -87,7 +87,17 @@
 }
 
 .ranked-row__safety {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.ranked-row__level {
   font-weight: var(--font-weight-semibold);
+}
+
+.ranked-row__count {
+  color: var(--color-text-muted);
 }
 
 .ranked-row__snow {
@@ -128,7 +138,7 @@
 
   .ranked-head,
   .ranked-row {
-    grid-template-columns: 3ch 1fr minmax(8rem, 16rem) 16ch 8ch var(
+    grid-template-columns: 3ch 1fr minmax(8rem, 14rem) 19ch 9ch var(
         --tap-target
       );
     grid-template-areas: "rank name bar safety snow star";
@@ -172,8 +182,11 @@
     display: contents;
   }
 
+  /* Nivån i ord överst, antalet vintrar under. */
   .ranked-row__safety {
     grid-area: safety;
+    flex-direction: column;
+    line-height: var(--line-height-snug);
   }
 
   .ranked-row__snow {
@@ -194,5 +207,64 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* Orterna där veckan nästan aldrig gett puder: hopfällda under listan. */
+.ranked-rare {
+  margin-block-start: var(--space-4);
+}
+
+.ranked-rare__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ranked-rare__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Egen pil som vrids när delen är öppen (form, inte bara text). */
+.ranked-rare__summary::before {
+  content: "";
+  flex: none;
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  border-inline-end: var(--border-width-strong) solid currentColor;
+  border-block-end: var(--border-width-strong) solid currentColor;
+  transform: translateY(-0.15em) rotate(45deg);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.ranked-rare[open] .ranked-rare__summary::before {
+  transform: translateY(0.1em) rotate(-135deg);
+}
+
+.ranked-rare__hide,
+.ranked-rare[open] .ranked-rare__show {
+  display: none;
+}
+
+.ranked-rare[open] .ranked-rare__hide {
+  display: inline;
+}
+
+.ranked-rare[open] > .ranked-list {
+  margin-block-start: var(--space-3);
+}
+
+@media (hover: hover) {
+  .ranked-rare__summary:hover {
+    background: var(--color-surface-sunken);
+    color: var(--color-accent-hover);
   }
 }

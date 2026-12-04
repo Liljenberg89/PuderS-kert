@@ -1,4 +1,6 @@
 import {
+  CHANCE_LEVELS,
+  DEFAULT_SEASON_COUNT,
   measurementElevation,
   OPEN_METEO_MODEL,
   POWDER_THRESHOLD_CM,
@@ -6,7 +8,7 @@ import {
 } from "@pudersakert/core";
 import { ExternalLink } from "../components/ExternalLink";
 import { dataset } from "../lib/dataset";
-import { ABOUT_NUMBERS_ID } from "../lib/format";
+import { ABOUT_NUMBERS_ID, formatChanceLimits } from "../lib/format";
 import { pageMeta } from "../lib/seo";
 import "./about.css";
 
@@ -34,20 +36,49 @@ export default function About() {
       <h2 id={ABOUT_NUMBERS_ID}>Så läser du siffrorna</h2>
       <dl className="about__terms">
         <div>
-          <dt>Puder 8 av 10 vintrar</dt>
+          <dt>Puder 8 av 20 vintrar</dt>
           <dd>
-            Under 8 av de senaste 10 vintrarna kom minst en puderdag den vecka
-            (eller de veckor) du valt. Du kan räkna på de senaste 5, 10 eller 20
-            vintrarna.
+            Under 8 av de senaste 20 vintrarna kom minst en puderdag den vecka
+            (eller de veckor) du valt. Standard är de senaste{" "}
+            {DEFAULT_SEASON_COUNT} vintrarna, och du kan också räkna på 5 eller
+            10.
+          </dd>
+        </div>
+        <div>
+          <dt>Chansnivåerna</dt>
+          <dd>
+            Andelen vintrar med puder sammanfattas i fyra nivåer. Ju bättre
+            nivå, desto mörkare färg (ljusare i mörkt läge), och nivån står
+            alltid i ord bredvid.
+            <ul className="about__levels">
+              {CHANCE_LEVELS.map((level) => (
+                <li key={level.id} data-chance={level.id}>
+                  <span className="chance-swatch" aria-hidden="true" />
+                  <span>
+                    <strong>{level.label}</strong>: puder{" "}
+                    {formatChanceLimits(level)} av vintrarna
+                  </span>
+                </li>
+              ))}
+            </ul>
           </dd>
         </div>
         <div>
           <dt>Rutorna</dt>
           <dd>
-            En ruta per vinter, den äldsta till vänster. Fylld ruta betyder
-            minst en puderdag den veckan, tom ruta att det inte kom någon. Håll
-            muspekaren över en ruta för att se vilken vinter det är. Ju fler
-            fyllda rutor, desto starkare färg.
+            En ruta per vinter. Fylld ruta betyder minst en puderdag den veckan,
+            tom ruta att det inte kom någon. I listan på startsidan står de
+            fyllda rutorna först, så att antalet syns direkt. På ortsidan står
+            de i tidsordning, den äldsta vintern till vänster: håll muspekaren
+            över en ruta för att se vilken vinter det är.
+          </dd>
+        </div>
+        <div>
+          <dt>Kalenderremsan</dt>
+          <dd>
+            På ortsidan visar en remsa hela säsongen, från vecka 40 till vecka
+            17, med en ruta per vecka i nivåns färg. Under den står vilka veckor
+            som hör till varje nivå.
           </dd>
         </div>
         <div>

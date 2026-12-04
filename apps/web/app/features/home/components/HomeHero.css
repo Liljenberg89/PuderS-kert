@@ -113,3 +113,31 @@
     padding-block-start: calc(var(--site-header-height) + var(--space-7));
   }
 }
+
+/*
+ * Lägre ingress när en vecka är vald (?v=): höjden följer texten, och fotot behåller exakt samma
+ * beskärning som i full höjd (behållaren är lika hög som den fulla ingressen och klipps nertill).
+ * Texten hamnar därför på samma pixlar som kontrasten mättes mot.
+ */
+.home-hero--compact {
+  min-block-size: 0;
+}
+
+.home-hero--compact .home-hero__photo {
+  inset: 0 0 auto;
+  block-size: max(100%, var(--hero-height));
+}
+
+.home-hero--compact .home-hero__inner {
+  padding-block-end: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .home-hero--compact {
+    min-block-size: var(--hero-height-compact-md);
+  }
+
+  .home-hero--compact .home-hero__photo {
+    block-size: max(100%, var(--hero-height-md));
+  }
+}

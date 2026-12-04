@@ -72,11 +72,17 @@ test("länken i ingressen flyttar fokus till rankingens rubrik", async ({
   });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport();
-  // Nästa Tab går till teckenförklaringens länk och sedan in i filtren under rubriken.
+  // Nästa Tab går in i filtren under rubriken och svarsraden, sedan till teckenförklaringens länk.
   await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Från")).toBeFocused();
+  for (let i = 0; i < 20; i++) {
+    const onKey = await page
+      .getByRole("link", { name: "Så läser du siffrorna" })
+      .evaluate((el) => el === document.activeElement);
+    if (onKey) break;
+    await page.keyboard.press("Tab");
+  }
   await expect(
     page.getByRole("link", { name: "Så läser du siffrorna" }),
   ).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Från")).toBeFocused();
 });

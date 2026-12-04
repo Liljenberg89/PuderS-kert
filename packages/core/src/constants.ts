@@ -23,7 +23,7 @@ export const SEASON_COUNTS = [5, 10, 20] as const;
 
 export type SeasonCount = (typeof SEASON_COUNTS)[number];
 
-export const DEFAULT_SEASON_COUNT: SeasonCount = 10;
+export const DEFAULT_SEASON_COUNT: SeasonCount = 20;
 
 export const COUNTRIES = ["SE", "NO", "AT", "FR", "CH", "IT"] as const;
 

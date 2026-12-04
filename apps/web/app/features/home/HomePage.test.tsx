@@ -27,7 +27,7 @@ function renderAt(url: string) {
       path: "/",
       Component: () => (
         <>
-          <HomePage files={files} today="2026-07-01" />
+          <HomePage files={files} today="2026-07-01" season={2026} />
           <Location />
         </>
       ),
@@ -36,11 +36,15 @@ function renderAt(url: string) {
   return render(<Stub initialEntries={[url]} />);
 }
 
+/** Alla orter i ordning, också de hopfällda under "nästan aldrig". */
 async function rankedNames() {
   const list = await screen.findByRole("list", { name: /Säkrast puder/ });
-  return within(list)
-    .getAllByRole("link")
-    .map((link) => link.textContent);
+  const rare = screen.queryByRole("list", { name: /nästan aldrig/ });
+  return [list, ...(rare ? [rare] : [])].flatMap((l) =>
+    within(l)
+      .getAllByRole("link")
+      .map((link) => link.textContent),
+  );
 }
 
 beforeEach(() => localStorage.clear());
@@ -53,8 +57,11 @@ describe("startsidan", () => {
       "Ischgl",
       "Kitzbühel",
     ]);
-    const first = screen.getAllByRole("listitem")[0]!;
-    expect(first).toHaveTextContent("Puder 9 av 10 vintrar");
+    const list = screen.getByRole("list", { name: /Säkrast puder/ });
+    const first = within(list).getAllByRole("listitem")[0]!;
+    expect(first).toHaveTextContent(
+      "Mycket goda chanser Puder 9 av 10 vintrar",
+    );
     expect(first).toHaveTextContent("Normalt 60 cm nysnö under v.9");
     expect(screen.getByRole("radio", { name: "Österrike" })).toBeChecked();
     expect(screen.getByLabelText("Från")).toHaveValue("9");
@@ -97,27 +104,122 @@ describe("startsidan", () => {
     );
     expect(
       screen.getByText(
-        /Hur många av de senaste 10 vintrarna gav minst en puderdag under v\.8\?/,
+        /Chansen bygger på hur många av de senaste 20 vintrarna som gav minst en puderdag under v\.8/,
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/En ruta per vinter, äldst till vänster/),
+      screen.getByText(/En ruta per vinter, fylld om den gav puder/),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Så läser du siffrorna" }),
     ).toHaveAttribute("href", "/om#sa-laser-du-siffrorna");
   });
 
-  it("ritar rutorna vinter för vinter med vinterns namn", async () => {
+  it("räknar på de senaste 20 vintrarna när URL:en saknar period", async () => {
+    renderAt("/?v=8");
+    await rankedNames();
+    expect(screen.getByRole("radio", { name: "20" })).toBeChecked();
+    expect(
+      screen.getByText(/de senaste 20 vintrarna som gav minst en puderdag/),
+    ).toBeInTheDocument();
+  });
+
+  it("fyller rutorna från vänster i listan", async () => {
     renderAt("/?v=9&land=AT");
     const list = await screen.findByRole("list", { name: /Säkrast puder/ });
-    const segments = list
-      .querySelector(".ranked-row")!
-      .querySelectorAll(".season-bar__segment");
+    const segments = [
+      ...list
+        .querySelector(".ranked-row")!
+        .querySelectorAll(".season-bar__segment"),
+    ];
     expect(segments).toHaveLength(10);
-    // St. Anton: puder de 9 äldsta vintrarna, inte den senaste (2024/25).
-    expect(segments[0]).toHaveAttribute("title", "2015/16: puder");
-    expect(segments[9]).toHaveAttribute("title", "2024/25: inget puder");
+    // St. Anton: 9 av 10 vintrar, de nio fyllda rutorna först.
+    expect(
+      segments.map((s) => s.classList.contains("season-bar__segment--hit")),
+    ).toEqual([...Array<boolean>(9).fill(true), false]);
+  });
+
+  it("skriver chansnivån i ord i varje rad och i teckenförklaringen", async () => {
+    renderAt("/?v=9&land=AT");
+    const list = await screen.findByRole("list", { name: /Säkrast puder/ });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows[1]).toHaveTextContent(
+      "Mycket goda chanser Puder 5 av 10 vintrar",
+    );
+    const key = screen.getByRole("list", { name: "Chansnivåer" });
+    expect(key).toHaveTextContent("Mycket goda chanser 45 % eller mer");
+    expect(key).toHaveTextContent("Goda chanser 30–44 %");
+    expect(key).toHaveTextContent("Små chanser 10–29 %");
+    expect(key).toHaveTextContent("Nästan aldrig under 10 %");
+  });
+
+  it("svarar med orterna på bästa nivån, högst tre vid namn", async () => {
+    renderAt("/?v=9");
+    await rankedNames();
+    expect(
+      screen.getByText((_, el) =>
+        el?.classList.contains("ranking-answer")
+          ? el.textContent ===
+            "Bäst chans v.9: Åre, St. Anton am Arlberg, Ischgl och 1 till Mycket goda chanser"
+          : false,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("svarar att veckan sällan ger puder när ingen ort når små chanser", async () => {
+    renderAt("/?v=12");
+    expect(
+      await screen.findByText(
+        "v.12 har sällan gett puder på någon av orterna.",
+      ),
+    ).toBeInTheDocument();
+    // Ingen ort ovanför: inget fälls ihop.
+    expect(await rankedNames()).toHaveLength(5);
+    expect(screen.queryByText(/^Visa/)).not.toBeInTheDocument();
+  });
+
+  it("fäller ihop orterna där veckan nästan aldrig gett puder och fortsätter numreringen", async () => {
+    const user = userEvent.setup();
+    renderAt("/?v=9");
+    const summary = await screen.findByText(
+      "Visa 1 ort där v.9 nästan aldrig gett puder",
+    );
+    const details = summary.closest("details")!;
+    expect(details).not.toHaveAttribute("open");
+    const rare = within(details).getByRole("list", {
+      name: "Orter där v.9 nästan aldrig gett puder",
+    });
+    expect(rare).toHaveAttribute("start", "5");
+    expect(within(rare).getByRole("link")).toHaveTextContent("Chamonix");
+    expect(rare.querySelector(".ranked-row__rank")).toHaveTextContent("5");
+    await user.click(summary);
+    expect(details).toHaveAttribute("open");
+  });
+
+  it("anpassar texten för ett intervall", async () => {
+    renderAt("/?v=9-10");
+    expect(
+      await screen.findByText(
+        "Visa 1 ort där v.9–10 nästan aldrig gett puder någon av veckorna",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("visar datum i veckovalet och i rubriken", async () => {
+    renderAt("/?v=8");
+    const from = await screen.findByLabelText("Från");
+    expect(
+      within(from).getByRole("option", { name: "v.8 · 22–28 feb" }),
+    ).toHaveValue("8");
+    expect(
+      within(from).getByRole("option", { name: "v.1 · 4–10 jan" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Säkrast puder v.8 (22–28 feb)",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("använder förvald vecka när URL:en saknar vecka", async () => {

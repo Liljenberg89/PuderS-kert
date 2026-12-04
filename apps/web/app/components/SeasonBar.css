@@ -17,23 +17,20 @@
   background: var(--segment-color);
 }
 
-.season-bar[data-step="1"] {
-  --segment-color: var(--color-safety-1);
+.season-bar[data-level="nastan-aldrig"] {
+  --segment-color: var(--color-chance-nastan-aldrig);
 }
-.season-bar[data-step="2"] {
-  --segment-color: var(--color-safety-2);
+.season-bar[data-level="sma"] {
+  --segment-color: var(--color-chance-sma);
 }
-.season-bar[data-step="3"] {
-  --segment-color: var(--color-safety-3);
+.season-bar[data-level="goda"] {
+  --segment-color: var(--color-chance-goda);
 }
-.season-bar[data-step="4"] {
-  --segment-color: var(--color-safety-4);
-}
-.season-bar[data-step="5"] {
-  --segment-color: var(--color-safety-5);
+.season-bar[data-level="mycket-goda"] {
+  --segment-color: var(--color-chance-mycket-goda);
 }
 
 .season-bar--none .season-bar__segment {
   border-style: dashed;
-  border-color: var(--color-safety-none);
+  border-color: var(--color-chance-none);
 }

@@ -1,5 +1,5 @@
 import type { Safety } from "@pudersakert/core";
-import { safetyStep } from "../lib/format";
+import { chanceOf } from "../lib/chance";
 import "./SeasonBar.css";
 
 interface SeasonBarProps {
@@ -24,8 +24,8 @@ function winterTitle({ season, powder }: SegmentWinter): string | undefined {
 }
 
 /**
- * Årsstapeln: ett segment per vinter, fyllt för vintrar med puder. Dekorativ (aria-hidden),
- * texten "X av N vintrar" bredvid bär informationen.
+ * Årsstapeln: ett segment per vinter, fyllt för vintrar med puder. Fyllningens färg följer
+ * chansnivån. Dekorativ (aria-hidden): nivån i ord och "X av N vintrar" bredvid bär informationen.
  */
 export function SeasonBar({
   safety,
@@ -41,7 +41,7 @@ export function SeasonBar({
       </span>
     );
   }
-  const step = safetyStep(safety.ratio);
+  const level = chanceOf(safety);
   const winters: readonly SegmentWinter[] =
     history && history.length === safety.seasons
       ? history
@@ -49,7 +49,7 @@ export function SeasonBar({
           powder: i < safety.hits,
         }));
   return (
-    <span className="season-bar" data-step={step} aria-hidden="true">
+    <span className="season-bar" data-level={level?.id} aria-hidden="true">
       {winters.map((winter, i) => (
         <span
           key={winter.season ?? i}

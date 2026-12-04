@@ -1,4 +1,12 @@
 export {
+  bestPeriods,
+  CHANCE_LEVELS,
+  chanceLevel,
+  type BestPeriod,
+  type ChanceLevel,
+  type ChanceLevelId,
+} from "./chance";
+export {
   COUNTRIES,
   DATA_FORMAT_VERSION,
   DEFAULT_SEASON_COUNT,
@@ -29,6 +37,7 @@ export {
   seasonLabel,
   seasonOf,
   seasonWeekIndex,
+  weekDates,
   type IsoDate,
   type SeasonStartYear,
 } from "./season";

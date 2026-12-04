@@ -1,7 +1,8 @@
-import { POWDER_THRESHOLD_CM } from "@pudersakert/core";
+import { CHANCE_LEVELS, POWDER_THRESHOLD_CM } from "@pudersakert/core";
 import { render, screen } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
+import { formatChanceLimits } from "../lib/format";
 import About from "./about";
 
 describe("om-sidan", () => {
@@ -18,6 +19,15 @@ describe("om-sidan", () => {
       screen.getByRole("heading", { level: 2, name: "Så läser du siffrorna" }),
     ).toHaveAttribute("id", "sa-laser-du-siffrorna");
     expect(screen.getByText("Nysnö ett normalt år")).toBeInTheDocument();
+    // Nivåerna och gränserna i procent kommer från CHANCE_LEVELS.
+    for (const level of CHANCE_LEVELS) {
+      expect(screen.getByText(level.label).closest("li")).toHaveTextContent(
+        `${level.label}: puder ${formatChanceLimits(level)} av vintrarna`.replace(
+          /\s+/g,
+          " ",
+        ),
+      );
+    }
     expect(
       screen.getByText(/hälften av vintrarna fick mer/),
     ).toBeInTheDocument();

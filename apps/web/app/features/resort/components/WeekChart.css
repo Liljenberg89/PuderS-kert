@@ -19,7 +19,7 @@
 }
 
 .week-chart__symbol {
-  color: var(--color-safety-4);
+  color: var(--color-chance-goda);
 }
 
 .week-chart__symbol--compare {
@@ -86,30 +86,27 @@
   stroke-dasharray: 3 3;
 }
 
-.week-chart__bar--1 {
-  fill: var(--color-safety-1);
+.week-chart__bar--nastan-aldrig {
+  fill: var(--color-chance-nastan-aldrig);
 }
-.week-chart__bar--2 {
-  fill: var(--color-safety-2);
+.week-chart__bar--sma {
+  fill: var(--color-chance-sma);
 }
-.week-chart__bar--3 {
-  fill: var(--color-safety-3);
+.week-chart__bar--goda {
+  fill: var(--color-chance-goda);
 }
-.week-chart__bar--4 {
-  fill: var(--color-safety-4);
-}
-.week-chart__bar--5 {
-  fill: var(--color-safety-5);
+.week-chart__bar--mycket-goda {
+  fill: var(--color-chance-mycket-goda);
 }
 
 .week-chart__zero {
-  stroke: var(--color-safety-1);
+  stroke: var(--color-chance-nastan-aldrig);
   stroke-width: 2;
 }
 
 .week-chart__missing {
   fill: none;
-  stroke: var(--color-safety-none);
+  stroke: var(--color-chance-none);
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
@@ -210,12 +207,23 @@
   grid-row: span 2;
 }
 
+/* Nivåns färgruta framför ordet, kopplar ordet till stapelns färg. */
+.week-chart__tooltip-level .chance-swatch {
+  margin-inline-end: var(--space-1);
+}
+
 .week-chart__tooltip-name {
   font-weight: var(--font-weight-semibold);
 }
 
 .week-chart__tooltip-values {
   color: var(--color-text-muted);
+}
+
+.week-chart__tooltip-level {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
 }
 
 .week-chart__tooltip-snow {

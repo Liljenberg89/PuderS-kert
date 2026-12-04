@@ -5,12 +5,13 @@ import {
   type HomeQuery,
   type IsoDate,
   type ResortWeeklyFile,
+  type SeasonStartYear,
 } from "@pudersakert/core";
 import { useState } from "react";
 import { ResortDirectory } from "../../components/ResortDirectory";
 import { COUNTRY_NAMES } from "../../lib/countries";
 import { useFavorites } from "../../lib/favorites";
-import { formatWeeks } from "../../lib/format";
+import { formatWeeks, formatWeeksWithDates } from "../../lib/format";
 import { useHydrated } from "../../lib/useHydrated";
 import { EmptyState } from "./components/EmptyState";
 import {
@@ -21,16 +22,19 @@ import {
 import { HomeFilters } from "./components/HomeFilters";
 import { RankedResortList } from "./components/RankedResortList";
 import { RankingSkeleton } from "./components/RankingSkeleton";
-import { SeasonBarKey } from "./components/SeasonBarKey";
+import { RankingAnswer } from "./components/RankingAnswer";
+import { RankingKey } from "./components/RankingKey";
 import { useHomeQuery } from "./useHomeQuery";
 import "./HomePage.css";
 
 interface HomePageProps {
   files: ReadonlyMap<string, ResortWeeklyFile>;
   today: IsoDate;
+  /** Säsongen som veckornas datum räknas för (se calendarSeason). */
+  season: SeasonStartYear;
 }
 
-function Ranking({ files, today }: HomePageProps) {
+function Ranking({ files, today, season }: HomePageProps) {
   const [query, update] = useHomeQuery(today);
   const favorites = useFavorites();
   // Fokus flyttas till tomt läge bara när användaren själv bockat i favoritfiltret.
@@ -53,21 +57,22 @@ function Ranking({ files, today }: HomePageProps) {
     <>
       {/* tabIndex -1: länken i ingressen lägger fokus här, så att nästa Tab går in i filtren. */}
       <h2 id={RANKING_HEADING_ID} tabIndex={-1} className="ranking-heading">
-        Säkrast puder {formatWeeks(query.range)}
+        Säkrast puder {formatWeeksWithDates(season, query.range)}
       </h2>
-      <p className="lead">
-        Hur många av de senaste {query.seasons} vintrarna gav minst en puderdag
-        under {formatWeeks(query.range)}? En puderdag är ett dygn med minst{" "}
-        {POWDER_THRESHOLD_CM} cm nysnö.
+      {ranked.length > 0 ? (
+        <RankingAnswer ranked={ranked} range={query.range} />
+      ) : null}
+      <p className="lead ranking-lead">
+        Chansen bygger på hur många av de senaste {query.seasons} vintrarna som
+        gav minst en puderdag under {formatWeeks(query.range)}, alltså ett dygn
+        med minst {POWDER_THRESHOLD_CM} cm nysnö.
       </p>
-      <SeasonBarKey seasons={query.seasons} />
-      <HomeFilters query={query} onChange={change} />
+      <HomeFilters query={query} season={season} onChange={change} />
+      {ranked.length > 0 ? <RankingKey /> : null}
       {ranked.length > 0 ? (
         <RankedResortList
           ranked={ranked}
-          files={files}
           range={query.range}
-          seasons={query.seasons}
           labelId={RANKING_HEADING_ID}
           isFavorite={favorites.isFavorite}
           onToggleFavorite={favorites.toggle}
@@ -93,7 +98,7 @@ function Ranking({ files, today }: HomePageProps) {
   );
 }
 
-export function HomePage({ files, today }: HomePageProps) {
+export function HomePage({ files, today, season }: HomePageProps) {
   const hydrated = useHydrated();
   return (
     <>
@@ -101,7 +106,7 @@ export function HomePage({ files, today }: HomePageProps) {
       <div className="page">
         <section id={RANKING_SECTION_ID} className="ranking">
           {hydrated ? (
-            <Ranking files={files} today={today} />
+            <Ranking files={files} today={today} season={season} />
           ) : (
             <RankingSkeleton />
           )}

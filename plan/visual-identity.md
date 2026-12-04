@@ -56,16 +56,18 @@ Storlek `1.25em` (följer texten), `strokeWidth={1.75}`, `aria-hidden="true"` n�
 
 Samma ord överallt, så att besökaren känner igen siffrorna från startsidan till ortsidan. Gränsen för puderdag skrivs alltid från `POWDER_THRESHOLD_CM`, aldrig som siffra i koden.
 
-| Begrepp            | Skriv                                                                                                                                                                                                                                        | Skriv inte                                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Pudersäkerhet      | **Puder 4 av 10 vintrar** (etikett "Puder", värde `formatSafety`). I tabellen rubriken "Vintrar med puder" och "4 av 10", smal tabell med jämförelse "4/10".                                                                                 | säsonger, år, procent, andel                                                                       |
-| `medianCm`         | **Normalt 20 cm nysnö under veckan** (under v.8 i rankingen, i löptext och tooltip). Kolumnrubrik och kort etikett: "Nysnö ett normalt år". Förklaras i teckenförklaringen och på om-sidan: "hälften av vintrarna fick mer, hälften mindre". | median (i rubrikläget), "typiskt snöfall" (säger inte under vilken tid), bara "20 cm" utan etikett |
-| Puderdag           | "ett dygn med minst {gräns} cm nysnö"                                                                                                                                                                                                        | ≥-tecken i löptext                                                                                 |
-| Period             | "de senaste 10 vintrarna", chip-suffix "vintrar"                                                                                                                                                                                             | säsonger, år                                                                                       |
-| Rutorna            | "En ruta per vinter, äldst till vänster. Fylld ruta betyder minst en puderdag den veckan."                                                                                                                                                   |                                                                                                    |
-| Diagrammets y-axel | "alla", "hälften", "inga" (andel vintrar, oberoende av 5/10/20)                                                                                                                                                                              | 0–100 %                                                                                            |
+| Begrepp            | Skriv                                                                                                                                                                                                                                                                          | Skriv inte                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Chansnivå          | **Mycket goda chanser / Goda chanser / Små chanser / Nästan aldrig**, alltid från `CHANCE_LEVELS` (gränser via `formatChanceLimits`: "45 % eller mer", "30–44 %", "10–29 %", "under 10 %"). Står i ord bredvid "X av N vintrar" i ranking, ortsida och tooltip.                | färg ensam, egna gränser i koden, "hög/låg säkerhet"                 |
+| Pudersäkerhet      | **Puder 4 av 20 vintrar** (etikett "Puder", värde `formatSafety`), efter nivån: "Goda chanser · Puder 7 av 20 vintrar". I tabellen rubriken "Vintrar med puder" och "4 av 10", smal tabell med jämförelse "4/10".                                                              | säsonger, år, procent i listan, andel                                |
+| `medianCm`         | **Normalt 20 cm nysnö under veckan** (under v.8 i rankingen, i löptext och tooltip). Rankingens kolumnrubrik: "Nysnö v.8" (veckorna från urvalet). Tabellens rubrik: "Nysnö ett normalt år". Teckenförklaringen: "Nysnö: cm som brukar falla ett normalt år".                  | median (i rubrikläget), "typiskt snöfall", bara "20 cm" utan etikett |
+| Puderdag           | "ett dygn med minst {gräns} cm nysnö"                                                                                                                                                                                                                                          | ≥-tecken i löptext                                                   |
+| Period             | "de senaste 20 vintrarna" (standard `DEFAULT_SEASON_COUNT` = 20), chip-suffix "vintrar"                                                                                                                                                                                        | säsonger, år                                                         |
+| Veckor med datum   | Veckoväljaren "v.8 · 22–28 feb", rubriken "Säkrast puder v.8 (22–28 feb)" (`formatWeekOption`, `formatWeeksWithDates`). Datumen gäller säsongen efter den senaste i datan (`calendarSeason`). Löptext på ortsidan: "början av januari", "mitten av mars" (`formatSeasonTime`). | datum utan veckonummer, siffermånader                                |
+| Rutorna            | Rankingen: fyllda rutor först, ingen tidsordning ("En ruta per vinter, fylld om den gav puder"). Ortsidan ("Bästa period"): äldst till vänster med vinterns namn som `title`.                                                                                                  |                                                                      |
+| Diagrammets y-axel | "alla", "hälften", "inga" (andel vintrar, oberoende av 5/10/20)                                                                                                                                                                                                                | 0–100 %                                                              |
 
-Om-sidan har avsnittet "Så läser du siffrorna" (`/om#sa-laser-du-siffrorna`, `ABOUT_NUMBERS_PATH` i `lib/format.ts`). Startsidans teckenförklaring och ortsidans topp 3 länkar dit.
+Om-sidan har avsnittet "Så läser du siffrorna" (`/om#sa-laser-du-siffrorna`, `ABOUT_NUMBERS_PATH` i `lib/format.ts`) med nivåerna och deras gränser ur `CHANCE_LEVELS`, rutorna och kalenderremsan. Startsidans teckenförklaring och ortsidans "Bästa period" länkar dit.
 
 ## Komponenter
 
@@ -182,7 +184,7 @@ Listan är en `<ol>`, så rangordningen finns semantiskt.
 - **Rangnummer:** Fraunces, `--font-size-lg`, `--font-weight-bold`, `--color-text-muted`, tabular-nums.
 - **Ortnamn:** Fraunces `--font-size-lg` `--font-weight-display`, `--color-text`. Det är den enda länken i raden (till `/skidort/:id?v=8-9`). Med `::after { position:absolute; inset:0 }` blir hela raden klickbar. Raden har `position: relative`.
 - **Land · region:** Plex `--font-size-sm`, `--color-text-muted`.
-- **Årsstapeln:** N segment (5, 10 eller 20, lika med faktiskt antal säsonger N) i en flexrad med `gap: var(--season-segment-gap)`, höjd `--season-bar-height`, radie `--radius-sm`. Segmenten står i tidsordning, äldsta vintern till vänster, och varje segment har `title` "2019/20: puder" eller "2019/20: inget puder" (`winterHistory` i `lib/seasonHistory.ts`, samma urval som `powderSafety`). Fyllda segment: bakgrund `--color-safety-{steg}`, där steg = `ratio` i femtedelar (0–19 % → 1 … 80–100 % → 5). Tomma segment: ingen fyllning, kant `--border-width` `--color-border-strong`. Fylld och tom skiljs alltså åt både av form och av färg. `ratio === null`: alla segment streckade i `--color-safety-none` och texten "Data saknas". Stapeln är `aria-hidden`, och texten bredvid bär informationen.
+- **Årsstapeln:** N segment (5, 10 eller 20, lika med faktiskt antal säsonger N) i en flexrad med `gap: var(--season-segment-gap)`, höjd `--season-bar-height`, radie `--radius-sm`. I rankingen står de fyllda segmenten först (ingen historik skickas in). På ortsidan står de i tidsordning, äldsta vintern till vänster, och varje segment har `title` "2019/20: puder" eller "2019/20: inget puder" (`winterHistory` i `lib/seasonHistory.ts`, samma urval som `powderSafety`). Fyllda segment: bakgrund i nivåns färg (`data-level` → `--color-chance-<id>`). Tomma segment: ingen fyllning, kant `--border-width` `--color-border-strong`. Fylld och tom skiljs alltså åt både av form och av färg. `ratio === null`: alla segment streckade i `--color-chance-none` och texten "Data saknas". Stapeln är `aria-hidden`, och texten bredvid bär informationen.
 - **"Puder 9 av 10 vintrar":** etiketten "Puder" i `--font-weight-regular` `--color-text-muted`, värdet i Plex `--font-weight-semibold`, `--color-text`, tabular-nums. Procent visas inte i listan.
 - **Nysnö ett normalt år:** "58 cm", `--color-text-muted`, högerställt. På mobil "Normalt 58 cm nysnö under v.8" på samma rad som puder när det får plats, annars på raden under (flex-wrap). `null` ger "–".
 - **Stjärna:** `<button aria-pressed aria-label="Spara St. Anton am Arlberg som favorit">` (eller "Ta bort … från favoriter"), `--tap-target` × `--tap-target`, `position: relative; z-index: var(--z-raised)` ovanpå radlänken. Kontur `Star` i `--color-text-muted`. Som favorit: fylld `Star` i `--color-accent`.
@@ -191,7 +193,7 @@ Listan är en `<ol>`, så rangordningen finns semantiskt.
 - **Före hydrering:** 8 skelettrader med samma höjd som riktiga rader. Grå block `--color-surface-sunken`, ingen animation. Listan har `aria-busy="true"` och en visuellt dold text "Rankingen laddas". Ingen layoutförskjutning när datan kommer.
 - **Rörelse:** när filtret ändras byts listan utan animation. Segmentens fyllning tonar in (`background-color var(--duration-fast) var(--ease-out)`).
 
-### Ortsidan: rubrik, fakta och topp 3
+### Ortsidan: rubrik, fakta och topp 3 (ersatt, se "Bästa period och kalenderremsa")
 
 ```
 ← Alla orter (v.8)
@@ -247,7 +249,7 @@ hälften┤       ◆──◆──▆ █ ▆ █  ┊ █  █  █ █ ▆
 - `<figure>` med `<figcaption>` (rubrik + legend). SVG med `viewBox` och `width: 100%`, höjd `--chart-height` (mobil) eller `--chart-height-md` (≥ 48rem). Inga fasta pixelbredder, så 360 px fungerar.
 - **Y-axel:** orden "inga", "hälften" och "alla" (bredd `--chart-y-axis`). Stödlinjer vid 25 och 75 % från 48rem, utan etikett. Etiketter Plex `--font-size-xs` `--color-chart-axis`. Stödlinjer `--color-chart-grid`, 1px.
 - **X-axel:** 30 veckor. Etiketter var fjärde vecka på mobil (40, 44, 48, 52, 4, 8, 12, 16), varannan från 48rem, alla från 80rem. Den markerade veckan har alltid etikett. En streckad vertikal linje mellan v.52 och v.1 med texten "nyår" (`--color-chart-axis`).
-- **Staplar:** bredd ca 70 % av kolumnen, endast överkanten rundad (`--radius-sm`). Fyllning `--color-safety-{steg}` efter veckans ratio. Ingen data: streckad kontur `--color-safety-none`. 0 % ritas som en 2px-linje vid baslinjen, så att 0 skiljer sig från saknad data.
+- **Staplar:** bredd ca 70 % av kolumnen, endast överkanten rundad (`--radius-sm`). Fyllning i veckans nivåfärg (`week-chart__bar--<id>`). Tooltipen har nivån i ord med färgruta (bara för huvudorten). Ingen data: streckad kontur `--color-chance-none`. 0 % ritas som en 2px-linje vid baslinjen, så att 0 skiljer sig från saknad data.
 - **Markerad vecka (`?v=`):** band bakom kolumnen i `--color-highlight`, etikett i fetstil `--color-text`, och en liten triangel ▲ under axeln. Valet bärs alltså av form och text, inte bara av färg.
 - **Jämförelseserie (`?jamfor=`):** linje 2px `--color-compare` med romb-markörer (4px) per vecka. Linjen ritas med en kontur i `--color-surface` (`paint-order: stroke`, 4px) så att den syns ovanför staplar av alla steg. Hoppa över veckor utan data (bruten linje). Legend med text: "■ Huvudort" och "◆── Jämförelseort". Formen skiljer serierna åt, inte bara färgen.
 - **Väljare:** `<select>` "Jämför med", första alternativet "Ingen jämförelse", orter grupperade per land (`<optgroup>`), den egna orten utesluten. Periodväljaren är samma chip-radiogrupp som på startsidan.
@@ -280,6 +282,55 @@ Alla veckor i siffror, senaste 10 vintrarna
 - Ortnamnen i rubrikraden (`scope="colgroup"`) i Fraunces `--font-size-md`, `--color-text`, med en linje i `--color-border-strong` under, så att grupperna syns.
 - Tabellen är högst `--table-max` (52rem) bred, så att raderna går att följa med blicken på breda skärmar.
 - Saknad data: "–" och visuellt dold text "data saknas".
+
+### Chansnivåer (gemensamt)
+
+- Fyra nivåer från `CHANCE_LEVELS` i core. Färg via `data-chance="<id>"`, som sätter `--chance-color` (global.css). Tokens `--color-chance-mycket-goda`, `--color-chance-goda`, `--color-chance-sma`, `--color-chance-nastan-aldrig`, och `--color-chance-none` (streckad kontur, data saknas). Ersätter femstegsskalan `--color-safety-1…5`.
+- Används av årsstapelns fyllda rutor, diagrammets staplar, kalenderremsan och `.chance-swatch` (liten färgruta framför ordet, `aria-hidden`).
+- Ordet står alltid i text bredvid färgen. Färgen är förstärkning.
+- `ChanceKey` (`components/`): nivåerna med färgruta, namn och gränser i procent, en `<ul aria-label="Chansnivåer">`.
+
+### Svarsrad och hopfälld del (startsidan)
+
+```
+Säkrast puder v.8 (22–28 feb)
+Bäst chans v.8: Narvik, Riksgränsen, St. Anton och 4 till  ■ Mycket goda chanser
+Chansen bygger på hur många av de senaste 20 vintrarna …
+[filter]
+■ Mycket goda chanser 45 % eller mer  ■ Goda chanser 30–44 %  ■ Små …  ■ Nästan aldrig under 10 %
+En ruta per vinter, fylld om den gav puder. Nysnö: … Så läser du siffrorna
+[lista]
+┆ ⌄ Visa 9 orter där v.8 nästan aldrig gett puder ┆   ← <details>, streckad kant
+```
+
+- **Svarsraden** (`RankingAnswer`): Fraunces `--font-size-lg`, "Bäst chans v.8:" i `--color-text-muted`, namnen halvfeta. Orterna på den bästa nivån i listan, högst 3, sedan "och N till". Nivån som etikett (färgruta + ord, Plex `--font-size-sm`). Når ingen ort "Små chanser": "v.8 har sällan gett puder på någon av orterna." `aria-live="polite"`, så att svaret läses upp när filtret ändras.
+- **Teckenförklaringen** (`RankingKey`) står direkt ovanför listan, efter filtren: `ChanceKey` plus en rad om rutorna och nysnön och länken.
+- **Hopfälld del:** orter på nivån "Nästan aldrig" (och utan data) läggs i `<details>` under listan, i en egen `<ol start>` så att numren fortsätter. Summary: "Visa N orter där v.8 nästan aldrig gett puder", för intervall med tillägget "någon av veckorna", och "Dölj …" när den är öppen. Egen pil som vrids (form), streckad kant `--color-border-strong`, text `--color-accent`, `--tap-target`. Fälls bara ihop när det finns orter ovanför; annars visas alla.
+- **Ingressen med `?v=`** (`home-hero--compact`): höjden följer texten på mobil och är `--hero-height-compact-md` (52svh) från 48rem. Fotobehållaren behåller full höjd och klipps nertill, så beskärningen bakom texten är densamma som kontrasten mättes mot. Avgörs en gång efter hydrering, så ingressen krymper inte när filtren ändras.
+
+### Ortsidan: Bästa period och kalenderremsa
+
+```
+BÄSTA PERIOD
+Bäst chans v.52 och v.4 (slutet av december och slutet av januari)   ← Fraunces --font-size-xl, tiden muted
+Mycket goda chanser under de veckorna, räknat på de senaste 20 vintrarna. Så läser du siffrorna
+┌ v.52  21–27 dec   ▮▯▮▮▯…   Mycket goda chanser  puder 9 av 20 vintrar ┐
+┌ v.4   25–31 jan   ▮▯▯▮▮…   Mycket goda chanser  puder 9 av 20 vintrar ┐
+┃ Din vecka v.8 22–28 feb … (--color-highlight + vänsterkant --color-accent)
+Hela säsongen, vecka för vecka
+▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇   ← 30 rutor, --calendar-cell-height
+40     44     48     52    4   ▲8    12     16
+│okt    │nov   │dec   │jan  │feb   │mar   │apr
+■ Mycket goda chanser (45 % eller mer): v.52, v.4
+■ Goda chanser (30–44 %): v.42, v.48, v.1–2 …
+DALSTATION 520 m  TOPP 909 m  MÄTHÖJD 715 m      ← diskret rad, --font-size-sm
+```
+
+- Ersätter topp 3-korten. Meningen bygger på `bestPeriods` (högst 2 perioder, i tidsordning). Tomt: "Ingen vecka sticker ut här. Varje vecka har gett puder färre än 10 % av de senaste 20 vintrarna."
+- Raderna visar veckorna med datum, årsstapeln i tidsordning (vinterns namn som `title`, vintrarna med puder som dold text) och nivån i ord för hela perioden. Kommer besökaren med `?v=` får veckan en egen rad "Din vecka".
+- Remsan: grid med 30 lika kolumner (`minmax(0, 1fr)`, gap `--season-segment-gap`), ryms på 360 px. Veckonummer var fjärde vecka och den valda veckan (fet, ▲), månadsetiketter vid veckan vars torsdag ligger i ny månad. Remsan är `aria-hidden`; listan under (veckorna per nivå i ord) bär informationen. Varje ruta har `title` med vecka, datum, nivå och antal.
+- Höjderna är en `<dl>` på en rad under remsan, utan rutor.
+- Tabellen ligger i `<details>` "Alla veckor i siffror" (Fraunces `--font-size-lg`, egen pil). Bildtexten finns kvar visuellt dold.
 
 ### Tomt läge
 
@@ -338,9 +389,11 @@ PuderSäkert är ett ideellt hobbyprojekt.
 - **2026-12-04, statistiken i klarspråk:** ett ordförråd (se "Ordförråd för statistiken"): "Puder X av N vintrar" och "Typiskt snöfall" i stället för år, säsonger, procent och median. Rankingens ingress är en fråga, teckenförklaringen förklarar rutorna och typiskt snöfall och länkar till nya avsnittet "Så läser du siffrorna" på om-sidan. Rankingen har kolumnrubriker på desktop och etiketter på mobil. Årsstapelns rutor står i tidsordning med vinterns namn som `title`. Diagrammets y-axel i ord (alla/hälften/inga). Ändrad token: `--chart-y-axis` 3.5em → 5em.
 - **2026-12-04, snöfallet förtydligat:** "Typiskt snöfall 7 cm" sade inte under vilken tid snön föll. Nu "Normalt 7 cm nysnö under veckan" (under v.8 eller intervallet i rankingen), kolumnrubriken "Nysnö ett normalt år". Tooltipen har snöfallet på egen rad.
 
+- **2026-12-04, chansnivåer och svar först:** fyra chansnivåer i ord från `CHANCE_LEVELS` (ranking, ortsida, tooltip, teckenförklaring, om-sidan), färgen följer nivån. Svarsrad överst i rankingen, "nästan aldrig" hopfällt, rutorna i listan fylls från vänster, datum i veckovalet och rubriken, kolumnrubriken "Nysnö v.8", lägre ingress med `?v=`. Ortsidan: "Bästa period" med kalenderremsa ersätter topp 3, höjderna diskreta, tabellen hopfälld. Standardperiod 20 vintrar. Nya tokens: `--color-chance-*`, `--hero-height-compact-md`, `--calendar-cell-height`. Borttagna: `--color-safety-1…5`, `--color-safety-none`.
+
 ## Att tänka på i implementationen
 
 - Ladda `tokens.css` först, sedan typsnittens CSS, och sist globala stilar (`body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); line-height: var(--line-height-body); }`).
-- Stegfunktionen för färgskalan (ratio → 1–5) bör vara en ren hjälpfunktion som delas av lista, topp 3 och diagram.
-- SVG-diagrammet läser färger via `fill="var(--color-safety-3)"` eller klasser, så att mörkt läge följer med utan JS.
+- Nivån räknas alltid med `chanceLevel`/`chanceOf` (lib/chance.ts), som delas av lista, ortsida och diagram.
+- SVG-diagrammet läser färger via `fill="var(--color-chance-goda)"` eller klasser, så att mörkt läge följer med utan JS.
 - Kontrollera manuellt vid 360/768/1280 px i båda färglägena: radbrytning av landschip, tabellen med jämförelse vid 360, att tooltipen inte går utanför figuren, och tangentbordsflödet filter → lista → stjärna → ortsida → diagram (pilar) → tabell.

@@ -14,6 +14,11 @@ test.describe("360 px", () => {
       await page.goto(url);
       if (url.startsWith("/?")) await waitForRanking(page);
       await expect(page.locator("main")).toBeVisible();
+      // Tabellen är hopfälld: öppna den, så att den smala tabellen med jämförelse mäts.
+      if (url.startsWith("/skidort/")) {
+        await page.getByText("Alla veckor i siffror", { exact: true }).click();
+        await expect(page.getByRole("table")).toBeVisible();
+      }
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );

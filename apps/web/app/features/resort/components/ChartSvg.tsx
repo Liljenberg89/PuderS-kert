@@ -1,5 +1,4 @@
-import type { WeekProfile } from "@pudersakert/core";
-import { safetyStep } from "../../../lib/format";
+import { chanceLevel, type WeekProfile } from "@pudersakert/core";
 
 interface ChartSvgProps {
   main: readonly WeekProfile[];
@@ -47,7 +46,7 @@ function Bar({ profile, index }: { profile: WeekProfile; index: number }) {
   }
   return (
     <rect
-      className={`week-chart__bar week-chart__bar--${safetyStep(ratio)}`}
+      className={`week-chart__bar week-chart__bar--${chanceLevel(ratio)?.id}`}
       x={index + 0.15}
       y={H - ratio * H}
       width={0.7}

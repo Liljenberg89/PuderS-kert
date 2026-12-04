@@ -38,7 +38,7 @@ function renderAt(url: string) {
       path: "/skidort/:id",
       Component: () => (
         <>
-          <ResortPage resort={stAnton} files={files} />
+          <ResortPage resort={stAnton} files={files} season={2026} />
           <Location />
         </>
       ),
@@ -120,10 +120,10 @@ describe("diagrammet", () => {
     const live = await screen.findByTestId("chart-live");
     expect(live).toHaveTextContent("v.8");
     expect(live).toHaveTextContent(
-      "St. Anton am Arlberg Puder 9 av 10 vintrar Normalt 58 cm nysnö under veckan",
+      "St. Anton am Arlberg Mycket goda chanser Puder 9 av 10 vintrar Normalt 58 cm nysnö under veckan",
     );
     expect(live).toHaveTextContent(
-      "Chamonix Puder 7 av 10 vintrar Normalt 61 cm nysnö under veckan",
+      "Chamonix Mycket goda chanser Puder 7 av 10 vintrar Normalt 61 cm nysnö under veckan",
     );
   });
 

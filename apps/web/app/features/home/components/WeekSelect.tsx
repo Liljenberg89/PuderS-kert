@@ -1,14 +1,27 @@
-import { SEASON_WEEKS, type SeasonWeek } from "@pudersakert/core";
+import {
+  SEASON_WEEKS,
+  type SeasonStartYear,
+  type SeasonWeek,
+} from "@pudersakert/core";
 import { ChevronDown } from "lucide-react";
+import { formatWeekOption } from "../../../lib/format";
 
 interface WeekSelectProps {
   label: string;
   value: SeasonWeek;
   weeks: readonly SeasonWeek[];
+  /** Säsongen som datumen i alternativen räknas för. */
+  season: SeasonStartYear;
   onChange: (week: SeasonWeek) => void;
 }
 
-export function WeekSelect({ label, value, weeks, onChange }: WeekSelectProps) {
+export function WeekSelect({
+  label,
+  value,
+  weeks,
+  season,
+  onChange,
+}: WeekSelectProps) {
   const id = `vecka-${label.toLowerCase()}`;
   return (
     <div className="week-select">
@@ -26,7 +39,7 @@ export function WeekSelect({ label, value, weeks, onChange }: WeekSelectProps) {
         >
           {weeks.map((week) => (
             <option key={week} value={week}>
-              v.{week}
+              {formatWeekOption(season, week)}
             </option>
           ))}
         </select>

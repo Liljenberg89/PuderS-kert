@@ -2,12 +2,12 @@ import {
   formatWeekRange,
   getResort,
   SEASON_COUNTS,
-  topWeeks,
   weeklyProfile,
   weeksInRange,
   type Resort,
   type ResortWeeklyFile,
   type SeasonCount,
+  type SeasonStartYear,
 } from "@pudersakert/core";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
@@ -16,9 +16,9 @@ import { FavoriteButton } from "../../components/FavoriteButton";
 import { COUNTRY_NAMES } from "../../lib/countries";
 import { useFavorites } from "../../lib/favorites";
 import { formatWeeks } from "../../lib/format";
+import { BestPeriod } from "./components/BestPeriod";
 import { CompareSelect } from "./components/CompareSelect";
 import { ResortFacts } from "./components/ResortFacts";
-import { TopWeeks } from "./components/TopWeeks";
 import { WeekChart } from "./components/WeekChart";
 import { WeekTable } from "./components/WeekTable";
 import { useResortQuery } from "./useResortQuery";
@@ -27,6 +27,8 @@ import "./ResortPage.css";
 interface ResortPageProps {
   resort: Resort;
   files: ReadonlyMap<string, ResortWeeklyFile>;
+  /** Säsongen som veckornas datum räknas för (se calendarSeason). */
+  season: SeasonStartYear;
 }
 
 const seasonOptions = SEASON_COUNTS.map((count) => ({
@@ -34,7 +36,7 @@ const seasonOptions = SEASON_COUNTS.map((count) => ({
   label: String(count),
 }));
 
-export function ResortPage({ resort, files }: ResortPageProps) {
+export function ResortPage({ resort, files, season }: ResortPageProps) {
   const [query, update] = useResortQuery(resort.id);
   const favorites = useFavorites();
   const file = files.get(resort.id);
@@ -42,7 +44,6 @@ export function ResortPage({ resort, files }: ResortPageProps) {
     query.highlight ? weeksInRange(query.highlight) : [],
   );
   const profile = file ? weeklyProfile(file, query.seasons) : [];
-  const top = topWeeks(profile);
   const active = favorites.isFavorite(resort.id);
   const compareResort = query.compareId
     ? getResort(query.compareId)
@@ -88,9 +89,16 @@ export function ResortPage({ resort, files }: ResortPageProps) {
           />
         </span>
       </header>
-      <ResortFacts resort={resort} />
       {file ? (
         <>
+          <BestPeriod
+            file={file}
+            profile={profile}
+            seasons={query.seasons}
+            season={season}
+            highlight={query.highlight}
+          />
+          <ResortFacts resort={resort} />
           <div className="resort-page__controls">
             <ChipGroup
               legend="Period"
@@ -108,12 +116,6 @@ export function ResortPage({ resort, files }: ResortPageProps) {
               onChange={(compareId) => update({ compareId })}
             />
           </div>
-          <TopWeeks
-            top={top}
-            file={file}
-            seasons={query.seasons}
-            highlighted={highlighted}
-          />
           <WeekChart
             key={query.highlight ? formatWeekRange(query.highlight) : "ingen"}
             main={main}
@@ -125,11 +127,13 @@ export function ResortPage({ resort, files }: ResortPageProps) {
             series={compare ? [main, compare] : [main]}
             seasons={query.seasons}
             highlighted={highlighted}
-            topPlaces={new Map(top.map((p, i) => [p.week, i + 1]))}
           />
         </>
       ) : (
-        <p>Data saknas för den här orten än.</p>
+        <>
+          <ResortFacts resort={resort} />
+          <p>Data saknas för den här orten än.</p>
+        </>
       )}
     </div>
   );

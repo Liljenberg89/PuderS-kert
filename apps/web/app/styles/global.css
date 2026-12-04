@@ -117,3 +117,28 @@ a {
   pointer-events: none;
   color: var(--color-text-muted);
 }
+
+/* Chansnivå (CHANCE_LEVELS): data-chance="<id>" ger nivåns färg i --chance-color. */
+[data-chance="nastan-aldrig"] {
+  --chance-color: var(--color-chance-nastan-aldrig);
+}
+[data-chance="sma"] {
+  --chance-color: var(--color-chance-sma);
+}
+[data-chance="goda"] {
+  --chance-color: var(--color-chance-goda);
+}
+[data-chance="mycket-goda"] {
+  --chance-color: var(--color-chance-mycket-goda);
+}
+
+/* Liten färgruta framför en nivå i ord. Dekorativ: ordet bredvid bär nivån. */
+.chance-swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  border-radius: var(--radius-sm);
+  background: var(--chance-color);
+  vertical-align: -0.05em;
+}
