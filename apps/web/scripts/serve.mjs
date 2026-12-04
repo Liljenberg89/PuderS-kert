@@ -21,7 +21,12 @@ const types = {
 };
 
 function resolve(urlPath) {
-  const decoded = decodeURIComponent(urlPath);
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath);
+  } catch {
+    return null;
+  }
   const file = path.normalize(path.join(root, decoded));
   if (!file.startsWith(root)) return null;
   if (existsSync(file) && statSync(file).isFile()) return file;
@@ -37,5 +42,7 @@ createServer((req, res) => {
   res.writeHead(status, {
     "Content-Type": types[path.extname(served)] ?? "application/octet-stream",
   });
-  createReadStream(served).pipe(res);
+  createReadStream(served)
+    .on("error", () => res.destroy())
+    .pipe(res);
 }).listen(port, () => console.log(`http://localhost:${port}`));
