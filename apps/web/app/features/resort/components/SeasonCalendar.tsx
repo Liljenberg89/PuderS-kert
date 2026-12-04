@@ -7,6 +7,7 @@ import {
   type WeekProfile,
   type WeekRange,
 } from "@pudersakert/core";
+import { Fragment } from "react";
 import { chanceOf, levelRuns } from "../../../lib/chance";
 import {
   formatChanceLimits,
@@ -114,9 +115,7 @@ export function SeasonCalendar({
                   ({formatChanceLimits(level)})
                 </span>
                 :{" "}
-                {weeks.length > 0
-                  ? weeks.map(formatWeeks).join(", ")
-                  : "inga veckor"}
+                {weeks.length > 0 ? <WeekList ranges={weeks} /> : "inga veckor"}
               </span>
             </li>
           );
@@ -129,11 +128,21 @@ export function SeasonCalendar({
             />
             <span>
               <span className="season-calendar__level">Data saknas</span>:{" "}
-              {missing.map(formatWeeks).join(", ")}
+              <WeekList ranges={missing} />
             </span>
           </li>
         ) : null}
       </ul>
     </div>
   );
+}
+
+/** Veckor och perioder kommaseparerade. En period som "v.50–52" bryts aldrig mitt i. */
+function WeekList({ ranges }: { ranges: readonly WeekRange[] }) {
+  return ranges.map((range, i) => (
+    <Fragment key={formatWeeks(range)}>
+      {i > 0 ? ", " : null}
+      <span className="season-calendar__weeks">{formatWeeks(range)}</span>
+    </Fragment>
+  ));
 }

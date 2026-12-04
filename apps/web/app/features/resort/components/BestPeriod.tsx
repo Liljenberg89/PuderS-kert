@@ -9,6 +9,7 @@ import {
   type WeekProfile,
   type WeekRange,
 } from "@pudersakert/core";
+import { Fragment } from "react";
 import { Link } from "react-router";
 import { SeasonBar } from "../../../components/SeasonBar";
 import { chanceOf } from "../../../lib/chance";
@@ -118,7 +119,14 @@ export function BestPeriod({
       {top ? (
         <>
           <p className="best-period__answer">
-            Bäst chans {formatList(ranges.map(formatWeeks))}{" "}
+            Bäst chans{" "}
+            {/* Varje period hålls ihop, så att "v.1–2" inte bryts efter tankstrecket. */}
+            {ranges.map((range, i) => (
+              <Fragment key={formatWeeks(range)}>
+                {i === 0 ? "" : i === ranges.length - 1 ? " och " : ", "}
+                <span className="best-period__weeks">{formatWeeks(range)}</span>
+              </Fragment>
+            ))}{" "}
             <span className="best-period__time">
               ({formatList(ranges.map((r) => formatSeasonTime(season, r)))})
             </span>

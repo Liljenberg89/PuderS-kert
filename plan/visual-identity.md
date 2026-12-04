@@ -141,6 +141,7 @@ Mobil (360)                              Desktop (≥ 48rem)
 └──────────────────────────────┘
 ```
 
+- **Mobil (under 48rem): hopfällt.** Filtren ligger bakom en `<button aria-expanded aria-controls>` direkt under ingressen, så att svarsraden och listan kommer högt upp. Knappen är full bredd, `--color-surface`, kant `--color-border-strong`, `--radius-md`, minst `--tap-target`. Två rader: "Ändra vecka, land och period" (`--font-size-sm`, semibold, `--color-accent`) och urvalet "v.8 · Alla länder · 20 vintrar" (+ "· Bara favoriter") i `--color-text`, semibold. `ChevronDown` till höger, roterar 180° när panelen är öppen (`--duration-fast`). Stängt från början, även vid förrendering. Från 48rem döljs knappen och panelen visas alltid.
 - `<form>` utan submit. Ändringar skrivs direkt till URL:en.
 - **Vecka:** två `<select>` med synliga `<label>` ("Från", "Till"). Alternativ i säsongsordning v.40 … v.52, v.1 … v.17, med texten "v.8". "Till" visar bara veckor ≥ "Från" i säsongsordning och har som första alternativ samma vecka som "Från". Egen pil (`ChevronDown`), `appearance: none`, bakgrund `--color-surface`, kant `--border-width` `--color-border-strong`, radie `--radius-md`, höjd `--tap-target`, `--font-size-md` (aldrig under 16 px, annars zoomar iOS).
 - **Land och period:** radiogrupper i `<fieldset>` med `<legend>` i små versaler (`--font-size-xs`, `--font-weight-semibold`, `--letter-spacing-caps`, `--color-text-muted`). Riktiga `<input type="radio">`, visuellt dolda, med label som chip.
@@ -286,6 +287,7 @@ Alla veckor i siffror, senaste 10 vintrarna
 ### Chansnivåer (gemensamt)
 
 - Fyra nivåer från `CHANCE_LEVELS` i core. Färg via `data-chance="<id>"`, som sätter `--chance-color` (global.css). Tokens `--color-chance-mycket-goda`, `--color-chance-goda`, `--color-chance-sma`, `--color-chance-nastan-aldrig`, och `--color-chance-none` (streckad kontur, data saknas). Ersätter femstegsskalan `--color-safety-1…5`.
+- Ljust läge: `#7c8394` · `#566aa6` · `#26378a` · `#080c26`. Mörkt: `#6b7487` · `#6f88cc` · `#b4c4fa` · `#f5f7ff`. Steget små → goda är minst 2:1 i båda lägena (där flest orter ligger). De andra stegen når inte 2:1, eftersom nivån längst från bakgrunden redan är nära svart/vit och nivån närmast bakgrunden måste klara 3:1 mot highlight. Grå → blå mellan de två lägsta.
 - Används av årsstapelns fyllda rutor, diagrammets staplar, kalenderremsan och `.chance-swatch` (liten färgruta framför ordet, `aria-hidden`).
 - Ordet står alltid i text bredvid färgen. Färgen är förstärkning.
 - `ChanceKey` (`components/`): nivåerna med färgruta, namn och gränser i procent, en `<ul aria-label="Chansnivåer">`.
@@ -390,6 +392,7 @@ PuderSäkert är ett ideellt hobbyprojekt.
 - **2026-12-04, snöfallet förtydligat:** "Typiskt snöfall 7 cm" sade inte under vilken tid snön föll. Nu "Normalt 7 cm nysnö under veckan" (under v.8 eller intervallet i rankingen), kolumnrubriken "Nysnö ett normalt år". Tooltipen har snöfallet på egen rad.
 
 - **2026-12-04, chansnivåer och svar först:** fyra chansnivåer i ord från `CHANCE_LEVELS` (ranking, ortsida, tooltip, teckenförklaring, om-sidan), färgen följer nivån. Svarsrad överst i rankingen, "nästan aldrig" hopfällt, rutorna i listan fylls från vänster, datum i veckovalet och rubriken, kolumnrubriken "Nysnö v.8", lägre ingress med `?v=`. Ortsidan: "Bästa period" med kalenderremsa ersätter topp 3, höjderna diskreta, tabellen hopfälld. Standardperiod 20 vintrar. Nya tokens: `--color-chance-*`, `--hero-height-compact-md`, `--calendar-cell-height`. Borttagna: `--color-safety-1…5`, `--color-safety-none`.
+- **2026-12-04, hopfällda filter och tydligare nivåer:** under 48rem ligger filtren bakom knappen "Ändra vecka, land och period" med urvalet i klartext (sparar ca 440 px på `/?v=8` vid 360). Chansnivåerna: goda `#32459a` → `#26378a`, mycket goda `#16215e` → `#080c26` (ljust); små `#7590d6` → `#6f88cc`, goda `#a9bbf7` → `#b4c4fa`, mycket goda `#e4eaff` → `#f5f7ff` (mörkt). Små → goda går från 1,63 till 2,01 (ljust) och 1,66 till 2,01 (mörkt). Ortsidans "Bäst chans v.49 och v.1–2" bryts inte längre inne i en period.
 
 ## Att tänka på i implementationen
 

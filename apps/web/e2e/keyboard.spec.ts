@@ -86,3 +86,53 @@ test("länken i ingressen flyttar fokus till rankingens rubrik", async ({
     page.getByRole("link", { name: "Så läser du siffrorna" }),
   ).toBeFocused();
 });
+
+test.describe("360 px", () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  test("filtren öppnas med knappen under rubriken och nås med tangentbord", async ({
+    page,
+  }) => {
+    await page.goto("/?v=8");
+    await waitForRanking(page);
+    const link = page.getByRole("link", { name: "Se säkraste orterna" });
+    for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("heading", { level: 2, name: /Säkrast puder/ }),
+    ).toBeFocused();
+
+    // Filtren är dolda bakom knappen, som visar urvalet.
+    const toggle = page.getByRole("button", {
+      name: /Ändra vecka, land och period/,
+    });
+    await expect(page.getByLabel("Från")).toBeHidden();
+    await page.keyboard.press("Tab");
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toContainText("v.8 · Alla länder · 20 vintrar");
+
+    // Enter öppnar, nästa Tab går in i filtren.
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel("Från")).toBeFocused();
+
+    // Svarsraden och listan börjar inom första skärmen när filtren är stängda.
+    await page.reload();
+    await waitForRanking(page);
+    await page
+      .getByRole("heading", { level: 2, name: /Säkrast puder/ })
+      .scrollIntoViewIfNeeded();
+    const top = await page
+      .getByRole("heading", { level: 2, name: /Säkrast puder/ })
+      .evaluate((el) => el.getBoundingClientRect().top);
+    const firstRow = await page
+      .getByRole("list", { name: /Säkrast puder/ })
+      .getByRole("listitem")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top);
+    expect(firstRow - top).toBeLessThan(780);
+  });
+});

@@ -5,7 +5,7 @@
 }
 
 .ranking-skeleton__filters {
-  block-size: 9rem;
+  block-size: 4rem; /* stängd filterknapp på mobil */
   border-radius: var(--radius-md);
   background: var(--color-surface-sunken);
 }

@@ -72,13 +72,24 @@ describe("bestPeriods", () => {
     ]);
   });
 
-  it("tar med högst två perioder, sorterade på medelvärde och sedan längd", () => {
+  it("tar med högst två perioder, sorterade på längd och sedan medelvärde", () => {
     const periods = bestPeriods(
       profile({ 44: 0.3, 1: 0.4, 2: 0.4, 5: 0.3, 6: 0.3 }),
     );
     expect(periods.map((p) => p.range)).toEqual([
       { start: 1, end: 2 },
       { start: 5, end: 6 },
+    ]);
+  });
+
+  it("föredrar en längre period framför en enstaka vecka med högre andel", () => {
+    // St. Anton-fallet: v.49 och v.5 har högst andel, men v.1–2 är en hel period.
+    const periods = bestPeriods(
+      profile({ 49: 0.55, 5: 0.55, 1: 0.45, 2: 0.45 }),
+    );
+    expect(periods.map((p) => p.range)).toEqual([
+      { start: 1, end: 2 },
+      { start: 49, end: 49 },
     ]);
   });
 

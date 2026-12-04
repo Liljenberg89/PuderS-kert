@@ -49,9 +49,13 @@
    */
   --color-chance-nastan-aldrig: #7c8394; /* gråblå: 3,48:1 mot bg · 3,76:1 mot surface · 3,19:1 mot sunken · 3,13:1 mot highlight */
   --color-chance-sma: #566aa6; /* 4,81:1 mot bg · 5,20:1 mot surface · 4,40:1 mot sunken · 4,32:1 mot highlight */
-  --color-chance-goda: #32459a; /* 7,86:1 mot bg · 8,49:1 mot surface · 7,18:1 mot sunken · 7,05:1 mot highlight */
-  --color-chance-mycket-goda: #16215e; /* 13,64:1 mot bg · 14,73:1 mot surface · 12,47:1 mot sunken · 12,24:1 mot highlight */
-  /* Intilliggande nivåer: 1,38 · 1,63 · 1,74 (luminanssteg), plus nyansskillnad grå → blå mellan de två lägsta */
+  --color-chance-goda: #26378a; /* 9,66:1 mot bg · 10,43:1 mot surface · 8,83:1 mot sunken · 8,67:1 mot highlight */
+  --color-chance-mycket-goda: #080c26; /* 17,67:1 mot bg · 19,09:1 mot surface · 16,16:1 mot sunken · 15,86:1 mot highlight */
+  /*
+   * Intilliggande nivåer: 1,38 · 2,01 · 1,83 (luminanssteg), plus nyansskillnad grå → blå mellan de två lägsta.
+   * 2:1 för alla tre steg går inte: den ljusaste nivån måste klara 3:1 mot highlight och den mörkaste
+   * är redan nära svart. Steget små → goda (där flest orter ligger) prioriteras.
+   */
   --color-chance-none: var(
     --color-border-strong
   ); /* ingen fullständig säsong: streckad kontur, ingen fyllning */
@@ -201,10 +205,10 @@
 
     /* Mörkt läge: ljusare = bättre chans ("snöljus"). Alla nivåer klarar 3:1 mot bg, surface, sunken och highlight. */
     --color-chance-nastan-aldrig: #6b7487; /* 3,97:1 mot bg · 3,61:1 mot surface · 4,12:1 mot sunken · 3,28:1 mot highlight */
-    --color-chance-sma: #7590d6; /* 5,96:1 mot bg · 5,41:1 mot surface · 6,19:1 mot sunken · 4,93:1 mot highlight */
-    --color-chance-goda: #a9bbf7; /* 9,88:1 mot bg · 8,98:1 mot surface · 10,26:1 mot sunken · 8,17:1 mot highlight */
-    --color-chance-mycket-goda: #e4eaff; /* 15,53:1 mot bg · 14,12:1 mot surface · 16,13:1 mot sunken · 12,85:1 mot highlight */
-    /* Intilliggande nivåer: 1,50 · 1,66 · 1,57 */
+    --color-chance-sma: #6f88cc; /* 5,38:1 mot bg · 4,89:1 mot surface · 5,59:1 mot sunken · 4,45:1 mot highlight */
+    --color-chance-goda: #b4c4fa; /* 10,83:1 mot bg · 9,85:1 mot surface · 11,25:1 mot sunken · 8,96:1 mot highlight */
+    --color-chance-mycket-goda: #f5f7ff; /* 17,41:1 mot bg · 15,82:1 mot surface · 18,08:1 mot sunken · 14,40:1 mot highlight */
+    /* Intilliggande nivåer: 1,36 · 2,01 · 1,61, plus nyansskillnad grå → blå mellan de två lägsta. Samma avvägning som i ljust läge. */
 
     --color-compare: #f2a35e; /* 8,20:1 mot surface · 9,02:1 mot bg · 7,47:1 mot highlight */
 

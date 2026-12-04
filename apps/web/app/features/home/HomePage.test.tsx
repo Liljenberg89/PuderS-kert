@@ -235,6 +235,56 @@ describe("startsidan", () => {
   });
 });
 
+describe("filterknappen (mobil)", () => {
+  it("är stängd från början och styr filtren med aria-expanded", async () => {
+    const user = userEvent.setup();
+    renderAt("/?v=8");
+    const toggle = await screen.findByRole("button", {
+      name: /Ändra vecka, land och period/,
+    });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const panel = document.getElementById(
+      toggle.getAttribute("aria-controls")!,
+    );
+    expect(panel).toContainElement(screen.getByLabelText("Från"));
+    expect(panel).toContainElement(
+      screen.getByRole("radio", { name: "Sverige" }),
+    );
+    expect(panel?.closest("[data-open]")).toBeNull();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(panel?.closest("[data-open]")).not.toBeNull();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("sammanfattar urvalet i knappen", async () => {
+    renderAt("/?v=8");
+    expect(
+      await screen.findByRole("button", {
+        name: "Ändra vecka, land och period v.8 · Alla länder · 20 vintrar",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("uppdaterar sammanfattningen när valen ändras", async () => {
+    const user = userEvent.setup();
+    renderAt("/?v=9-10&land=AT&ar=5");
+    const toggle = await screen.findByRole("button", {
+      name: /Ändra vecka, land och period/,
+    });
+    expect(toggle).toHaveTextContent("v.9–10 · Österrike · 5 vintrar");
+    await user.click(toggle);
+    await user.click(screen.getByRole("radio", { name: "Alla" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: "Bara mina favoriter" }),
+    );
+    expect(toggle).toHaveTextContent(
+      "v.9–10 · Alla länder · 5 vintrar · Bara favoriter",
+    );
+  });
+});
+
 describe("favoriter", () => {
   it("stjärnan sparar en ort som favorit", async () => {
     const user = userEvent.setup();

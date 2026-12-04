@@ -39,7 +39,8 @@ export interface BestPeriod {
 
 /**
  * Säsongens bästa perioder: intilliggande veckor på den högsta nivån som förekommer,
- * sorterade på genomsnittlig andel (sedan längd, sedan tidigast). Tomt om ingen vecka
+ * sorterade på längd (en sammanhängande period är lättare att planera en resa efter
+ * än en enstaka vecka), sedan genomsnittlig andel, sedan tidigast. Tomt om ingen vecka
  * når "små chanser".
  */
 export function bestPeriods(
@@ -75,7 +76,7 @@ export function bestPeriods(
     .map((run, order) => ({ run, order, mean: mean(run) }))
     .sort(
       (a, b) =>
-        b.mean - a.mean || b.run.length - a.run.length || a.order - b.order,
+        b.run.length - a.run.length || b.mean - a.mean || a.order - b.order,
     )
     .slice(0, max)
     .map(({ run }) => ({
