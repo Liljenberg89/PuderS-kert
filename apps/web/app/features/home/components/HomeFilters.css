@@ -50,3 +50,20 @@
   pointer-events: none;
   color: var(--color-text-muted);
 }
+
+.home-filters__favorites {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: end;
+  min-block-size: var(--tap-target);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.home-filters__favorites input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}

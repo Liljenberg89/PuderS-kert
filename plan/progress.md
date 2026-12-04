@@ -108,3 +108,15 @@
 - Mobil: korten blir rader från 48rem. Hela raden är klickbar via länkens `::after`.
 - Favoritfiltret (`fav=1`) tolkas redan av `parseHomeQuery`. UI:t kommer i T16.
 - Inte kontrollerat visuellt i webbläsare än, eftersom `data/` saknas tills T12 är klar. Det görs med Playwright i T21.
+
+## T16: Favoriter (2026-12-04)
+
+- `lib/favorites.ts`: `useFavorites` bygger på `useSyncExternalStore`, med `getServerSnapshot = []` och en stabil snapshot per råsträng.
+  - Lyssnar på `storage`-händelser, så att flera flikar hålls i synk.
+  - Okända id och trasig JSON ignoreras tyst. Är localStorage avstängt blir listan tom.
+  - Nyckeln är `pudersakert:favoriter`.
+- `FavoriteButton`: en `<button aria-pressed>` med Star-ikonen, ovanpå radlänken (`z-index`). Ortsidan får samma knapp i T17.
+- Startsidan:
+  - kryssrutan "Bara mina favoriter" (`fav=1`)
+  - tomt läge med två varianter: "inga favoriter alls" och "inga favoriter i valt land"
+  - fokus flyttas till tomt läge bara när användaren själv bockat i filtret.

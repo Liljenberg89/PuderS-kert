@@ -75,7 +75,7 @@
   - Gör: veckointervallväljare, filter för land och period, URL-tillstånd via `parseHomeQuery`, rankad lista med "X av N år", stapel och median-cm, länkar med `?v=`, och kortlayout på mobil. Rankingen visar en platshållare tills sidan är hydrerad.
   - Klart när: RTL-tester visar att `?v=9&land=AT` ger bara österrikiska orter i rätt ordning, och att samma URL återskapar samma vy. (AC L2:2, L2:3)
 
-- [ ] **T16 [frontend]: Favoriter**
+- [x] **T16 [frontend]: Favoriter**
   - Gör: `useFavorites` med `useSyncExternalStore` (`getServerSnapshot = []`, okända id ignoreras), stjärnknapp på listan och ortsidan, filtret "Bara mina favoriter" (`fav=1`) och tomt läge med uppmaning.
   - Klart när: tester visar att favoriter sparas i localStorage, att filtret visar bara favoriter, och att tomt läge visas utan favoriter. (AC L2:4)
 

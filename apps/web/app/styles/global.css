@@ -68,3 +68,22 @@ a {
   max-inline-size: var(--measure);
   color: var(--color-text-muted);
 }
+
+.button-secondary {
+  min-block-size: var(--tap-target);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-strong) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .button-secondary:hover {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}

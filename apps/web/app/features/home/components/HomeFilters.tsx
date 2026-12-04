@@ -76,6 +76,16 @@ export function HomeFilters({ query, onChange }: HomeFiltersProps) {
           onChange({ seasons: Number(value) as SeasonCount })
         }
       />
+      <label className="home-filters__favorites">
+        <input
+          type="checkbox"
+          checked={query.favoritesOnly}
+          onChange={(event) =>
+            onChange({ favoritesOnly: event.target.checked })
+          }
+        />
+        Bara mina favoriter
+      </label>
     </form>
   );
 }

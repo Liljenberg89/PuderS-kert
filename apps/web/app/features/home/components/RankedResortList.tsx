@@ -4,6 +4,7 @@ import {
   type WeekRange,
 } from "@pudersakert/core";
 import { Link } from "react-router";
+import { FavoriteButton } from "../../../components/FavoriteButton";
 import { SeasonBar } from "../../../components/SeasonBar";
 import { COUNTRY_NAMES } from "../../../lib/countries";
 import { formatCm, formatSafety } from "../../../lib/format";
@@ -13,12 +14,16 @@ interface RankedResortListProps {
   ranked: readonly RankedResort[];
   range: WeekRange;
   labelId: string;
+  isFavorite: (id: string) => boolean;
+  onToggleFavorite: (id: string) => void;
 }
 
 export function RankedResortList({
   ranked,
   range,
   labelId,
+  isFavorite,
+  onToggleFavorite,
 }: RankedResortListProps) {
   const weeks = formatWeekRange(range);
   return (
@@ -44,6 +49,13 @@ export function RankedResortList({
           <span className="ranked-row__median">
             <span className="ranked-row__median-label">median </span>
             {formatCm(medianCm)}
+          </span>
+          <span className="ranked-row__star">
+            <FavoriteButton
+              resort={resort}
+              active={isFavorite(resort.id)}
+              onToggle={() => onToggleFavorite(resort.id)}
+            />
           </span>
         </li>
       ))}
