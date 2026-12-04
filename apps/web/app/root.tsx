@@ -15,6 +15,10 @@ import { dataset } from "./lib/dataset";
 import "./styles/tokens.css";
 import "./styles/global.css";
 
+export function links() {
+  return [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }];
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="sv">

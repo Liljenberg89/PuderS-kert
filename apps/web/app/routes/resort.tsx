@@ -1,18 +1,21 @@
 import { getResort } from "@pudersakert/core";
 import { useParams } from "react-router";
 import { ResortPage } from "../features/resort/ResortPage";
+import { COUNTRY_NAMES } from "../lib/countries";
 import { dataset } from "../lib/dataset";
-import NotFound from "./not-found";
+import { pageMeta, resortJsonLd } from "../lib/seo";
+import NotFound, { meta as notFoundMeta } from "./not-found";
 
 export function meta({ params }: { params: { id?: string } }) {
   const resort = params.id ? getResort(params.id) : undefined;
-  if (!resort) return [{ title: "Sidan finns inte – PuderSäkert" }];
+  if (!resort) return notFoundMeta();
   return [
-    { title: `${resort.name}: vilka veckor ger oftast puder? – PuderSäkert` },
-    {
-      name: "description",
-      content: `Pudersäkerhet vecka för vecka i ${resort.name} (${resort.region}), baserat på 20 års väderdata.`,
-    },
+    ...pageMeta({
+      title: `${resort.name}: vilka veckor ger oftast puder? – PuderSäkert`,
+      description: `Pudersäkerhet vecka för vecka i ${resort.name} (${resort.region}, ${COUNTRY_NAMES[resort.country]}), baserat på 20 års väderdata.`,
+      path: `/skidort/${resort.id}`,
+    }),
+    { "script:ld+json": resortJsonLd(resort) },
   ];
 }
 

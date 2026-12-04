@@ -20,6 +20,38 @@ expectPage("404", "Sidan finns inte");
 expectPage("om", "Om datan", "CC BY 4.0", "Copernicus");
 expectPage("skidort/are", "<h1>Åre</h1>", "Mäthöjd");
 
+// 42 indexerbara sidor (start, om, 40 orter) med unika titlar. Ortsidorna har JSON-LD.
+function pageFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === "404" ? [] : pageFiles(full);
+    return entry.name === "index.html" ? [full] : [];
+  });
+}
+const pages = pageFiles(client);
+if (pages.length !== 42)
+  failures.push(`${pages.length} förrenderade sidor, väntade 42`);
+const titles = pages.map(
+  (file) => /<title>([^<]*)<\/title>/.exec(readFileSync(file, "utf8"))?.[1],
+);
+if (new Set(titles).size !== pages.length || titles.includes(undefined))
+  failures.push("titlarna är inte unika");
+for (const file of pages.filter((f) =>
+  f.includes(`${path.sep}skidort${path.sep}`),
+)) {
+  const html = readFileSync(file, "utf8");
+  if (!html.includes('"@type":"SkiResort"'))
+    failures.push(`JSON-LD saknas: ${path.relative(client, file)}`);
+}
+const sitemap = path.join(client, "sitemap.xml");
+const locs = existsSync(sitemap)
+  ? (readFileSync(sitemap, "utf8").match(/<loc>/g) ?? []).length
+  : 0;
+if (locs !== 42) failures.push(`sitemap.xml har ${locs} URL:er, väntade 42`);
+for (const file of ["robots.txt", "og.png", "favicon.svg"]) {
+  if (!existsSync(path.join(client, file))) failures.push(`saknas: ${file}`);
+}
+
 function jsFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);

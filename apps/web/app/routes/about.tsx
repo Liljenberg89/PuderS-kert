@@ -6,17 +6,16 @@ import {
 } from "@pudersakert/core";
 import { ExternalLink } from "../components/ExternalLink";
 import { dataset } from "../lib/dataset";
+import { pageMeta } from "../lib/seo";
 import "./about.css";
 
 export function meta() {
-  return [
-    { title: "Om datan – PuderSäkert" },
-    {
-      name: "description",
-      content:
-        "Hur PuderSäkert räknar puderdagar och pudersäkerhet, var datan kommer ifrån och vad den inte klarar.",
-    },
-  ];
+  return pageMeta({
+    title: "Om datan – PuderSäkert",
+    description:
+      "Hur PuderSäkert räknar puderdagar och pudersäkerhet, var datan kommer ifrån och vad den inte klarar.",
+    path: "/om",
+  });
 }
 
 const example = resorts.find((r) => r.id === "st-anton")!;

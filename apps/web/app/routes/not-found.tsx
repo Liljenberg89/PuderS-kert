@@ -4,7 +4,10 @@ import { ResortDirectory } from "../components/ResortDirectory";
 import "./not-found.css";
 
 export function meta() {
-  return [{ title: "Sidan finns inte – PuderSäkert" }];
+  return [
+    { title: "Sidan finns inte – PuderSäkert" },
+    { name: "robots", content: "noindex" },
+  ];
 }
 
 export default function NotFound() {

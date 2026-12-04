@@ -155,3 +155,21 @@
   - modellens begränsningar enligt T11: ERA5-snöfall på 25–30 km, nedskalat med ~9 km, jämnar ut dumpar
   - källan: Open-Meteo med licenslänk CC BY 4.0 och "bearbetad", plus Copernicus-raden.
 - Sidan förrenderas, och `verify-build.mjs` kontrollerar den.
+
+## T20: Metadata, JSON-LD och sitemap (2026-12-04)
+
+- `lib/seo.ts`:
+  - `SITE_URL` (`https://pudersakert.se`) och `SITE_PATHS` (42 sidor), som används av både prerender och sitemap
+  - `pageMeta` (titel, beskrivning, kanonisk länk, Open Graph, Twitter-kort)
+  - `resortJsonLd` (schema.org `SkiResort` med adress, koordinater och topphöjd)
+  - `sitemapXml`.
+- `sitemap.xml` är en resursrutt som förrenderas till en statisk fil. 404-sidan har `noindex`.
+- I `public/`:
+  - `robots.txt` med sitemap-länk
+  - `favicon.svg` (årsstaplar, följer mörkt läge)
+  - `og.png` (1200 × 630), renderad från `scripts/og/og.html` med lokal Edge eller Chrome i headless-läge (`npm run og -w @pudersakert/web`). Inget nytt npm-paket.
+- `verify-build.mjs` kontrollerar:
+  - 42 förrenderade sidor med unika `<title>`
+  - JSON-LD på alla ortsidor
+  - 42 URL:er i sitemapen
+  - att `robots.txt`, `og.png` och `favicon.svg` finns.
