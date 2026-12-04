@@ -1,0 +1,39 @@
+.season-bar {
+  display: flex;
+  gap: var(--season-segment-gap);
+  block-size: var(--season-bar-height);
+}
+
+.season-bar__segment {
+  flex: 1 1 0;
+  min-inline-size: 2px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.season-bar__segment--hit {
+  border-color: transparent;
+  background: var(--segment-color);
+}
+
+.season-bar[data-step="1"] {
+  --segment-color: var(--color-safety-1);
+}
+.season-bar[data-step="2"] {
+  --segment-color: var(--color-safety-2);
+}
+.season-bar[data-step="3"] {
+  --segment-color: var(--color-safety-3);
+}
+.season-bar[data-step="4"] {
+  --segment-color: var(--color-safety-4);
+}
+.season-bar[data-step="5"] {
+  --segment-color: var(--color-safety-5);
+}
+
+.season-bar--none .season-bar__segment {
+  border-style: dashed;
+  border-color: var(--color-safety-none);
+}

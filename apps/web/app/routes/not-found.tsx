@@ -1,7 +1,6 @@
-import { COUNTRIES, resorts } from "@pudersakert/core";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
-import { COUNTRY_NAMES } from "../lib/countries";
+import { ResortDirectory } from "../components/ResortDirectory";
 import "./not-found.css";
 
 export function meta() {
@@ -28,25 +27,7 @@ export default function NotFound() {
           Till startsidan
         </Link>
       </p>
-      <h2>Alla orter</h2>
-      {COUNTRIES.map((country) => (
-        <section
-          key={country}
-          aria-labelledby={`land-${country}`}
-          className="not-found__country"
-        >
-          <h3 id={`land-${country}`}>{COUNTRY_NAMES[country]}</h3>
-          <ul>
-            {resorts
-              .filter((resort) => resort.country === country)
-              .map((resort) => (
-                <li key={resort.id}>
-                  <Link to={`/skidort/${resort.id}`}>{resort.name}</Link>
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
+      <ResortDirectory headingLevel={2} />
     </div>
   );
 }

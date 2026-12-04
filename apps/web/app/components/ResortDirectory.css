@@ -1,0 +1,18 @@
+.resort-directory {
+  margin-block-start: var(--space-7);
+}
+
+.resort-directory__country {
+  margin-block: var(--space-4) var(--space-2);
+  font-size: var(--font-size-md);
+}
+
+.resort-directory__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}

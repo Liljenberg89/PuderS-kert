@@ -8,18 +8,3 @@
   font-size: var(--font-size-2xl);
   color: var(--color-text-muted);
 }
-
-.not-found__country h3 {
-  margin-block: var(--space-4) var(--space-2);
-  font-size: var(--font-size-md);
-}
-
-.not-found__country ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--font-size-sm);
-}

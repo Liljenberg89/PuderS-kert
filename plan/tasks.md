@@ -71,7 +71,7 @@
   - Gör: `apps/web` med React Router v7 framework-läge (`ssr: false`, `prerender`), rotlayout med sidfot och källhänvisning, `app/lib/dataset.ts` (statisk import av `data/`), 404-route och en tom startsida som renderar ortnamn från datan.
   - Klart när: `npm run build` ger förrenderad `index.html` som innehåller ortnamn, ett test renderar layouten, och zod ingår inte i klientbunten. (AC L2:7)
 
-- [ ] **T15 [frontend]: Startsida, vecka → orter**
+- [x] **T15 [frontend]: Startsida, vecka → orter**
   - Gör: veckointervallväljare, filter för land och period, URL-tillstånd via `parseHomeQuery`, rankad lista med "X av N år", stapel och median-cm, länkar med `?v=`, och kortlayout på mobil. Rankingen visar en platshållare tills sidan är hydrerad.
   - Klart när: RTL-tester visar att `?v=9&land=AT` ger bara österrikiska orter i rätt ordning, och att samma URL återskapar samma vy. (AC L2:2, L2:3)
 

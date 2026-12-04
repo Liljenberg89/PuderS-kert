@@ -95,3 +95,16 @@
 - `npm run build` kör `scripts/verify-build.mjs`. Det kontrollerar att `/` och `/404` är förrenderade med innehåll och att zod inte finns i klientbunten.
 - ESLint förbjuder `zod` och `@pudersakert/core/schemas` (utom typer) i `apps/web/app`.
 - Vitest-projektet `web` kör med jsdom och har en egen `vitest.config.ts`, så att React Router-pluginet inte laddas i testerna.
+
+## T15: Startsida, vecka → orter (2026-12-04)
+
+- `features/home`:
+  - `HomePage` med filter (veckoväljare från/till, landchip, periodchip), en rankad `<ol>` med årsstapel, "X av N år" och median, samt länkar till `/skidort/:id?v=…`.
+  - `useHomeQuery` skriver valen till URL:en (`replace`, behåller scrollen). Standardvärden utelämnas, utom `v`.
+- Gemensamt i `app/`:
+  - komponenter: `ChipGroup` (riktiga radioknappar), `SeasonBar`, `ResortDirectory` (alla orter per land, förrenderas för SEO och används också av 404)
+  - `lib/format.ts` (veckor, "X av N år", cm, `safetyStep`), `lib/useHydrated.ts`, `lib/today.ts`.
+- Filter och ranking beror på URL:en och dagens datum. Därför visas de först efter hydreringen, och före den visas en platshållare utan animation (`aria-busy`). Det förrenderade `/` innehåller rubrik och ortkatalog.
+- Mobil: korten blir rader från 48rem. Hela raden är klickbar via länkens `::after`.
+- Favoritfiltret (`fav=1`) tolkas redan av `parseHomeQuery`. UI:t kommer i T16.
+- Inte kontrollerat visuellt i webbläsare än, eftersom `data/` saknas tills T12 är klar. Det görs med Playwright i T21.

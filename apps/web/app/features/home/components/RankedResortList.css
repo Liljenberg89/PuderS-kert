@@ -1,0 +1,131 @@
+.ranked-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobil: kort. */
+.ranked-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3ch 1fr;
+  grid-template-areas:
+    "rank name"
+    ".    bar"
+    ".    stats";
+  column-gap: var(--space-2);
+  row-gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.ranked-row__rank {
+  grid-area: rank;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
+}
+
+.ranked-row__name {
+  grid-area: name;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ranked-row__link {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-display);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* Hela raden är klickbar via länkens ::after. */
+.ranked-row__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.ranked-row__link:focus-visible {
+  outline: none;
+}
+
+.ranked-row__link:focus-visible::after {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ranked-row__place {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.ranked-row__bar {
+  grid-area: bar;
+  max-inline-size: 16rem;
+}
+
+.ranked-row__safety {
+  grid-area: stats;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ranked-row__median {
+  grid-area: stats;
+  justify-self: end;
+  color: var(--color-text-muted);
+}
+
+@media (hover: hover) {
+  .ranked-row:hover {
+    background: var(--color-surface-sunken);
+  }
+
+  .ranked-row:hover .ranked-row__link {
+    text-decoration: underline;
+  }
+}
+
+/* Desktop: rader. */
+@media (min-width: 48rem) {
+  .ranked-list {
+    gap: 0;
+  }
+
+  .ranked-row {
+    grid-template-columns: 3ch 1fr minmax(10rem, 16rem) 10ch 7ch;
+    grid-template-areas: "rank name bar safety median";
+    align-items: center;
+    column-gap: var(--space-4);
+    padding: var(--space-4) var(--space-2);
+    border: 0;
+    border-block-end: var(--border-width) solid var(--color-border);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .ranked-row__safety {
+    grid-area: safety;
+  }
+
+  .ranked-row__median {
+    grid-area: median;
+  }
+
+  .ranked-row__median-label {
+    display: none;
+  }
+}

@@ -1,0 +1,52 @@
+.home-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-6);
+  margin-block: var(--space-5) var(--space-6);
+}
+
+.home-filters__weeks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.week-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.select {
+  position: relative;
+}
+
+.select select {
+  appearance: none;
+  min-block-size: var(--tap-target);
+  min-inline-size: 7.5rem;
+  padding: var(--space-2) calc(var(--space-4) + 1.25em) var(--space-2)
+    var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+}
+
+.select__icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-3);
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--color-text-muted);
+}

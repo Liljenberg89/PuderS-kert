@@ -64,3 +64,7 @@ a {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.lead {
+  max-inline-size: var(--measure);
+  color: var(--color-text-muted);
+}

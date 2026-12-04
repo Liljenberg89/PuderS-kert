@@ -1,4 +1,6 @@
-import { resorts } from "@pudersakert/core";
+import { HomePage } from "../features/home/HomePage";
+import { dataset } from "../lib/dataset";
+import { todayIso } from "../lib/today";
 
 export function meta() {
   return [
@@ -12,14 +14,5 @@ export function meta() {
 }
 
 export default function Home() {
-  return (
-    <div className="page">
-      <h1>Vilken vecka ger oftast puder?</h1>
-      <ul>
-        {resorts.map((resort) => (
-          <li key={resort.id}>{resort.name}</li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <HomePage files={dataset.files} today={todayIso()} />;
 }
