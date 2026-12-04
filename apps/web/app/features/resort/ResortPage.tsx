@@ -1,5 +1,6 @@
 import {
   formatWeekRange,
+  getResort,
   SEASON_COUNTS,
   topWeeks,
   weeklyProfile,
@@ -15,8 +16,10 @@ import { FavoriteButton } from "../../components/FavoriteButton";
 import { COUNTRY_NAMES } from "../../lib/countries";
 import { useFavorites } from "../../lib/favorites";
 import { formatWeeks } from "../../lib/format";
+import { CompareSelect } from "./components/CompareSelect";
 import { ResortFacts } from "./components/ResortFacts";
 import { TopWeeks } from "./components/TopWeeks";
+import { WeekChart } from "./components/WeekChart";
 import { WeekTable } from "./components/WeekTable";
 import { useResortQuery } from "./useResortQuery";
 import "./ResortPage.css";
@@ -41,6 +44,18 @@ export function ResortPage({ resort, files }: ResortPageProps) {
   const profile = file ? weeklyProfile(file, query.seasons) : [];
   const top = topWeeks(profile);
   const active = favorites.isFavorite(resort.id);
+  const compareResort = query.compareId
+    ? getResort(query.compareId)
+    : undefined;
+  const compareFile = query.compareId ? files.get(query.compareId) : undefined;
+  const compare =
+    compareResort && compareFile
+      ? {
+          resort: compareResort,
+          profile: weeklyProfile(compareFile, query.seasons),
+        }
+      : null;
+  const main = { resort, profile };
 
   return (
     <div className="page resort-page">
@@ -76,23 +91,37 @@ export function ResortPage({ resort, files }: ResortPageProps) {
       <ResortFacts resort={resort} />
       {file ? (
         <>
-          <ChipGroup
-            legend="Period"
-            name="ar"
-            options={seasonOptions}
-            value={String(query.seasons)}
-            suffix="år"
-            onChange={(value) =>
-              update({ seasons: Number(value) as SeasonCount })
-            }
-          />
+          <div className="resort-page__controls">
+            <ChipGroup
+              legend="Period"
+              name="ar"
+              options={seasonOptions}
+              value={String(query.seasons)}
+              suffix="år"
+              onChange={(value) =>
+                update({ seasons: Number(value) as SeasonCount })
+              }
+            />
+            <CompareSelect
+              self={resort}
+              value={query.compareId}
+              onChange={(compareId) => update({ compareId })}
+            />
+          </div>
           <TopWeeks
             top={top}
             seasons={query.seasons}
             highlighted={highlighted}
           />
+          <WeekChart
+            key={query.highlight ? formatWeekRange(query.highlight) : "ingen"}
+            main={main}
+            compare={compare}
+            highlighted={highlighted}
+            seasons={query.seasons}
+          />
           <WeekTable
-            series={[{ resort, profile }]}
+            series={compare ? [main, compare] : [main]}
             seasons={query.seasons}
             highlighted={highlighted}
             topPlaces={new Map(top.map((p, i) => [p.week, i + 1]))}

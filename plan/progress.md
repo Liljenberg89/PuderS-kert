@@ -129,3 +129,19 @@
   - `WeekTable` stöder redan två serier inför T18, med `colgroup`-rubriker och kort form "9/10" under 40rem. Den långa formen finns kvar för skärmläsare.
 - `useResortQuery` använder standardvärden före hydreringen, så att det förrenderade innehållet (10 säsonger, ingen markering) är sökbart och matchar vid hydreringen. Därefter läses `?v=`, `?ar=` och `?jamfor=`.
 - `verify-build.mjs` kontrollerar också `/skidort/are`.
+
+## T18: Diagram och jämförelse (2026-12-04)
+
+- `WeekChart` består av två lager:
+  - SVG (`ChartSvg`, `preserveAspectRatio="none"`, `vector-effect: non-scaling-stroke`) för staplar i fem färgsteg, 0 % som baslinje, streckad kontur för saknad data, markerat band, nyårslinje och jämförelselinjen med halo. Linjen bryts vid saknad data.
+  - HTML ovanpå för etiketter, romber, träffytor och tooltip, så att text och romber inte förvrängs när bredden ändras.
+- Tillgänglighet:
+  - SVG:n är `aria-hidden` och innehåller inga fokuserbara element.
+  - Diagrammet ligger i en fokuserbar `role="group"`, där pilar, Home och End byter vecka och Esc stänger.
+  - Tooltipen ligger i en `aria-live="polite"`-region. Startläget är den markerade veckan.
+- Axlar:
+  - X-etiketter visas för var fjärde vecka, varannan från 48rem och alla från 80rem. Den markerade veckan har alltid fet etikett och ▲.
+  - Y-axeln visar 0/50/100 %, och 0/25/50/75/100 % från 48rem.
+- `CompareSelect` ("Jämför med") har orter grupperade per land, utan den egna orten. `?jamfor=` med samma eller okänd ort ignoreras redan av `parseResortQuery`. Tabellen visar båda serierna.
+- Ingen övergång på stapelhöjden vid periodbyte (designen föreslog `scaleY`). Det utelämnades för enkelhetens skull.
+- `.select`-stilarna flyttade till `global.css`, eftersom de används på båda sidorna.

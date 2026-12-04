@@ -1,0 +1,202 @@
+import type { Resort, SeasonWeek, WeekProfile } from "@pudersakert/core";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { formatCm, formatSafety } from "../../../lib/format";
+import { ChartSvg } from "./ChartSvg";
+import "./WeekChart.css";
+
+export interface ChartSeries {
+  resort: Resort;
+  profile: readonly WeekProfile[];
+}
+
+interface WeekChartProps {
+  main: ChartSeries;
+  compare: ChartSeries | null;
+  highlighted: ReadonlySet<SeasonWeek>;
+  seasons: number;
+}
+
+const percent = (x: number) => `${x}%`;
+
+function Tooltip({
+  index,
+  main,
+  compare,
+}: {
+  index: number;
+  main: ChartSeries;
+  compare: ChartSeries | null;
+}) {
+  const rows = compare ? [main, compare] : [main];
+  return (
+    <div
+      className="week-chart__tooltip"
+      style={
+        {
+          "--x": percent(((index + 0.5) / main.profile.length) * 100),
+        } as CSSProperties
+      }
+    >
+      <p className="week-chart__tooltip-week">v.{main.profile[index]!.week}</p>
+      <ul>
+        {rows.map((series, s) => {
+          const p = series.profile[index]!;
+          return (
+            <li key={series.resort.id}>
+              <span
+                className={
+                  s === 0
+                    ? "week-chart__symbol"
+                    : "week-chart__symbol week-chart__symbol--compare"
+                }
+                aria-hidden="true"
+              >
+                {s === 0 ? "■" : "◆"}
+              </span>{" "}
+              {series.resort.name} {formatSafety(p.safety)} · median{" "}
+              {formatCm(p.medianCm)}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export function WeekChart({
+  main,
+  compare,
+  highlighted,
+  seasons,
+}: WeekChartProps) {
+  const weeks = main.profile.map((p) => p.week);
+  const highlightIndexes = weeks.flatMap((w, i) =>
+    highlighted.has(w) ? [i] : [],
+  );
+  const initial = highlightIndexes[0] ?? null;
+  const [active, setActive] = useState<number | null>(initial);
+  const last = weeks.length - 1;
+
+  function onKeyDown(event: KeyboardEvent) {
+    const from = active ?? -1;
+    const next: Record<string, number | null> = {
+      ArrowRight: Math.min(last, from + 1),
+      ArrowLeft: active === null ? 0 : Math.max(0, from - 1),
+      Home: 0,
+      End: last,
+      Escape: null,
+    };
+    if (!(event.key in next)) return;
+    event.preventDefault();
+    setActive(next[event.key]!);
+  }
+
+  return (
+    <figure className="week-chart" aria-labelledby="diagram-rubrik">
+      <figcaption>
+        <h2 id="diagram-rubrik">Pudersäkerhet per vecka</h2>
+        <p className="week-chart__legend">
+          <span>
+            <span className="week-chart__symbol" aria-hidden="true">
+              ■
+            </span>{" "}
+            {main.resort.name}
+          </span>
+          {compare ? (
+            <span>
+              <span
+                className="week-chart__symbol week-chart__symbol--compare"
+                aria-hidden="true"
+              >
+                ◆──
+              </span>{" "}
+              {compare.resort.name}
+            </span>
+          ) : null}
+          <span className="week-chart__period">
+            Senaste {seasons} säsongerna
+          </span>
+        </p>
+      </figcaption>
+      <div
+        className="week-chart__frame"
+        role="group"
+        tabIndex={0}
+        aria-label="Diagram. Byt vecka med vänster- och högerpil. Samma data finns i tabellen nedan."
+        onKeyDown={onKeyDown}
+      >
+        <div className="week-chart__y" aria-hidden="true">
+          {[100, 75, 50, 25, 0].map((pct) => (
+            <span
+              key={pct}
+              className={pct % 50 === 0 ? undefined : "week-chart__minor"}
+              style={{ top: percent(100 - pct) }}
+            >
+              {pct} %
+            </span>
+          ))}
+        </div>
+        <div
+          className="week-chart__plot"
+          onMouseLeave={() => setActive(initial)}
+        >
+          <ChartSvg
+            main={main.profile}
+            compare={compare?.profile ?? null}
+            highlighted={highlightIndexes}
+          />
+          {compare
+            ? compare.profile.map((p, i) =>
+                p.safety.ratio === null ? null : (
+                  <span
+                    key={p.week}
+                    className="week-chart__diamond"
+                    aria-hidden="true"
+                    style={{
+                      left: percent(((i + 0.5) / weeks.length) * 100),
+                      top: percent(100 - p.safety.ratio * 100),
+                    }}
+                  />
+                ),
+              )
+            : null}
+          <div className="week-chart__hits" aria-hidden="true">
+            {weeks.map((week, i) => (
+              <div
+                key={week}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => setActive(i)}
+              />
+            ))}
+          </div>
+          <div
+            className="week-chart__live"
+            aria-live="polite"
+            data-testid="chart-live"
+          >
+            {active === null ? null : (
+              <Tooltip index={active} main={main} compare={compare} />
+            )}
+          </div>
+        </div>
+        <div className="week-chart__x" aria-hidden="true">
+          {weeks.map((week, i) => {
+            const classes = ["week-chart__label"];
+            if (i % 4 === 0) classes.push("week-chart__label--every4");
+            if (i % 2 === 0) classes.push("week-chart__label--every2");
+            if (highlighted.has(week))
+              classes.push("week-chart__label--highlight");
+            return (
+              <span key={week} className={classes.join(" ")}>
+                {week}
+                {highlighted.has(week) ? (
+                  <span className="week-chart__marker">▲</span>
+                ) : null}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </figure>
+  );
+}

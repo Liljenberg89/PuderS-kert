@@ -22,35 +22,6 @@
   font-size: var(--font-size-sm);
 }
 
-.select {
-  position: relative;
-}
-
-.select select {
-  appearance: none;
-  min-block-size: var(--tap-target);
-  min-inline-size: 7.5rem;
-  padding: var(--space-2) calc(var(--space-4) + 1.25em) var(--space-2)
-    var(--space-3);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-md);
-}
-
-.select__icon {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: var(--space-3);
-  inline-size: 1.25em;
-  block-size: 1.25em;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--color-text-muted);
-}
-
 .home-filters__favorites {
   display: inline-flex;
   align-items: center;

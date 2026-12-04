@@ -83,7 +83,7 @@
   - Gör: `/skidort/:id` med ortfakta (land, region, höjder, mäthöjd), topp 3-veckor, periodväljare och en tabell med pudersäkerhet och median per vecka. Markerad vecka från `?v=`. Okänt id ger 404.
   - Klart när: RTL-tester visar fakta, topp 3 och tabell, att `?v=8` markerar v.8, och att okänt id ger 404. (AC L2:5, L2:7)
 
-- [ ] **T18 [ui]: Diagram och jämförelse**
+- [x] **T18 [ui]: Diagram och jämförelse**
   - Gör: SVG-diagram för pudersäkerhet per vecka v.40–17 med tooltip för median, markerad vecka och en andra serie via `?jamfor=`, plus en väljare för jämförelseort. Diagrammet döljs för skärmläsare och tabellen från T17 är alternativet.
   - Klart när: tester visar att `?jamfor=chamonix` ger två serier, att `jamfor` med samma ort ignoreras, och att diagrammet går att använda med tangentbord. (AC L2:6)
 
