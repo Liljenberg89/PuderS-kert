@@ -3,6 +3,7 @@ import {
   CHANCE_LEVELS,
   powderSafety,
   seasonWeekIndex,
+  weather,
   type ResortWeeklyFile,
   type SeasonCount,
   type SeasonStartYear,
@@ -12,6 +13,7 @@ import {
 import { Fragment } from "react";
 import { Link } from "react-router";
 import { SeasonBar } from "../../../components/SeasonBar";
+import { WeatherNote } from "../../../components/WeatherNote";
 import { chanceOf } from "../../../lib/chance";
 import {
   ABOUT_NUMBERS_PATH,
@@ -38,7 +40,10 @@ interface BestPeriodProps {
 const sameRange = (a: WeekRange, b: WeekRange) =>
   a.start === b.start && a.end === b.end;
 
-/** En rad med veckorna, vinter för vinter (äldst till vänster, vinterns namn som title) och nivån. */
+/**
+ * En rad med veckorna, vinter för vinter (äldst till vänster, vinterns namn som title), nivån och
+ * under den temperaturen och hur pudret brukar vara.
+ */
 function PeriodRow({
   label,
   range,
@@ -84,7 +89,12 @@ function PeriodRow({
             </span>
           ) : null}
         </span>
-      </span>
+      </span>{" "}
+      <WeatherNote
+        className="best-row__weather"
+        weather={weather(file, range, seasons)}
+        safety={safety}
+      />
     </li>
   );
 }

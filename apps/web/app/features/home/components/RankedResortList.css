@@ -13,9 +13,10 @@
   display: grid;
   grid-template-columns: 3ch 1fr var(--tap-target);
   grid-template-areas:
-    "rank name  star"
-    ".    bar   bar"
-    ".    stats stats";
+    "rank name    star"
+    ".    bar     bar"
+    ".    stats   stats"
+    ".    weather weather";
   column-gap: var(--space-2);
   row-gap: var(--space-2);
   padding: var(--space-4);
@@ -104,6 +105,12 @@
   color: var(--color-text-muted);
 }
 
+/* Temperatur och torrt puder: sist och dämpat, ett komplement till chansen. */
+.ranked-row__weather {
+  grid-area: weather;
+  font-size: var(--font-size-sm);
+}
+
 .ranked-row__label {
   font-weight: var(--font-weight-regular);
   color: var(--color-text-muted);
@@ -143,6 +150,14 @@
       );
     grid-template-areas: "rank name bar safety snow star";
     column-gap: var(--space-4);
+  }
+
+  /* Vädret på en egen rad under rutorna och siffrorna, i höjd med land och region. */
+  .ranked-row {
+    grid-template-areas:
+      "rank name bar     safety  snow    star"
+      "rank name weather weather weather star";
+    row-gap: var(--space-1);
   }
 
   .ranked-head {

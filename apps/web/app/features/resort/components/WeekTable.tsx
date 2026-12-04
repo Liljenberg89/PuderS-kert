@@ -4,7 +4,9 @@ import type {
   SeasonWeek,
   WeekProfile,
 } from "@pudersakert/core";
+import { Snowflake } from "lucide-react";
 import { formatCm, formatSafety } from "../../../lib/format";
+import { formatTemp, powderQuality } from "../../../lib/weather";
 
 export interface TableSeries {
   resort: Resort;
@@ -37,6 +39,49 @@ function SafetyCell({ profile }: { profile: WeekProfile }) {
   );
 }
 
+/**
+ * Temperatur ("−8 °C") och under den hur pudret brukar vara ("torrt", med snöflinga). Smal tabell
+ * med jämförelse: "−8°", den långa formen finns kvar för skärmläsare.
+ */
+function WeatherCell({ profile }: { profile: WeekProfile }) {
+  const quality = powderQuality(profile, profile.safety);
+  if (profile.medianTempC === null && quality === null) {
+    return (
+      <td>
+        –<span className="visually-hidden"> data saknas</span>
+      </td>
+    );
+  }
+  const temp = profile.medianTempC;
+  return (
+    <td className="week-table__weather">
+      {temp === null ? (
+        "–"
+      ) : (
+        <>
+          <span className="week-table__long">{formatTemp(temp)}</span>
+          <span className="week-table__short" aria-hidden="true">
+            {formatTemp(temp, "short")}
+          </span>
+        </>
+      )}
+      {quality ? (
+        <span className="week-table__quality" data-quality={quality.id}>
+          {" "}
+          {quality.id === "torrt" ? (
+            <Snowflake
+              className="week-table__icon"
+              aria-hidden="true"
+              strokeWidth={1.75}
+            />
+          ) : null}
+          {quality.short}
+        </span>
+      ) : null}
+    </td>
+  );
+}
+
 export function WeekTable({ series, seasons, highlighted }: WeekTableProps) {
   const [first] = series;
   if (!first) return null;
@@ -62,7 +107,7 @@ export function WeekTable({ series, seasons, highlighted }: WeekTableProps) {
               <tr>
                 <td />
                 {series.map((s) => (
-                  <th key={s.resort.id} scope="colgroup" colSpan={2}>
+                  <th key={s.resort.id} scope="colgroup" colSpan={3}>
                     {s.resort.name}
                   </th>
                 ))}
@@ -72,10 +117,22 @@ export function WeekTable({ series, seasons, highlighted }: WeekTableProps) {
               <th scope="col">Vecka</th>
               {series.map((s) => [
                 <th key={`${s.resort.id}-ar`} scope="col">
-                  Vintrar med puder
+                  <span className="week-table__long">Vintrar med puder</span>
+                  <span className="week-table__short" aria-hidden="true">
+                    Puder
+                  </span>
                 </th>,
                 <th key={`${s.resort.id}-median`} scope="col">
-                  Nysnö ett normalt år
+                  <span className="week-table__long">Nysnö ett normalt år</span>
+                  <span className="week-table__short" aria-hidden="true">
+                    Nysnö
+                  </span>
+                </th>,
+                <th key={`${s.resort.id}-temp`} scope="col">
+                  <span className="week-table__long">Temperatur och puder</span>
+                  <span className="week-table__short" aria-hidden="true">
+                    Temp.
+                  </span>
                 </th>,
               ])}
             </tr>
@@ -102,6 +159,10 @@ export function WeekTable({ series, seasons, highlighted }: WeekTableProps) {
                     <td key={`${s.resort.id}-median`}>
                       {formatCm(s.profile[i]!.medianCm)}
                     </td>,
+                    <WeatherCell
+                      key={`${s.resort.id}-temp`}
+                      profile={s.profile[i]!}
+                    />,
                   ])}
                 </tr>
               );

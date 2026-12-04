@@ -146,6 +146,48 @@ describe("ortsidan", () => {
     expect(v8).toHaveTextContent("58 cm");
   });
 
+  it("visar temperaturen och hur pudret brukar vara i perioden, avläsningen och tabellen", async () => {
+    const user = userEvent.setup();
+    // v.3 brukar vara -14 °C, övriga veckor -8 °C. Alla puderdagar är torra.
+    const tempC = (w: SeasonWeek) => (w === 3 ? -14 : -8);
+    const data = new Map([
+      [
+        "st-anton",
+        fixtureFile("st-anton", {
+          powder,
+          totalCm,
+          tempC,
+          dryShare: 1,
+        }),
+      ],
+    ]);
+    renderAt("/skidort/st-anton?v=8", data);
+    const section = await screen.findByRole("region", { name: "Bästa period" });
+    expect(section.querySelector(".best-row--current")).toHaveTextContent(
+      /puder 9 av 10 vintrar.*Normalt −8\s°C · Oftast torrt puder/,
+    );
+    expect(screen.getByTestId("chart-live")).toHaveTextContent(
+      /Normalt 58 cm nysnö under veckan\s*Normalt −8\s°C · Oftast torrt puder/,
+    );
+    await user.click(screen.getByText("Alla veckor i siffror"));
+    const table = screen.getByRole("table", { name: /Alla veckor i siffror/ });
+    expect(
+      within(table).getByRole("columnheader", {
+        name: "Temperatur och puder",
+      }),
+    ).toBeInTheDocument();
+    const row = (week: number) =>
+      within(table)
+        .getByRole("rowheader", { name: new RegExp(`^v\\.${week}(?!\\d)`) })
+        .closest("tr")!;
+    // Cellen har också den korta formen ("−8°") för den smala tabellen med jämförelse.
+    expect(row(8)).toHaveTextContent(/−8\s°C.*torrt/);
+    expect(row(3)).toHaveTextContent(/−14\s°C.*torrt/);
+    // v.10 gav aldrig puder: bara temperaturen, inget om pudret.
+    expect(row(10)).toHaveTextContent(/−8\s°C/);
+    expect(row(10)).not.toHaveTextContent(/torrt|blandat|blötare/);
+  });
+
   it("markerar veckan från ?v=8", async () => {
     renderAt("/skidort/st-anton?v=8");
     const section = await screen.findByRole("region", { name: "Bästa period" });

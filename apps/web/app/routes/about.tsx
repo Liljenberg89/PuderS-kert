@@ -8,8 +8,18 @@ import {
 } from "@pudersakert/core";
 import { ExternalLink } from "../components/ExternalLink";
 import { dataset } from "../lib/dataset";
-import { ABOUT_NUMBERS_ID, formatChanceLimits } from "../lib/format";
+import {
+  ABOUT_NUMBERS_ID,
+  formatChanceLimits,
+  formatPercent,
+} from "../lib/format";
 import { pageMeta } from "../lib/seo";
+import {
+  DRY_POWDER_LIMIT_TEXT,
+  formatTemp,
+  MIN_POWDER_WINTERS_FOR_QUALITY,
+  POWDER_QUALITIES,
+} from "../lib/weather";
 import "./about.css";
 
 export function meta() {
@@ -22,6 +32,16 @@ export function meta() {
 }
 
 const example = resorts.find((r) => r.id === "st-anton")!;
+
+/** Gränserna för hur pudret brukar vara, från POWDER_QUALITIES: "minst 70 %", "40–69 %", "under 40 %". */
+function qualityLimits(id: string): string {
+  const index = POWDER_QUALITIES.findIndex((q) => q.id === id);
+  const quality = POWDER_QUALITIES[index]!;
+  const above = POWDER_QUALITIES[index - 1];
+  if (!above) return `minst ${formatPercent(quality.min)}`;
+  if (quality.min === 0) return `under ${formatPercent(above.min)}`;
+  return `${Math.round(quality.min * 100)}–${Math.round(above.min * 100) - 1}\u00a0%`;
+}
 
 export default function About() {
   const seasons = dataset.meta?.seasons;
@@ -91,6 +111,35 @@ export default function About() {
           </dd>
         </div>
         <div>
+          <dt>Normalt {formatTemp(-8)}</dt>
+          <dd>
+            Den vanliga temperaturen under veckan, mitt i backen (på mäthöjden).
+            Varje vinter räknas veckans medeltemperatur dygnet runt, alltså med
+            både dag och natt, och sedan tas medianen av vintrarna. Mitt på
+            dagen är det oftast några grader varmare, och på natten kallare.
+          </dd>
+        </div>
+        <div>
+          <dt>Torrt puder</dt>
+          <dd>
+            Torrt puder är lätt, kall snö som föll när det var{" "}
+            {DRY_POWDER_LIMIT_TEXT} eller kallare. Varmare snö blir tyngre och
+            blötare. Vi räknar hur stor del av puderdagarna som var torra och
+            skriver det i ord:
+            <ul className="about__qualities">
+              {POWDER_QUALITIES.map((quality) => (
+                <li key={quality.id}>
+                  <strong>{quality.label}</strong>: {qualityLimits(quality.id)}{" "}
+                  av puderdagarna var torra
+                </li>
+              ))}
+            </ul>
+            Orden visas bara när minst {MIN_POWDER_WINTERS_FOR_QUALITY} av
+            vintrarna gav puder den veckan. Med färre puderdagar säger andelen
+            för lite.
+          </dd>
+        </div>
+        <div>
           <dt>Ordningen</dt>
           <dd>
             Orterna och veckorna sorteras först på hur många vintrar som gav
@@ -137,6 +186,12 @@ export default function About() {
         och underskattar ofta de största snöfallen, särskilt i branta berg och i
         fjällen. Siffrorna fungerar därför bra för att jämföra veckor och orter
         med varandra, men inte som exakta centimeter.
+      </p>
+      <p>
+        Temperaturen kommer från ERA5-Land, ett finare rutnät på cirka 9 km, och
+        räknas om till mäthöjden. Den är därför säkrare än snöfallet, men
+        fortfarande modellerad: i en dal med kalluft eller på en blåsig topp kan
+        det vara flera grader kallare eller varmare än här.
       </p>
 
       <h2>Källa och licens</h2>

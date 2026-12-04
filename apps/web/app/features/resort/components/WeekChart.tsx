@@ -1,5 +1,6 @@
 import type { Resort, SeasonWeek, WeekProfile } from "@pudersakert/core";
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { WeatherNote } from "../../../components/WeatherNote";
 import { chanceOf } from "../../../lib/chance";
 import { formatCm, formatSafety } from "../../../lib/format";
 import { ChartSvg, NEW_YEAR_INDEX } from "./ChartSvg";
@@ -81,7 +82,12 @@ function Tooltip({
                 Puder {formatSafety(p.safety)}{" "}
                 <span className="week-chart__tooltip-snow">
                   Normalt {formatCm(p.medianCm)} nysnö under veckan
-                </span>
+                </span>{" "}
+                <WeatherNote
+                  className="week-chart__tooltip-weather"
+                  weather={p}
+                  safety={p.safety}
+                />
               </span>
             </li>
           );

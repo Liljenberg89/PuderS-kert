@@ -230,6 +230,16 @@
   display: block;
 }
 
+/* Avläsningen är smal: temperaturen och pudret på var sin rad, utan punkt emellan. */
+.week-chart__tooltip-weather {
+  display: flex;
+  flex-direction: column;
+}
+
+.week-chart__tooltip-weather .weather-note__sep {
+  display: none;
+}
+
 .week-chart__x {
   grid-area: x;
   display: flex;

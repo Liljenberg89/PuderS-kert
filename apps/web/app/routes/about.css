@@ -48,3 +48,14 @@
 .about__levels strong {
   font-weight: var(--font-weight-semibold);
 }
+
+.about__qualities {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  padding-inline-start: var(--space-5);
+}
+
+.about__qualities strong {
+  font-weight: var(--font-weight-semibold);
+}

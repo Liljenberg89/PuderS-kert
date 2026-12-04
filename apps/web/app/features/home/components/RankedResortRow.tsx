@@ -2,6 +2,7 @@ import type { RankedResort } from "@pudersakert/core";
 import { Link } from "react-router";
 import { FavoriteButton } from "../../../components/FavoriteButton";
 import { SeasonBar } from "../../../components/SeasonBar";
+import { WeatherNote } from "../../../components/WeatherNote";
 import { chanceOf } from "../../../lib/chance";
 import { COUNTRY_NAMES } from "../../../lib/countries";
 import { formatCm, formatSafety } from "../../../lib/format";
@@ -18,7 +19,7 @@ interface RankedResortRowProps {
 
 /** En ort i rankingen. Kort på mobil, tabellrad från 48rem (se RankedResortList.css). */
 export function RankedResortRow({
-  item: { resort, safety, medianCm },
+  item: { resort, safety, medianCm, medianTempC, dryShare },
   rank,
   weeksParam,
   weeksText,
@@ -60,6 +61,11 @@ export function RankedResortRow({
           <span className="ranked-row__label"> nysnö under {weeksText}</span>
         </span>
       </div>
+      <WeatherNote
+        className="ranked-row__weather"
+        weather={{ medianTempC, dryShare }}
+        safety={safety}
+      />
       <span className="ranked-row__star">
         <FavoriteButton
           resort={resort}

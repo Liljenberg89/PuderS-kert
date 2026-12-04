@@ -1,0 +1,26 @@
+/* Temperatur och torrt puder: en dämpad rad under chansen, aldrig huvudmått. */
+.weather-note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-note__temp {
+  white-space: nowrap;
+}
+
+/* Torrt puder lyfts med text i full kontrast, halvfet vikt och snöflinga (form + vikt, inte färg). */
+.weather-note__quality[data-quality="torrt"] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.weather-note__icon {
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--space-1);
+  vertical-align: -0.125em;
+}

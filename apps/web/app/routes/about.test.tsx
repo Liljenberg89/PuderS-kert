@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 import { formatChanceLimits } from "../lib/format";
+import { DRY_POWDER_LIMIT_TEXT, POWDER_QUALITIES } from "../lib/weather";
 import About from "./about";
 
 describe("om-sidan", () => {
@@ -31,6 +32,20 @@ describe("om-sidan", () => {
     expect(
       screen.getByText(/hälften av vintrarna fick mer/),
     ).toBeInTheDocument();
+    // Temperaturen och torrt puder, med gränsen från core och orden från POWDER_QUALITIES.
+    expect(screen.getByText(/^Normalt \S+ °C$/)).toBeInTheDocument();
+    expect(screen.getByText(/dygnet runt/)).toBeInTheDocument();
+    expect(screen.getByText("Torrt puder").closest("div")).toHaveTextContent(
+      `${DRY_POWDER_LIMIT_TEXT} eller kallare`.replace(/\s/g, " "),
+    );
+    expect(
+      screen.getByText("Oftast torrt puder").closest("li"),
+    ).toHaveTextContent(
+      /Oftast torrt puder: minst 70\s% av puderdagarna var torra/,
+    );
+    for (const quality of POWDER_QUALITIES)
+      expect(screen.getByText(quality.label)).toBeInTheDocument();
+    expect(screen.getByText(/ERA5-Land/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open-Meteo/ })).toHaveAttribute(
       "href",
       "https://open-meteo.com/",

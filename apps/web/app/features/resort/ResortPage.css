@@ -112,7 +112,9 @@
   }
 }
 
+/* position: relative, så att visuellt dold text i tabellen stannar inom ytan och inte breddar sidan. */
 .week-table-scroll {
+  position: relative;
   margin-block-start: var(--space-3);
   overflow-x: auto;
 }
@@ -172,7 +174,27 @@
   display: none;
 }
 
-/* Smal skärm med jämförelse: "9/10". Långa formen finns kvar för skärmläsare. */
+/* Hur pudret brukar vara står efter temperaturen, mindre och dämpat ("−8 °C ❄ torrt"). */
+.week-table__quality {
+  margin-inline-start: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Torrt puder: full kontrast, halvfet och snöflinga (form + vikt, inte färg). */
+.week-table__quality[data-quality="torrt"] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.week-table__icon {
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--space-1);
+  vertical-align: -0.125em;
+}
+
+/* Smal skärm med jämförelse: "9/10", "−8°" och korta kolumnrubriker. Långa formen finns kvar för skärmläsare. */
 @media (max-width: 39.99rem) {
   .week-table:has(th[scope="colgroup"]) .week-table__long {
     position: absolute;
@@ -187,9 +209,29 @@
     display: inline;
   }
 
-  /* Fem kolumner ska rymmas på 360 px: tätare celler och "Vald" under veckan. */
+  /* Sju kolumner ska rymmas på 360 px: tätare celler, "−8°" och "Vald" under veckan. */
   .week-table:has(th[scope="colgroup"]) :is(th, td) {
+    padding-inline: var(--space-1);
+  }
+
+  /* Alla tabeller: pudret på raden under temperaturen och tätare celler, så att fyra kolumner ryms. */
+  .week-table .week-table__quality {
+    display: block;
+    margin-inline-start: 0;
+  }
+
+  .week-table :is(th, td) {
     padding-inline: var(--space-2);
+  }
+
+  /* Sju kolumner: tabellens minsta textsteg, så att den ryms på 360 px utan att scrolla. */
+  .week-table:has(th[scope="colgroup"]) {
+    font-size: var(--font-size-xs);
+  }
+
+  /* Snöflingan får inte plats här. "torrt" i halvfet står kvar. */
+  .week-table:has(th[scope="colgroup"]) .week-table__icon {
+    display: none;
   }
 
   .week-table:has(th[scope="colgroup"]) .week-table__chosen {
@@ -272,7 +314,7 @@
 .best-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "weeks" "bar" "stats";
+  grid-template-areas: "weeks" "bar" "stats" "weather";
   gap: var(--space-1);
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border);
@@ -321,10 +363,17 @@
   color: var(--color-text-muted);
 }
 
+.best-row__weather {
+  grid-area: weather;
+  font-size: var(--font-size-sm);
+}
+
 @media (min-width: 40rem) {
   .best-row {
     grid-template-columns: 13rem minmax(8rem, 14rem) minmax(0, 1fr);
-    grid-template-areas: "weeks bar stats";
+    grid-template-areas:
+      "weeks bar stats"
+      "weeks bar weather";
     align-items: center;
     column-gap: var(--space-4);
   }
