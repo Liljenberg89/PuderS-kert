@@ -4,6 +4,8 @@
 
 Sajten är byggd för en skidåkare som planerar en resa och vill veta var och när chansen för puder är störst.
 
+![Startsidan: Vilken vecka ger oftast puder?](docs/images/startsida.jpg)
+
 ## Vad sajten visar
 
 **Startsidan**
@@ -20,17 +22,31 @@ Sajten är byggd för en skidåkare som planerar en resa och vill veta var och n
 
 - Varje ort visar också hur mycket nysnö som brukar falla, vilken temperatur det brukar vara och om pudret oftast är torrt eller blötare.
 
+![Orterna rankade efter chansen för puder vecka 8, med nysnö, temperatur och torrt puder](docs/images/ranking.jpg)
+
 **Ortsidan**
 
 - **Bästa period:** de veckor som oftast ger puder, med datum. En sammanhängande period går före en enstaka vecka.
 - **Säsongen:** en kalenderremsa över hela säsongen och ett diagram vecka för vecka.
 - **Jämförelse** med en annan ort, och en tabell med alla siffror.
 
+![Ortsidan för St. Anton: bästa period och säsongen vecka för vecka](docs/images/ortsida.jpg)
+
+![Diagrammet vecka för vecka, St. Anton jämfört med Zermatt](docs/images/diagram.jpg)
+
 **Övrigt**
 
 - **Favoriter** sparas i webbläsaren.
 - **Länkar går att dela:** valen står i URL:en.
 - **Om datan:** en egen sida förklarar hur siffrorna räknas och vad de inte säger.
+- **Mobil och mörkt läge:** sajten är byggd för mobilen först och följer systemets ljusa eller mörka läge.
+
+<p>
+  <img src="docs/images/mobil.jpg" alt="Rankingen på mobil" width="300">
+  <img src="docs/images/mobil-mork.jpg" alt="Ortsidan för Åre på mobil i mörkt läge" width="300">
+</p>
+
+> Skärmbilderna är tagna med förhandsdata. Temperaturerna är tillfälliga tills den fulla hämtningen är klar.
 
 ## Så räknas det
 
