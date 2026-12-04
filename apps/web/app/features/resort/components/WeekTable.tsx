@@ -1,0 +1,120 @@
+import type {
+  Resort,
+  SeasonCount,
+  SeasonWeek,
+  WeekProfile,
+} from "@pudersakert/core";
+import { formatCm, formatSafety } from "../../../lib/format";
+
+export interface TableSeries {
+  resort: Resort;
+  profile: readonly WeekProfile[];
+}
+
+interface WeekTableProps {
+  series: readonly TableSeries[];
+  seasons: SeasonCount;
+  highlighted: ReadonlySet<SeasonWeek>;
+  /** Placering 1–3 per vecka för den första serien. */
+  topPlaces: ReadonlyMap<SeasonWeek, number>;
+}
+
+function SafetyCell({ profile }: { profile: WeekProfile }) {
+  if (profile.safety.ratio === null) {
+    return (
+      <td>
+        –<span className="visually-hidden"> data saknas</span>
+      </td>
+    );
+  }
+  return (
+    <td>
+      <span className="week-table__long">
+        {formatSafety(profile.safety).replace(" år", "")}
+      </span>
+      <span className="week-table__short" aria-hidden="true">
+        {formatSafety(profile.safety, true)}
+      </span>
+    </td>
+  );
+}
+
+export function WeekTable({
+  series,
+  seasons,
+  highlighted,
+  topPlaces,
+}: WeekTableProps) {
+  const [first] = series;
+  if (!first) return null;
+  const compare = series.length > 1;
+  return (
+    <div
+      className="week-table-scroll"
+      role="region"
+      aria-label="Tabell"
+      tabIndex={0}
+    >
+      <table className="week-table">
+        <caption>Pudersäkerhet per vecka, senaste {seasons} säsongerna</caption>
+        <thead>
+          {compare ? (
+            <tr>
+              <td />
+              {series.map((s) => (
+                <th key={s.resort.id} scope="colgroup" colSpan={2}>
+                  {s.resort.name}
+                </th>
+              ))}
+            </tr>
+          ) : null}
+          <tr>
+            <th scope="col">Vecka</th>
+            {series.map((s) => [
+              <th key={`${s.resort.id}-ar`} scope="col">
+                År med puder
+              </th>,
+              <th key={`${s.resort.id}-median`} scope="col">
+                Median
+              </th>,
+            ])}
+          </tr>
+        </thead>
+        <tbody>
+          {first.profile.map((row, i) => {
+            const place = topPlaces.get(row.week);
+            const selected = highlighted.has(row.week);
+            return (
+              <tr
+                key={row.week}
+                className={selected ? "week-table__selected" : undefined}
+              >
+                <th scope="row">
+                  v.{row.week}
+                  {place ? (
+                    <sup className="week-table__place">
+                      {place}
+                      <span className="visually-hidden"> (plats {place})</span>
+                    </sup>
+                  ) : null}
+                  {selected ? (
+                    <span className="week-table__chosen">Vald</span>
+                  ) : null}
+                </th>
+                {series.map((s) => [
+                  <SafetyCell
+                    key={`${s.resort.id}-ar`}
+                    profile={s.profile[i]!}
+                  />,
+                  <td key={`${s.resort.id}-median`}>
+                    {formatCm(s.profile[i]!.medianCm)}
+                  </td>,
+                ])}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

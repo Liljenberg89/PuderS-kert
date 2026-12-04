@@ -1,0 +1,199 @@
+.resort-page__back {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.resort-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.resort-page__header h1 {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+}
+
+.resort-page__place {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.resort-page section,
+.resort-page .chip-group,
+.resort-page .week-table-scroll {
+  margin-block-start: var(--space-7);
+}
+
+.resort-facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+}
+
+.resort-facts div {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.resort-facts dt {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.resort-facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.resort-facts__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.top-weeks {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.top-week {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.top-week--highlight {
+  background: var(--color-highlight);
+}
+
+.top-week__place {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.top-week__badge {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+.top-week__week {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+}
+
+.top-week p {
+  margin: 0;
+}
+
+.top-week__safety {
+  font-weight: var(--font-weight-semibold);
+}
+
+.top-week__median {
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 40rem) {
+  .resort-facts,
+  .top-weeks {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Tabell */
+.week-table-scroll {
+  overflow-x: auto;
+}
+
+.week-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-table caption {
+  margin-block-end: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-display);
+  text-align: start;
+}
+
+.week-table th,
+.week-table td {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-border);
+  text-align: end;
+}
+
+.week-table thead th {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.week-table th[scope="row"],
+.week-table thead th:first-child {
+  text-align: start;
+  font-weight: var(--font-weight-medium);
+}
+
+.week-table__selected {
+  background: var(--color-highlight);
+  box-shadow: inset var(--rule-heavy) 0 0 var(--color-accent);
+}
+
+.week-table__place {
+  margin-inline-start: 0.2em;
+  color: var(--color-text-muted);
+}
+
+.week-table__chosen {
+  margin-inline-start: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.week-table__short {
+  display: none;
+}
+
+/* Smal skärm med jämförelse: "9/10". Långa formen finns kvar för skärmläsare. */
+@media (max-width: 39.99rem) {
+  .week-table:has(th[scope="colgroup"]) .week-table__long {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .week-table:has(th[scope="colgroup"]) .week-table__short {
+    display: inline;
+  }
+}

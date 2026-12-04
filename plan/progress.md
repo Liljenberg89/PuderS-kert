@@ -120,3 +120,12 @@
   - kryssrutan "Bara mina favoriter" (`fav=1`)
   - tomt läge med två varianter: "inga favoriter alls" och "inga favoriter i valt land"
   - fokus flyttas till tomt läge bara när användaren själv bockat i filtret.
+
+## T17: Ortsida med fakta, topp 3 och tabell (2026-12-04)
+
+- `/skidort/:id` (`routes/resort.tsx`). Okänt id renderar 404-sidan. Alla 40 ortsidor förrenderas (`prerender` i `react-router.config.ts`).
+- `features/resort`:
+  - `ResortPage`: tillbakalänk med vald vecka, rubrik, `FavoriteButton` med synlig text, fakta i en `<dl>` med svensk tusentalsavgränsare, periodchip, topp 3-kort med "Din vecka" och `WeekTable`.
+  - `WeekTable` stöder redan två serier inför T18, med `colgroup`-rubriker och kort form "9/10" under 40rem. Den långa formen finns kvar för skärmläsare.
+- `useResortQuery` använder standardvärden före hydreringen, så att det förrenderade innehållet (10 säsonger, ingen markering) är sökbart och matchar vid hydreringen. Därefter läses `?v=`, `?ar=` och `?jamfor=`.
+- `verify-build.mjs` kontrollerar också `/skidort/are`.

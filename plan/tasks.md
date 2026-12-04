@@ -79,7 +79,7 @@
   - Gör: `useFavorites` med `useSyncExternalStore` (`getServerSnapshot = []`, okända id ignoreras), stjärnknapp på listan och ortsidan, filtret "Bara mina favoriter" (`fav=1`) och tomt läge med uppmaning.
   - Klart när: tester visar att favoriter sparas i localStorage, att filtret visar bara favoriter, och att tomt läge visas utan favoriter. (AC L2:4)
 
-- [ ] **T17 [frontend]: Ortsida med fakta, topp 3 och tabell**
+- [x] **T17 [frontend]: Ortsida med fakta, topp 3 och tabell**
   - Gör: `/skidort/:id` med ortfakta (land, region, höjder, mäthöjd), topp 3-veckor, periodväljare och en tabell med pudersäkerhet och median per vecka. Markerad vecka från `?v=`. Okänt id ger 404.
   - Klart när: RTL-tester visar fakta, topp 3 och tabell, att `?v=8` markerar v.8, och att okänt id ger 404. (AC L2:5, L2:7)
 
