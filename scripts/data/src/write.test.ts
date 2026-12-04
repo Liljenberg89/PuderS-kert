@@ -1,6 +1,6 @@
 import { DatasetMetaSchema, ResortWeeklyFileSchema } from "@pudersakert/core/schemas";
 import { getResort } from "@pudersakert/core";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -77,5 +77,13 @@ describe("writeDataset", () => {
     await writeDataset(dir, [fileFor("are"), fileFor("salen")], meta, T1);
     await writeDataset(dir, [fileFor("are")], meta, T2);
     expect(await readdir(path.join(dir, "weekly"))).toEqual(["are.json"]);
+  });
+  it("räknar filer med CRLF-radslut (utcheckning på Windows) som oförändrade", async () => {
+    await writeDataset(dir, [fileFor("are")], meta, T1);
+    for (const file of [path.join(dir, "meta.json"), path.join(dir, "weekly", "are.json")]) {
+      await writeFile(file, (await readFile(file, "utf8")).replace(/\n/g, "\r\n"), "utf8");
+    }
+    expect(await writeDataset(dir, [fileFor("are")], meta, T2)).toEqual({ changed: false });
+    expect((await readMeta()).generatedAt).toBe("2026-12-05T10:12:00Z");
   });
 });

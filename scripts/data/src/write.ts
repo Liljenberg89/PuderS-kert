@@ -65,9 +65,10 @@ function serializeMeta(meta: MetaWithoutTime, generatedAt: string): string {
   return `${JSON.stringify({ formatVersion, generatedAt, ...rest }, null, 2)}\n`;
 }
 
+/** Läser en fil med LF-radslut, så att en utcheckning med CRLF (Windows) räknas som oförändrad. */
 async function readIfExists(file: string): Promise<string | null> {
   try {
-    return await readFile(file, "utf8");
+    return (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
@@ -123,19 +124,33 @@ export async function writeDataset(
 
   const tmpDir = path.join(dataDir, `.weekly-${process.pid}.tmp`);
   const oldDir = path.join(dataDir, `.weekly-${process.pid}.old`);
+  const tmpMeta = `${metaFile}.${process.pid}.tmp`;
+  let movedOld = false;
+  let swapped = false;
   try {
     await mkdir(tmpDir, { recursive: true });
     for (const [name, text] of contents) await writeFile(path.join(tmpDir, name), text, "utf8");
-    await rename(weeklyDir, oldDir).catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== "ENOENT") throw error;
-    });
+    await rename(weeklyDir, oldDir).then(
+      () => {
+        movedOld = true;
+      },
+      (error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT") throw error;
+      },
+    );
     await rename(tmpDir, weeklyDir);
-    const tmpMeta = `${metaFile}.${process.pid}.tmp`;
+    swapped = true;
     await writeFile(tmpMeta, serializeMeta(meta, now.toISOString().replace(/\.\d{3}Z$/, "Z")), "utf8");
     await rename(tmpMeta, metaFile);
+  } catch (error) {
+    // Återställ den gamla weekly/ så att ett fel aldrig lämnar data/ trasig eller halvskriven.
+    if (swapped) await rm(weeklyDir, { recursive: true, force: true });
+    if (movedOld) await rename(oldDir, weeklyDir);
+    throw error;
   } finally {
     await rm(tmpDir, { recursive: true, force: true });
     await rm(oldDir, { recursive: true, force: true });
+    await rm(tmpMeta, { force: true });
   }
   return { changed: true };
 }

@@ -62,7 +62,7 @@
 
 ## Leverans 2: webb
 
-- [ ] **T13 [ui]: Visuell identitet och designtokens**
+- [x] **T13 [ui]: Visuell identitet och designtokens**
   - Gör: `ui-designer` tar fram 2–3 riktningar som skisser (färg, typografi, startsidans lista, ortsidans diagram, mobil). När användaren valt en skrivs designtokens som CSS-variabler, och typsnitt och ikoner väljs, allt från egen server.
   - Klart när: användaren har godkänt en riktning och tokens finns i `apps/web`. (AC L2:1)
   - Interaktiv: ja

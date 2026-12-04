@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4173;
+// Egen port, skild från förhandsvisningen på 4173, så att testerna alltid kör mot sitt eget bygge.
+const PORT = 4174;
 
 // Lokalt används installerad Edge (ingen nedladdning). I CI installeras Chromium.
 export default defineConfig({
@@ -16,7 +17,7 @@ export default defineConfig({
   webServer: {
     command: "node scripts/serve.mjs",
     url: `http://localhost:${PORT}/`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     env: { PORT: String(PORT) },
   },
 });

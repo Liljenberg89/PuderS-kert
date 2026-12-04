@@ -128,7 +128,7 @@ Dataskriptet: `npm run data:build`
 
 ### Om-sidan `/om`
 
-Förklarar puderdag (≥ 15 cm på rullande 24 timmar där merparten föll samma dygn, och en lång dump kan ge puderdag flera dygn i rad), pudersäkerhet, mäthöjd, att v.53 räknas in i v.52, och modellens begränsningar: rutnät på ca 9–25 km beroende på modell, underskattar toppar, bra för relativ ranking och inte för exakta cm. Källhänvisning till Open-Meteo enligt CC BY 4.0 med licenslänk och uppgift om att datan är bearbetad (aggregerad), samt "Innehåller modifierad Copernicus Climate Change Service-information".
+Förklarar puderdag (≥ 15 cm på rullande 24 timmar där merparten föll samma dygn, och en lång dump kan ge puderdag flera dygn i rad), pudersäkerhet, mäthöjd, att v.53 räknas in i v.52, och modellens begränsningar: rutnät på ca 25–30 km (ERA5), underskattar toppar, bra för relativ ranking och inte för exakta cm. Källhänvisning till Open-Meteo enligt CC BY 4.0 med licenslänk och uppgift om att datan är bearbetad (aggregerad), samt "Innehåller modifierad Copernicus Climate Change Service-information".
 
 ### Design
 
@@ -160,7 +160,7 @@ Förklarar puderdag (≥ 15 cm på rullande 24 timmar där merparten föll samma
 - **Prestanda:** ingen hämtning vid körning. All data finns i bygget eller som statiska JSON-filer.
 - **Säkerhet och integritet:** inga cookies, ingen spårning, inga anrop till tredje part från webbläsaren. Inga personuppgifter behandlas.
 - **Tillgänglighet:** WCAG 2.2 AA. Tangentbordsnavigering, synligt fokus, kontrast, etiketter på alla kontroller, tabell som alternativ till diagrammet.
-- **SEO:** förrendering med React Router v7 framework-läge (`prerender`). Unik `<title>` och beskrivning per ortsida, JSON-LD (`SkiResort`), sitemap som genereras från ortlistan, robots.txt.
+- **SEO:** förrendering med React Router v8 framework-läge (v7 i den ursprungliga planen, se progress.md) (`prerender`). Unik `<title>` och beskrivning per ortsida, JSON-LD (`SkiResort`), sitemap som genereras från ortlistan, robots.txt.
 - **Licens:** källhänvisning till Open-Meteo enligt CC BY 4.0, med licenslänk och uppgift om att datan är bearbetad, i sidfoten och på om-sidan. Copernicus-raden på om-sidan.
 - **Open-Meteos kvot:** gratisgränserna är 600 per minut, 5 000 per timme och 10 000 viktade anrop per dygn. Den första fulla hämtningen beräknas till cirka 12 200 viktade anrop över 800 HTTP-anrop, alltså cirka 2,5 h körtid fördelad på 2 dygn. Skriptet måste därför kunna återupptas.
 - **Struktur:** npm workspaces `apps/web`, `packages/core` och `scripts/data`, plus katalogen `data/`. Tester med Vitest från start. Ingen zod i klientbunten.

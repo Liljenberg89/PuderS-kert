@@ -26,6 +26,8 @@ describe("aggregateResort", () => {
       timeZone: "Europe/Stockholm",
     });
     expect(file.seasons.map((s) => s.season)).toEqual(["2023/24", "2024/25"]);
+    // Ett riktigt svar (UTC, med LEAD_DAYS) täcker hela säsongen i lokal tid, även v.17 i sommartid.
+    expect(file.seasons.map((s) => s.incompleteWeeks)).toEqual([[], []]);
   });
 
   it("räknar en dump på 22 cm som en puderdag i rätt vecka", () => {

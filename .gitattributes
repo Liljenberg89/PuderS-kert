@@ -1,0 +1,2 @@
+# Genererad data skrivs med LF av dataskriptet. Utan detta checkas den ut med CRLF på Windows.
+data/** text eol=lf

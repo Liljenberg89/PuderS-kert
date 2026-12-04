@@ -198,3 +198,31 @@
   - domänbegrepp, agenter, kommandon och lärdomar.
 - `README.md` är omskriven för v2.
 - T22 (hosting och domän) är **inte gjord**. Den kräver användarens val av värd och tillgång till domänen.
+
+## T13: Visuell identitet (notering i efterhand, 2026-12-04)
+
+- T13 committades i `237dded` men bockades inte av. Det är rättat nu.
+- **Avvikelse från T13 och AC L2:1:** användaren gav uttryckligen fria händer: "låt ui-designer välja den riktning den tror mest på och bygg den direkt, utan mitt godkännande av skisser". Inga alternativa skisser togs fram. `ui-designer` valde riktningen "Snöalmanacka" (`plan/visual-identity.md`) och den byggdes direkt.
+- **Godkännandet sker i efterhand:** användaren granskar sajten via förhandsvisningen. AC L2:1 räknas som uppfyllt först när användaren har godkänt den.
+
+## Granskningar före PR #1 (2026-12-04)
+
+- **`security`, nya beroenden och webben:**
+  - Inget blockerande. `npm audit` ger 0 sårbarheter.
+  - Rättat: e2e-servern tål trasig URL-kodning (`ce72b43`).
+  - Kvar till T22: CSP och säkerhetsheaders hos värden, och att låsa actions på commit-SHA.
+- **`reviewer`, hela branchen:**
+  - Domänlogiken i core är verifierad utan fel.
+  - Rättat:
+    - `writeDataset` återställer gamla `weekly/` och `meta.json` om bytet misslyckas, och lämnar inga tmp-filer. Det finns ett nytt test som injicerar EPERM.
+    - Radslut: `.gitattributes` med `data/** eol=lf`, och läsningen normaliserar CRLF. Därför ger en utcheckning på Windows ingen falsk ändring av `generatedAt`.
+    - E2e kör på en egen port (4174) utan att återanvända en befintlig server. **Resultatet i T21 måste därför köras om** med full data.
+    - Test som låser att en riktig säsong inte ger några ofullständiga veckor (v.17 i sommartid).
+    - PRD:n anger nu React Router v8 och ERA5 på 25–30 km.
+  - **Görs i T12:** `verify-build` ska kräva `meta.json` och en datafil per ort. Det läggs in när `data/` är committad, så att bygget inte kan publicera en tom sajt.
+  - Förslag som inte är åtgärdade:
+    - Länken "Alla orter" behåller inte land, period och favoriter.
+    - Texten "≥ 10/15 cm på ett dygn" kan hänvisa till /om.
+    - En ort med få bedömbara säsonger kan rankas högt.
+    - Kanonisk URL med eller utan avslutande `/` bestäms i T22.
+- **`ui-designer`, designgranskning:** pågår.
