@@ -57,6 +57,8 @@ function profile(ratios: Partial<Record<SeasonWeek, number>>): WeekProfile[] {
       week,
       safety: { hits: Math.round(ratio * 10), seasons: 10, ratio },
       medianCm: 10,
+      medianTempC: null,
+      dryShare: null,
     };
   });
 }

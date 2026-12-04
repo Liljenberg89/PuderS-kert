@@ -24,6 +24,7 @@ Vill du bryta mot en regel? Säg det och fråga först.
 - **Mäthöjd:** `round((bas + topp) / 2)`. Snöfallet hämtas för den höjden.
 - **Säsong:** v.40 år N till v.17 år N+1, etikett `"2024/25"`. Vecka 53 räknas in i vecka 52. Bara avslutade säsonger räknas.
 - **Puderdag:** minst `POWDER_THRESHOLD_CM` på 24 timmar i följd som slutar det dygnet, där minst hälften föll samma dygn. Lokal tid för orten.
+- **Torrt puder:** puderdag där snön föll vid högst `DRY_POWDER_MAX_C` (−5 °C) i snitt, viktat med snöfallet per timme.
 - **Pudersäkerhet:** andel av de senaste N säsongerna (5/10/20) med minst en puderdag i vald vecka eller vecka-intervall, visat som "X av N år". Median-cm är andra sorteringsnyckel.
 - **Datan är modellerad** (ERA5, ~25–30 km). Den duger för att jämföra veckor och orter, inte för exakta cm.
 

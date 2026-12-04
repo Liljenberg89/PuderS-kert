@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createDataset } from "./dataset";
 
 const file = (resortId: string) => ({
-  formatVersion: 1,
+  formatVersion: 2,
   resortId,
   seasons: [],
 });

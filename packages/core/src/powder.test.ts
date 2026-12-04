@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dailySnow,
+  isDryPowderDay,
   isPowderDay,
   POWDER_THRESHOLD_CM,
   seasonDateRange,
@@ -122,6 +123,51 @@ describe("dailySnow", () => {
   });
 });
 
+describe("temperatur", () => {
+  // 2025-02-10 00:00 lokal tid i Stockholm är 2025-02-09 23:00 UTC.
+  const START = "2025-02-09T23:00:00Z";
+
+  /** Tre dygn: 15 cm under dygn 2 (timme 30–32), med temperatur per timme. */
+  function withTemp(temp: (i: number) => number | null): HourlySnowfall {
+    const base = series(START, 72, { 30: 5, 31: 5, 32: 5 });
+    return { ...base, temperatureC: base.values.map((_, i) => temp(i)) };
+  }
+
+  it("ger dygnets medeltemperatur och temperaturen när snön föll", () => {
+    // Kallt på natten (-12), mildare på dagen (-2). Snön föll på natten.
+    const s = withTemp((i) => (i % 24 < 12 ? -12 : -2));
+    const day = dailySnow(s, STOCKHOLM).find((d) => d.date === "2025-02-11")!;
+    expect(day.meanTempC).toBe(-7);
+    expect(day.snowTempC).toBe(-12);
+    expect(isDryPowderDay(day, POWDER_THRESHOLD_CM)).toBe(true);
+  });
+
+  it("räknar puder som föll nära noll som puder men inte torrt", () => {
+    const day = dailySnow(
+      withTemp(() => -1),
+      STOCKHOLM,
+    ).find((d) => d.date === "2025-02-11")!;
+    expect(isPowderDay(day, POWDER_THRESHOLD_CM)).toBe(true);
+    expect(isDryPowderDay(day, POWDER_THRESHOLD_CM)).toBe(false);
+  });
+
+  it("ger null utan temperatur, och ingen torr puderdag", () => {
+    const day = dailySnow(series(START, 72, { 30: 15 }), STOCKHOLM).find(
+      (d) => d.date === "2025-02-11",
+    )!;
+    expect(day.meanTempC).toBeNull();
+    expect(day.snowTempC).toBeNull();
+    expect(isDryPowderDay(day, POWDER_THRESHOLD_CM)).toBe(false);
+  });
+
+  it("hoppar över timmar som saknar temperatur", () => {
+    const s = withTemp((i) => (i === 40 ? null : -4));
+    const day = dailySnow(s, STOCKHOLM).find((d) => d.date === "2025-02-11")!;
+    expect(day.meanTempC).toBe(-4);
+    expect(day.complete).toBe(true);
+  });
+});
+
 describe("weeklyAggregates", () => {
   /** Timserie för en hel säsong som skriptet hämtar den: från måndag v.40 − 2 dagar till söndag v.17, i UTC. */
   function seasonSeries(
@@ -150,6 +196,7 @@ describe("weeklyAggregates", () => {
       8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
     ]);
     expect(rows.every((r) => r.complete && r.season === "2024/25")).toBe(true);
+    expect(rows.every((r) => r.meanTempC === null)).toBe(true);
     for (const row of rows)
       expect(() => WeeklyAggregateSchema.parse(row)).not.toThrow();
   });
@@ -200,5 +247,22 @@ describe("weeklyAggregates", () => {
     const rows = weeklyAggregates(s, STOCKHOLM, 2024);
     expect(rows.find((r) => r.week === 40)?.complete).toBe(true);
     expect(rows.find((r) => r.week === 17)?.complete).toBe(false);
+  });
+
+  it("ger veckans medeltemperatur och torra puderdagar", () => {
+    // Index 45 är första timmen måndag v.40 lokal tid. 20 cm vid -10 °C, resten av säsongen -4 °C.
+    const snow = seasonSeries(2024, (i) => (i === 50 ? 20 : 0));
+    const s = {
+      ...snow,
+      temperatureC: snow.values.map((_, i) => (i === 50 ? -10 : -4)),
+    };
+    const rows = weeklyAggregates(s, STOCKHOLM, 2024);
+    const week40 = rows.find((r) => r.week === 40)!;
+    expect(week40).toMatchObject({ powderDays: 1, dryPowderDays: 1 });
+    expect(week40.meanTempC).toBeCloseTo(-4 - 6 / (7 * 24), 2);
+    expect(rows.find((r) => r.week === 41)).toMatchObject({
+      dryPowderDays: 0,
+      meanTempC: -4,
+    });
   });
 });

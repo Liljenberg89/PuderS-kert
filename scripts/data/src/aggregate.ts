@@ -16,7 +16,7 @@ export interface SeasonInput {
   response: OpenMeteoArchiveResponse;
 }
 
-/** En orts veckoaggregat i format v1, från validerade svar. Säsongerna sorteras. */
+/** En orts veckoaggregat i aktuellt format, från validerade svar. Säsongerna sorteras. */
 export function aggregateResort(
   resort: Resort,
   seasons: readonly SeasonInput[],

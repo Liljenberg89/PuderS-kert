@@ -24,8 +24,8 @@ export function buildMeta(input: {
       provider: "Open-Meteo",
       endpoint: ARCHIVE_ENDPOINT,
       model: input.model,
-      variable: "snowfall",
-      unit: "cm",
+      variable: "snowfall, temperature_2m",
+      unit: "cm, °C",
       license: "CC BY 4.0",
       attributionUrl: "https://open-meteo.com/",
     },
@@ -52,8 +52,10 @@ export function serializeResortFile(file: ResortWeeklyFile): string {
     JSON.stringify({
       season: row.season,
       powderDays: row.powderDays,
+      dryPowderDays: row.dryPowderDays,
       max24hCm: row.max24hCm,
       totalCm: row.totalCm,
+      meanTempC: row.meanTempC,
       incompleteWeeks: row.incompleteWeeks,
     }),
   );

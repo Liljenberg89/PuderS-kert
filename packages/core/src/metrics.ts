@@ -11,13 +11,21 @@ export interface Safety {
   ratio: number | null;
 }
 
-export interface RankedResort {
+/** Väder i ett vecka-intervall, räknat över de fullständiga säsongerna. */
+export interface Weather {
+  /** Median av intervallets medeltemperatur per säsong, i °C. null utan temperaturdata. */
+  medianTempC: number | null;
+  /** Andel av puderdagarna som var torrt puder (kallt snöfall). null utan puderdagar. */
+  dryShare: number | null;
+}
+
+export interface RankedResort extends Weather {
   resort: Resort;
   safety: Safety;
   medianCm: number | null;
 }
 
-export interface WeekProfile {
+export interface WeekProfile extends Weather {
   week: SeasonWeek;
   safety: Safety;
   medianCm: number | null;
@@ -84,6 +92,35 @@ export function medianTotalCm(
   );
 }
 
+/** Temperatur och torrt puder för intervallet. */
+export function weather(
+  file: ResortWeeklyFile,
+  range: WeekRange,
+  count: SeasonCount,
+): Weather {
+  const { seasons, indexes } = completeSeasons(file, range, count);
+  const temps = seasons.flatMap((row) => {
+    const values = indexes.flatMap((i) => {
+      const value = row.meanTempC[i];
+      return value === null || value === undefined ? [] : [value];
+    });
+    return values.length > 0
+      ? [values.reduce((a, b) => a + b, 0) / values.length]
+      : [];
+  });
+  let powder = 0;
+  let dry = 0;
+  for (const row of seasons)
+    for (const i of indexes) {
+      powder += row.powderDays[i]!;
+      dry += row.dryPowderDays[i]!;
+    }
+  return {
+    medianTempC: median(temps),
+    dryShare: powder > 0 ? dry / powder : null,
+  };
+}
+
 /** Fallande, med null sist. */
 function compareDesc(a: number | null, b: number | null): number {
   if (a === b) return 0;
@@ -105,6 +142,7 @@ export function rankResorts(
       resort,
       safety: powderSafety(data, range, count),
       medianCm: medianTotalCm(data, range, count),
+      ...weather(data, range, count),
     }))
     .sort(
       (a, b) =>
@@ -125,6 +163,7 @@ export function weeklyProfile(
       week,
       safety: powderSafety(file, range, count),
       medianCm: medianTotalCm(file, range, count),
+      ...weather(file, range, count),
     };
   });
 }

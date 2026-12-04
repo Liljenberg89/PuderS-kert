@@ -1,5 +1,5 @@
 /** Version av filformatet i data/. Höjs när formatet ändras, och läsare och skrivare ändras i samma commit. */
-export const DATA_FORMAT_VERSION = 1;
+export const DATA_FORMAT_VERSION = 2;
 
 /** Säsongens veckor i säsongsordning: v.40–52, sedan v.1–17. Vecka 53 slås ihop med 52. */
 export const SEASON_WEEKS = [
@@ -14,6 +14,12 @@ export type SeasonWeek = (typeof SEASON_WEEKS)[number];
  * Kalibreras mot riktig data i T12 innan den låses.
  */
 export const POWDER_THRESHOLD_CM = 15;
+
+/**
+ * Torrt puder: en puderdag där snön föll vid högst så här många grader i snitt (viktat med snöfallet).
+ * Lätt, torr snö kräver kyla. Nära noll blir den tung och blöt.
+ */
+export const DRY_POWDER_MAX_C = -5;
 
 /** Veckan som visas när ingen vecka valts och det inte är säsong. */
 export const FALLBACK_WEEK: SeasonWeek = 8;

@@ -1,4 +1,5 @@
 import {
+  DRY_POWDER_MAX_C,
   POWDER_THRESHOLD_CM,
   SEASON_WEEKS,
   type SeasonWeek,
@@ -24,6 +25,8 @@ const WINDOW_HOURS = 24;
 export interface HourlySnowfall {
   firstHourEndUtc: number;
   values: readonly (number | null)[];
+  /** Temperatur i °C för samma timmar som `values`. Saknas den blir temperaturmåtten null. */
+  temperatureC?: readonly (number | null)[];
 }
 
 export interface DailySnow {
@@ -34,6 +37,10 @@ export interface DailySnow {
    */
   max24hCm: number | null;
   totalCm: number;
+  /** Dygnets medeltemperatur, eller null om temperatur saknas. */
+  meanTempC: number | null;
+  /** Temperaturen när snön föll, viktad med snöfallet per timme. null utan snö eller temperatur. */
+  snowTempC: number | null;
   /** false om timdata saknas för dygnet eller för något av dess fönster. */
   complete: boolean;
 }
@@ -65,6 +72,10 @@ interface DayState {
   max: number | null;
   total: number;
   gap: boolean;
+  tempSum: number;
+  tempHours: number;
+  snowTempSum: number;
+  snowWithTemp: number;
 }
 
 /**
@@ -79,7 +90,7 @@ export function dailySnow(
   series: HourlySnowfall,
   timeZone: string,
 ): DailySnow[] {
-  const { values, firstHourEndUtc } = series;
+  const { values, firstHourEndUtc, temperatureC } = series;
   // Dygnet en timme hör till avgörs av timmens början: (slut − 1 h).
   const slotDates = values.map((_, i) =>
     localDate(firstHourEndUtc + (i - 1) * HOUR_S, timeZone),
@@ -90,11 +101,28 @@ export function dailySnow(
     const date = slotDates[i]!;
     let day = days.get(date);
     if (!day) {
-      day = { max: null, total: 0, gap: false };
+      day = {
+        max: null,
+        total: 0,
+        gap: false,
+        tempSum: 0,
+        tempHours: 0,
+        snowTempSum: 0,
+        snowWithTemp: 0,
+      };
       days.set(date, day);
     }
     if (value === null) day.gap = true;
     else day.total += value;
+    const temp = temperatureC?.[i];
+    if (temp !== null && temp !== undefined) {
+      day.tempSum += temp;
+      day.tempHours += 1;
+      if (value !== null && value > 0) {
+        day.snowTempSum += value * temp;
+        day.snowWithTemp += value;
+      }
+    }
 
     if (i < WINDOW_HOURS - 1) {
       day.gap = true; // för lite återblick för att bedöma fönstret
@@ -124,6 +152,9 @@ export function dailySnow(
       date,
       max24hCm: day.max,
       totalCm: round2(day.total),
+      meanTempC: day.tempHours > 0 ? day.tempSum / day.tempHours : null,
+      snowTempC:
+        day.snowWithTemp > 0 ? day.snowTempSum / day.snowWithTemp : null,
       complete: !day.gap && !isEdge,
     };
   });
@@ -131,6 +162,15 @@ export function dailySnow(
 
 export function isPowderDay(day: DailySnow, thresholdCm: number): boolean {
   return day.max24hCm !== null && day.max24hCm >= thresholdCm;
+}
+
+/** Puderdag där snön föll i kyla, alltså lätt och torr snö. */
+export function isDryPowderDay(day: DailySnow, thresholdCm: number): boolean {
+  return (
+    isPowderDay(day, thresholdCm) &&
+    day.snowTempC !== null &&
+    day.snowTempC <= DRY_POWDER_MAX_C
+  );
 }
 
 /** Veckoaggregat för en säsong: 30 rader i säsongsordning. Vecka 53 räknas in i vecka 52. */
@@ -148,25 +188,36 @@ export function weeklyAggregates(
     season,
     week,
     powderDays: 0,
+    dryPowderDays: 0,
     max24hCm: 0,
     totalCm: 0,
+    meanTempC: null,
     complete: true,
   }));
+  const temps: number[][] = rows.map(() => []);
 
   const { first, last } = seasonDateRange(startYear);
   for (let date = first; date <= last; date = addDays(date, 1)) {
     const position = seasonOf(date);
     if (!position || position.startYear !== startYear) continue;
-    const row = rows[seasonWeekIndex(position.week)]!;
+    const index = seasonWeekIndex(position.week);
+    const row = rows[index]!;
     const day = days.get(date);
     if (!day) {
       row.complete = false;
       continue;
     }
     if (isPowderDay(day, thresholdCm)) row.powderDays += 1;
+    if (isDryPowderDay(day, thresholdCm)) row.dryPowderDays += 1;
+    if (day.meanTempC !== null) temps[index]!.push(day.meanTempC);
     row.max24hCm = Math.max(row.max24hCm, day.max24hCm ?? 0);
     row.totalCm = round2(row.totalCm + day.totalCm);
     if (!day.complete) row.complete = false;
   }
+  rows.forEach((row, i) => {
+    const week = temps[i]!;
+    if (week.length > 0)
+      row.meanTempC = round2(week.reduce((a, b) => a + b, 0) / week.length);
+  });
   return rows;
 }

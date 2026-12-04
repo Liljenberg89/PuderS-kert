@@ -30,6 +30,7 @@ Experiment (T11, `npm run data:experiment`), säsong 2023/24, snöfall i cm:
 - Anropen görs i **UTC** (`timezone=GMT`, `timeformat=unixtime`). Omvandlingen till lokal tid med sommartid görs i core.
 - **Ett anrop per ort × säsong**, från måndag v.40 − 2 dygn till söndag v.17 (cirka 15 i vikt). Totalt 800 anrop och 12 174 i vikt för 20 säsonger.
 - En **viktbudget** sparas i `.cache/open-meteo/v1/usage.json` och håller anropen under 90 % av gränserna per minut, timme och dygn (`--max-weight`, standard 9 000/dygn), med minst 1 s mellan anrop. Tim- och dygnsgräns från servern stoppar körningen med exit 2, så att den kan köras igen senare från cachen.
+- **Temperaturen hämtas i samma anrop** (`hourly=snowfall,temperature_2m`, tillägg 2026-12-04). Open-Meteo räknar upp till 10 variabler som ett anrop, så vikten är oförändrad. Med `era5_seamless` kommer temperaturen från ERA5-Land (~9 km) nedskalad till mäthöjden, och den är därmed bättre än snöfallet. Den ger veckans medeltemperatur och andelen **torrt puder**: puderdagar där snön föll vid högst −5 °C i snitt, viktat med snöfallet (`DRY_POWDER_MAX_C`). Dataformatet blev v2.
 - **Den första hämtningen körs lokalt.** GitHub-hostade runners delar IP, och därmed kvoten, med andra. Den årliga uppdateringen (en ny säsong, cirka 620 i vikt) kan köras lokalt eller i CI, och det beslutet tas i driftsättningsuppgiften. Körs den i CI måste `.cache/` sparas mellan körningarna.
 
 ## Alternativ som övervägdes
@@ -43,4 +44,5 @@ Experiment (T11, `npm run data:experiment`), säsong 2023/24, snöfall i cm:
 
 - Byts modell eller mäthöjd ändras cachenyckeln och allt hämtas om (cirka 2 dygn).
 - `measuredAt.gridElevation` i dataformatet blir lika med begärd höjd, eftersom Open-Meteo ekar den begärda höjden när `elevation` anges. Den verkliga cellhöjden syns bara med `elevation=nan` (tabellen ovan). Fältet ger alltså ingen information i v1, och kalibreringsrapporten kan inte jämföra höjderna. Att hämta cellhöjden separat är en möjlig förbättring.
+- Tillägget av temperatur ändrade cachenyckeln, så de 498 säsonger som redan hämtats utan temperatur hämtades om.
 - Nordiska orter får få puderdagar vid 15 cm i ERA5. Gränsen bestäms i T12 utifrån kalibreringsrapporten.

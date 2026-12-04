@@ -40,6 +40,8 @@ describe("levelRuns", () => {
       week,
       safety: { hits: 0, seasons: ratio === null ? 0 : 20, ratio },
       medianCm: null,
+      medianTempC: null,
+      dryShare: null,
     }));
     const runs = levelRuns(profile);
     expect(runs.get("mycket-goda")).toEqual([

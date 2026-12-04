@@ -1,4 +1,5 @@
 import {
+  DATA_FORMAT_VERSION,
   SEASON_WEEKS,
   seasonLabel,
   type ResortWeeklyFile,
@@ -12,6 +13,10 @@ interface FixtureOptions {
   powder?: (week: SeasonWeek, season: number) => number;
   /** Snö i cm per vecka. */
   totalCm?: (week: SeasonWeek, season: number) => number;
+  /** Medeltemperatur i °C per vecka. */
+  tempC?: (week: SeasonWeek, season: number) => number | null;
+  /** Andel av puderdagarna som är torra (avrundas nedåt). */
+  dryShare?: number;
 }
 
 /** Datafil för tester av webben. */
@@ -22,8 +27,10 @@ export function fixtureFile(
   const count = options.seasons ?? 10;
   const powder = options.powder ?? (() => 0);
   const totalCm = options.totalCm ?? (() => 10);
+  const tempC = options.tempC ?? (() => -8);
+  const dryShare = options.dryShare ?? 1;
   return {
-    formatVersion: 1,
+    formatVersion: DATA_FORMAT_VERSION,
     resortId,
     measuredAt: {
       lat: 0,
@@ -36,8 +43,12 @@ export function fixtureFile(
     seasons: Array.from({ length: count }, (_, s) => ({
       season: seasonLabel(2024 - count + 1 + s),
       powderDays: SEASON_WEEKS.map((w) => powder(w, s)),
+      dryPowderDays: SEASON_WEEKS.map((w) =>
+        Math.floor(powder(w, s) * dryShare),
+      ),
       max24hCm: SEASON_WEEKS.map((w) => (powder(w, s) > 0 ? 20 : 5)),
       totalCm: SEASON_WEEKS.map((w) => totalCm(w, s)),
+      meanTempC: SEASON_WEEKS.map((w) => tempC(w, s)),
       incompleteWeeks: [],
     })),
   };

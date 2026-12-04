@@ -12,7 +12,7 @@ describe("buildUrl", () => {
 
   it("ber om snöfall per timme i GMT med unixtid, höjd och låst modell", () => {
     expect(url.origin + url.pathname).toBe("https://archive-api.open-meteo.com/v1/archive");
-    expect(url.searchParams.get("hourly")).toBe("snowfall");
+    expect(url.searchParams.get("hourly")).toBe("snowfall,temperature_2m");
     expect(url.searchParams.get("timezone")).toBe("GMT");
     expect(url.searchParams.get("timeformat")).toBe("unixtime");
     expect(url.searchParams.get("elevation")).toBe("827");
@@ -36,7 +36,9 @@ describe("OpenMeteoArchiveResponseSchema", () => {
     const valid = fakeSeasonResponse(2024);
     const parse = (value: unknown) => OpenMeteoArchiveResponseSchema.safeParse(value).success;
     expect(parse({ ...valid, utc_offset_seconds: 3600 })).toBe(false);
-    expect(parse({ ...valid, hourly_units: { time: "unixtime", snowfall: "mm" } })).toBe(false);
+    expect(parse({ ...valid, hourly_units: { ...valid.hourly_units, snowfall: "mm" } })).toBe(false);
+    expect(parse({ ...valid, hourly_units: { ...valid.hourly_units, temperature_2m: "°F" } })).toBe(false);
+    expect(parse({ ...valid, hourly: { ...valid.hourly, temperature_2m: [1] } })).toBe(false);
     expect(parse({ ...valid, hourly: { ...valid.hourly, snowfall: [1] } })).toBe(false);
     const gap = [...valid.hourly.time];
     gap[10] = gap[10]! + 60;

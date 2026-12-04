@@ -54,8 +54,12 @@ export const WeeklyAggregateSchema = z.object({
   week: SeasonWeekSchema,
   /** 0–14: v.52 kan innehålla v.53. */
   powderDays: z.number().int().min(0).max(14),
+  /** Puderdagar där snön föll vid högst DRY_POWDER_MAX_C. */
+  dryPowderDays: z.number().int().min(0).max(14),
   max24hCm: z.number().min(0),
   totalCm: z.number().min(0),
+  /** Veckans medeltemperatur i °C, eller null om temperatur saknas. */
+  meanTempC: z.number().min(-90).max(60).nullable(),
   complete: z.boolean(),
 });
 
@@ -64,20 +68,32 @@ export type WeeklyAggregate = z.infer<typeof WeeklyAggregateSchema>;
 const weekColumn = z.array(z.number().int().min(0)).length(SEASON_WEEKS.length);
 
 /** En säsong för en ort i kolumnformat: index i varje array motsvarar SEASON_WEEKS. */
-export const SeasonRowSchema = z.object({
-  season: SeasonLabelSchema,
-  powderDays: z
-    .array(z.number().int().min(0).max(14))
-    .length(SEASON_WEEKS.length),
-  max24hCm: weekColumn,
-  totalCm: weekColumn,
-  /** Veckor med luckor i timdatan. Deras värden används aldrig i måtten. */
-  incompleteWeeks: z.array(SeasonWeekSchema),
-});
+const dayColumn = z
+  .array(z.number().int().min(0).max(14))
+  .length(SEASON_WEEKS.length);
+
+export const SeasonRowSchema = z
+  .object({
+    season: SeasonLabelSchema,
+    powderDays: dayColumn,
+    dryPowderDays: dayColumn,
+    max24hCm: weekColumn,
+    totalCm: weekColumn,
+    /** Medeltemperatur per vecka, avrundad till hela °C. */
+    meanTempC: z
+      .array(z.number().int().min(-90).max(60).nullable())
+      .length(SEASON_WEEKS.length),
+    /** Veckor med luckor i timdatan. Deras värden används aldrig i måtten. */
+    incompleteWeeks: z.array(SeasonWeekSchema),
+  })
+  .refine(
+    (row) => row.dryPowderDays.every((dry, i) => dry <= row.powderDays[i]!),
+    "dryPowderDays kan inte vara fler än powderDays",
+  );
 
 export type SeasonRow = z.infer<typeof SeasonRowSchema>;
 
-/** data/weekly/<resortId>.json, format v1. */
+/** data/weekly/<resortId>.json, format v2. */
 export const ResortWeeklyFileSchema = z.object({
   formatVersion: z.literal(DATA_FORMAT_VERSION),
   resortId: z.string().min(1),
@@ -108,7 +124,7 @@ export const ResortWeeklyFileSchema = z.object({
 
 export type ResortWeeklyFile = z.infer<typeof ResortWeeklyFileSchema>;
 
-/** data/meta.json, format v1. */
+/** data/meta.json, format v2. */
 export const DatasetMetaSchema = z.object({
   formatVersion: z.literal(DATA_FORMAT_VERSION),
   generatedAt: z.iso.datetime(),

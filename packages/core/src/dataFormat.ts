@@ -17,8 +17,12 @@ export function toSeasonRow(rows: readonly WeeklyAggregate[]): SeasonRow {
   return {
     season,
     powderDays: rows.map((row) => row.powderDays),
+    dryPowderDays: rows.map((row) => row.dryPowderDays),
     max24hCm: rows.map((row) => Math.round(row.max24hCm)),
     totalCm: rows.map((row) => Math.round(row.totalCm)),
+    meanTempC: rows.map((row) =>
+      row.meanTempC === null ? null : Math.round(row.meanTempC) || 0,
+    ),
     incompleteWeeks: rows.filter((row) => !row.complete).map((row) => row.week),
   };
 }
@@ -30,8 +34,10 @@ export function expandRows(file: ResortWeeklyFile): WeeklyAggregate[] {
       season: row.season,
       week,
       powderDays: row.powderDays[i]!,
+      dryPowderDays: row.dryPowderDays[i]!,
       max24hCm: row.max24hCm[i]!,
       totalCm: row.totalCm[i]!,
+      meanTempC: row.meanTempC[i]!,
       complete: !row.incompleteWeeks.includes(week),
     })),
   );

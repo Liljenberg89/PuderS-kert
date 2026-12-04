@@ -7,7 +7,7 @@ import {
   type Resort,
   type SeasonStartYear,
 } from "@pudersakert/core";
-import { LEAD_DAYS, type SeasonRequest } from "./openMeteo";
+import { HOURLY_VARIABLES, LEAD_DAYS, type SeasonRequest } from "./openMeteo";
 
 export interface Job {
   resortId: string;
@@ -52,7 +52,7 @@ export function planJobs(
           model,
           startYear,
         },
-        weight: estimateWeight(daysInclusive(addDays(first, -LEAD_DAYS), last)),
+        weight: estimateWeight(daysInclusive(addDays(first, -LEAD_DAYS), last), HOURLY_VARIABLES.length),
       };
     }),
   );

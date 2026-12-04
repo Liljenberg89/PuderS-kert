@@ -10,6 +10,7 @@ import {
   SEASON_WEEKS,
   toSeasonRow,
   topWeeks,
+  weather,
   weeklyProfile,
   type ResortWeeklyFile,
   type SeasonRow,
@@ -23,7 +24,16 @@ import {
 } from "./schemas";
 
 type WeekSpec = Partial<
-  Record<number, { powder?: number; total?: number; incomplete?: boolean }>
+  Record<
+    number,
+    {
+      powder?: number;
+      dry?: number;
+      total?: number;
+      temp?: number | null;
+      incomplete?: boolean;
+    }
+  >
 >;
 
 /** En säsongsrad där alla veckor är 0 utom de som anges. */
@@ -31,15 +41,20 @@ function seasonRow(season: string, weeks: WeekSpec = {}): SeasonRow {
   return {
     season,
     powderDays: SEASON_WEEKS.map((w) => weeks[w]?.powder ?? 0),
+    dryPowderDays: SEASON_WEEKS.map((w) => weeks[w]?.dry ?? 0),
     max24hCm: SEASON_WEEKS.map((w) => ((weeks[w]?.powder ?? 0) > 0 ? 20 : 0)),
     totalCm: SEASON_WEEKS.map((w) => weeks[w]?.total ?? 0),
+    meanTempC: SEASON_WEEKS.map((w) => {
+      const temp = weeks[w]?.temp;
+      return temp === undefined ? -5 : temp;
+    }),
     incompleteWeeks: SEASON_WEEKS.filter((w) => weeks[w]?.incomplete),
   };
 }
 
 function file(resortId: string, seasons: SeasonRow[]): ResortWeeklyFile {
   return {
-    formatVersion: 1,
+    formatVersion: 2,
     resortId,
     measuredAt: {
       lat: 63,
@@ -78,7 +93,7 @@ describe("scheman för dataformat v1", () => {
   it("avvisar fel formatVersion, fel veckor och felaktig radlängd", () => {
     const valid = file("are", [seasonRow("2024/25")]);
     expect(
-      ResortWeeklyFileSchema.safeParse({ ...valid, formatVersion: 2 }).success,
+      ResortWeeklyFileSchema.safeParse({ ...valid, formatVersion: 1 }).success,
     ).toBe(false);
     expect(
       ResortWeeklyFileSchema.safeParse({
@@ -90,6 +105,11 @@ describe("scheman för dataformat v1", () => {
     expect(SeasonRowSchema.safeParse(short).success).toBe(false);
   });
 
+  it("avvisar fler torra puderdagar än puderdagar", () => {
+    const row = seasonRow("2024/25", { 8: { powder: 1, dry: 2 } });
+    expect(SeasonRowSchema.safeParse(row).success).toBe(false);
+  });
+
   it("avvisar säsonger som inte är sorterade och unika", () => {
     const rows = [seasonRow("2024/25"), seasonRow("2023/24")];
     expect(ResortWeeklyFileSchema.safeParse(file("are", rows)).success).toBe(
@@ -99,7 +119,7 @@ describe("scheman för dataformat v1", () => {
 
   it("validerar metadata", () => {
     const meta = {
-      formatVersion: 1,
+      formatVersion: 2,
       generatedAt: "2026-12-05T10:12:00Z",
       powderThresholdCm: 15,
       seasons: ["2024/25", "2025/26"],
@@ -121,13 +141,57 @@ describe("scheman för dataformat v1", () => {
   });
 });
 
+describe("weather", () => {
+  const range = makeWeekRange(8, 9)!;
+
+  it("ger medianen av intervallets medeltemperatur per säsong", () => {
+    const data = file("are", [
+      seasonRow("2022/23", { 8: { temp: -10 }, 9: { temp: -6 } }),
+      seasonRow("2023/24", { 8: { temp: -2 }, 9: { temp: -2 } }),
+      seasonRow("2024/25", { 8: { temp: -12 }, 9: { temp: null } }),
+    ]);
+    // Säsongernas medel: -8, -2 och -12 (null räknas inte). Medianen är -8.
+    expect(weather(data, range, 5).medianTempC).toBe(-8);
+  });
+
+  it("ger andelen puderdagar som var torra", () => {
+    const data = file("are", [
+      seasonRow("2023/24", { 8: { powder: 2, dry: 1 } }),
+      seasonRow("2024/25", { 9: { powder: 2, dry: 2 } }),
+    ]);
+    expect(weather(data, range, 5).dryShare).toBe(0.75);
+  });
+
+  it("ger null utan puderdagar och utan temperatur", () => {
+    const data = file("are", [
+      seasonRow("2024/25", { 8: { temp: null }, 9: { temp: null } }),
+    ]);
+    expect(weather(data, range, 5)).toEqual({
+      medianTempC: null,
+      dryShare: null,
+    });
+  });
+
+  it("räknar inte säsonger med luckor i intervallet", () => {
+    const data = file("are", [
+      seasonRow("2023/24", { 8: { powder: 1, dry: 0, temp: -1 } }),
+      seasonRow("2024/25", {
+        8: { powder: 1, dry: 1, temp: -20, incomplete: true },
+      }),
+    ]);
+    expect(weather(data, range, 5)).toEqual({ medianTempC: -3, dryShare: 0 });
+  });
+});
+
 describe("toSeasonRow och expandRows", () => {
   const rows: WeeklyAggregate[] = SEASON_WEEKS.map((week, i) => ({
     season: "2024/25",
     week,
     powderDays: i % 3,
+    dryPowderDays: i % 2 === 0 ? i % 3 : 0,
     max24hCm: i * 2,
     totalCm: i * 5,
+    meanTempC: week === 48 ? null : 0 - i,
     complete: week !== 47,
   }));
 

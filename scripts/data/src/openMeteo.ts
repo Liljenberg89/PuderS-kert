@@ -20,8 +20,11 @@ export interface SeasonRequest {
   startYear: number;
 }
 
+/** Variabler per timme. Upp till 10 variabler kostar som ett anrop hos Open-Meteo. */
+export const HOURLY_VARIABLES = ["snowfall", "temperature_2m"] as const;
+
 /**
- * URL för en orts säsong: snöfall per timme i GMT med unixtid.
+ * URL för en orts säsong: snöfall och temperatur per timme i GMT med unixtid.
  * API:ts `timezone` hanterar inte sommartid, så konvertering till lokal tid görs i core.
  */
 export function buildUrl(request: SeasonRequest): URL {
@@ -32,7 +35,7 @@ export function buildUrl(request: SeasonRequest): URL {
   url.searchParams.set("elevation", String(request.elevation));
   url.searchParams.set("start_date", addDays(first, -LEAD_DAYS));
   url.searchParams.set("end_date", last);
-  url.searchParams.set("hourly", "snowfall");
+  url.searchParams.set("hourly", HOURLY_VARIABLES.join(","));
   url.searchParams.set("models", request.model);
   url.searchParams.set("timezone", "GMT");
   url.searchParams.set("timeformat", "unixtime");
@@ -47,15 +50,24 @@ export const OpenMeteoArchiveResponseSchema = z
     elevation: z.number(),
     utc_offset_seconds: z.literal(0),
     timezone: z.string(),
-    hourly_units: z.object({ time: z.literal("unixtime"), snowfall: z.literal("cm") }),
+    hourly_units: z.object({
+      time: z.literal("unixtime"),
+      snowfall: z.literal("cm"),
+      temperature_2m: z.literal("°C"),
+    }),
     hourly: z.object({
       // En säsong är ca 5 100 timmar. Taket skyddar mot orimligt stora svar.
       time: z.array(z.number().int()).min(1).max(MAX_HOURS),
       snowfall: z.array(z.number().nullable()).max(MAX_HOURS),
+      // Rimlighetsintervall: skyddar mot korrupt data, inte bara mot fel typ.
+      temperature_2m: z.array(z.number().min(-90).max(60).nullable()).max(MAX_HOURS),
     }),
   })
   .refine((r) => r.hourly.time.length === r.hourly.snowfall.length, {
     message: "time och snowfall har olika längd",
+  })
+  .refine((r) => r.hourly.time.length === r.hourly.temperature_2m.length, {
+    message: "time och temperature_2m har olika längd",
   })
   .refine((r) => r.hourly.time.every((t, i) => i === 0 || t - r.hourly.time[i - 1]! === HOUR_S), {
     message: "Tidsserien är inte sammanhängande i steg om en timme",
@@ -63,7 +75,14 @@ export const OpenMeteoArchiveResponseSchema = z
 
 export type OpenMeteoArchiveResponse = z.infer<typeof OpenMeteoArchiveResponseSchema>;
 
-/** Open-Meteos värde vid tid t är snöfallet under timmen som slutar vid t. */
+/**
+ * Open-Meteos snöfall vid tid t gäller timmen som slutar vid t. Temperaturen är ett ögonblicksvärde
+ * vid t, vilket räcker för medeltemperatur per dygn och vecka.
+ */
 export function toHourlySnowfall(response: OpenMeteoArchiveResponse): HourlySnowfall {
-  return { firstHourEndUtc: response.hourly.time[0]!, values: response.hourly.snowfall };
+  return {
+    firstHourEndUtc: response.hourly.time[0]!,
+    values: response.hourly.snowfall,
+    temperatureC: response.hourly.temperature_2m,
+  };
 }

@@ -8,6 +8,7 @@ const HOUR_S = 3600;
 export function fakeSeasonResponse(
   startYear: number,
   snowfall: (index: number) => number | null = () => 0.1,
+  temperature: (index: number) => number | null = () => -8,
 ): OpenMeteoArchiveResponse {
   const { first, last } = seasonDateRange(startYear);
   const start = Date.parse(`${first}T00:00Z`) / 1000 - 2 * DAY_S;
@@ -20,8 +21,12 @@ export function fakeSeasonResponse(
     elevation: 874,
     utc_offset_seconds: 0,
     timezone: "GMT",
-    hourly_units: { time: "unixtime", snowfall: "cm" },
-    hourly: { time, snowfall: time.map((_, i) => snowfall(i)) },
+    hourly_units: { time: "unixtime", snowfall: "cm", temperature_2m: "°C" },
+    hourly: {
+      time,
+      snowfall: time.map((_, i) => snowfall(i)),
+      temperature_2m: time.map((_, i) => temperature(i)),
+    },
   };
 }
 

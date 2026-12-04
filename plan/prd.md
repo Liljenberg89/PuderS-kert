@@ -60,22 +60,26 @@ Timvärden för snöfall i cm från Open-Meteos archive-API per ort och säsong,
 
 ### Veckoaggregat (`data/`, genereras, committas)
 
-Lagras som en fil per ort i kolumnformat (`data/weekly/<id>.json`) plus `data/meta.json`, enligt `formatVersion: 1`. `data/` är en vanlig katalog och ingen workspace. Logiskt innehåll per ort × säsong × vecka:
+Lagras som en fil per ort i kolumnformat (`data/weekly/<id>.json`) plus `data/meta.json`, enligt `formatVersion: 2` (v2 lade till temperatur och torrt puder 2026-12-04). `data/` är en vanlig katalog och ingen workspace. Logiskt innehåll per ort × säsong × vecka:
 
-| Fält         | Betydelse                                                               |
-| ------------ | ----------------------------------------------------------------------- |
-| `season`     | t.ex. `"2024/25"` (start v.40 2024, slut v.17 2025)                     |
-| `week`       | ISO-vecka i v.40–52 eller v.1–17. Vecka 53 slås ihop med vecka 52.      |
-| `powderDays` | antal dagar i veckan då en puderdag inträffade (se Kantfall och regler) |
-| `max24hCm`   | största snöfallet under 24 timmar i följd                               |
-| `totalCm`    | summa nysnö under veckan                                                |
-| `complete`   | `false` om timdata saknas för veckan                                    |
+| Fält            | Betydelse                                                               |
+| --------------- | ----------------------------------------------------------------------- |
+| `season`        | t.ex. `"2024/25"` (start v.40 2024, slut v.17 2025)                     |
+| `week`          | ISO-vecka i v.40–52 eller v.1–17. Vecka 53 slås ihop med vecka 52.      |
+| `powderDays`    | antal dagar i veckan då en puderdag inträffade (se Kantfall och regler) |
+| `dryPowderDays` | puderdagar där snön föll vid högst −5 °C i snitt (torrt puder)          |
+| `max24hCm`      | största snöfallet under 24 timmar i följd                               |
+| `totalCm`       | summa nysnö under veckan                                                |
+| `meanTempC`     | veckans medeltemperatur i hela °C, `null` om temperatur saknas          |
+| `complete`      | `false` om timdata saknas för veckan                                    |
 
 Storlek: 40 orter × 30 veckor × 20 säsonger, cirka 24 000 rader. Det ska rymmas i några hundra kB okomprimerat.
 
 ### Härledda mått (räknas ut i `packages/core`, används av webben)
 
 - **Pudersäkerhet** för ort + veckointervall + period = antal säsonger med `powderDays ≥ 1` i någon vecka i intervallet, delat med antalet säsonger där **alla** veckor i intervallet har `complete = true`. Visas som "X av N år".
+- **Temperatur** för ort + veckointervall + period = median av intervallets medeltemperatur per fullständig säsong.
+- **Torrt puder** = andelen av puderdagarna i intervallet (fullständiga säsonger) som var torra.
 - **Median-cm** för ort + veckointervall + period = median av summan av `totalCm` över intervallet, per fullständig säsong.
 
 ## Behörighet
