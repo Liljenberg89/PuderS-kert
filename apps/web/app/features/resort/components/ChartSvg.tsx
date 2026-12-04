@@ -9,7 +9,7 @@ interface ChartSvgProps {
 
 const H = 100;
 /** Index för v.1 i SEASON_WEEKS. Nyårslinjen ritas före den. */
-const NEW_YEAR_INDEX = 13;
+export const NEW_YEAR_INDEX = 13;
 
 /** Sammanhängande delar av jämförelseserien. Veckor utan data bryter linjen. */
 function compareSegments(compare: readonly WeekProfile[]): string[] {

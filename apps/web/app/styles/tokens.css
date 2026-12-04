@@ -60,6 +60,14 @@
   /* Jämförelseserien: bränd ockra. Ritas som linje med romb-markörer, aldrig som stapel. */
   --color-compare: #b0521a; /* 5,12:1 mot surface · 4,74:1 mot bg · 4,25:1 mot highlight */
 
+  /*
+   * Plansch: fotot i hero tonas som ett tryck i två färger (duotone). Gråskalebilden får
+   * skuggorna i --color-plate-ink (screen) och högdagrarna i --color-plate-paper (multiply).
+   * Dekorativ ton, ingen text på bilden, så inget kontrastkrav.
+   */
+  --color-plate-ink: #2b3a9a;
+  --color-plate-paper: #f3eedf;
+
   /* Diagram */
   --color-chart-grid: #e4dfd3; /* stödlinjer, dekorativa */
   --color-chart-axis: var(--color-text-muted);
@@ -102,6 +110,7 @@
 
   --letter-spacing-caps: 0.06em; /* små versaler i etiketter ("LAND", "PERIOD") */
   --measure: 68ch; /* max radlängd för löptext */
+  --table-max: 52rem; /* max bredd för veckotabellen, så att raderna går att följa */
 
   /* ---------- Spacing (4/8/12/16/24/32/48/64) ---------- */
   --space-1: 0.25rem;
@@ -119,8 +128,12 @@
   --tap-target: 2.75rem; /* 44 px, alla knappar, chip och stjärnor */
   --chart-height: 15rem; /* mobil; 20rem från --bp-md */
   --chart-height-md: 20rem;
+  --chart-y-axis: 3.5em; /* bredd på y-axelns etiketter ("100 %") */
   --season-segment-gap: 2px; /* lucka mellan årssegment i årsstapeln */
   --season-bar-height: 0.75rem;
+  --hero-image-ratio: 16 / 7; /* mobil: bred remsa */
+  --hero-image-ratio-md: 3 / 2; /* från --bp-md: plansch bredvid texten */
+  --chart-readout-min: 5.5rem; /* reserverad höjd för veckoavläsningen under diagrammet på mobil */
 
   /* ---------- Kanter, radier, skuggor ---------- */
   --border-width: 1px;
@@ -180,6 +193,10 @@
     --color-compare: #f2a35e; /* 8,20:1 mot surface · 9,02:1 mot bg · 7,47:1 mot highlight */
 
     --color-chart-grid: #222a37;
+
+    /* Mörkt läge: dämpad plansch, så att snön inte bländar mot den mörka sidan. */
+    --color-plate-ink: #0e131b;
+    --color-plate-paper: #a9b6d6;
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-md: 0 6px 20px rgb(0 0 0 / 0.5);

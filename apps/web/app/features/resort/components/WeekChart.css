@@ -29,10 +29,11 @@
 
 .week-chart__frame {
   display: grid;
-  grid-template-columns: 3.5em minmax(0, 1fr);
+  grid-template-columns: var(--chart-y-axis) minmax(0, 1fr);
   grid-template-areas:
     "y plot"
-    ". x";
+    ". x"
+    "readout readout";
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
   border-radius: var(--radius-md);
@@ -147,19 +148,35 @@
   flex: 1 1 0;
 }
 
-.week-chart__live {
+/*
+ * Avläsningen av aktiv vecka. Mobil: ett kort under axeln, så att den inte täcker staplarna.
+ * Från --bp-md: tooltip ovanför kolumnen, kläms inom diagrammets bredd.
+ */
+.week-chart__readout {
+  grid-area: readout;
+  min-block-size: var(--chart-readout-min);
+  margin-block-start: var(--space-3);
+}
+
+.week-chart__hint {
+  margin: 0;
+  padding-block: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.week-chart__new-year-label {
   position: absolute;
-  inset-inline: 0;
   inset-block-start: 0;
+  padding-inline: var(--space-1);
+  background: var(--color-bg);
+  color: var(--color-chart-axis);
+  line-height: var(--line-height-snug);
   pointer-events: none;
 }
 
 .week-chart__tooltip {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: clamp(0px, calc(var(--x) - 8rem), calc(100% - 16rem));
   z-index: var(--z-tooltip);
-  inline-size: min(16rem, 100%);
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -177,7 +194,28 @@
 }
 
 .week-chart__tooltip-week {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-display);
+}
+
+.week-chart__tooltip li {
+  display: grid;
+  grid-template-columns: 1.25em minmax(0, 1fr);
+  margin-block-start: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-chart__tooltip li > .week-chart__symbol {
+  grid-row: span 2;
+}
+
+.week-chart__tooltip-name {
   font-weight: var(--font-weight-semibold);
+}
+
+.week-chart__tooltip-values {
+  color: var(--color-text-muted);
 }
 
 .week-chart__x {
@@ -216,8 +254,38 @@
 }
 
 @media (min-width: 48rem) {
+  .week-chart__frame {
+    position: relative;
+  }
+
   .week-chart__plot {
     block-size: var(--chart-height-md);
+  }
+
+  /* Absolut positionerat grid-barn: grid-ytan "plot" blir referens, så tooltipen hamnar ovanför kolumnen. */
+  .week-chart__readout {
+    grid-area: plot;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    min-block-size: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .week-chart__hint {
+    display: none;
+  }
+
+  .week-chart__live {
+    position: relative;
+  }
+
+  .week-chart__tooltip {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: clamp(0px, calc(var(--x) - 8rem), calc(100% - 16rem));
+    inline-size: min(16rem, 100%);
   }
 
   .week-chart__label--every2,

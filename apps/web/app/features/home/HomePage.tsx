@@ -13,6 +13,7 @@ import { useFavorites } from "../../lib/favorites";
 import { formatWeeks } from "../../lib/format";
 import { useHydrated } from "../../lib/useHydrated";
 import { EmptyState } from "./components/EmptyState";
+import { HomeHero } from "./components/HomeHero";
 import { HomeFilters } from "./components/HomeFilters";
 import { RankedResortList } from "./components/RankedResortList";
 import { RankingSkeleton } from "./components/RankingSkeleton";
@@ -83,7 +84,7 @@ export function HomePage({ files, today }: HomePageProps) {
   const hydrated = useHydrated();
   return (
     <div className="page">
-      <h1 className="visually-hidden">Vilken vecka ger oftast puder?</h1>
+      <HomeHero />
       {hydrated ? <Ranking files={files} today={today} /> : <RankingSkeleton />}
       <ResortDirectory headingLevel={2} />
     </div>

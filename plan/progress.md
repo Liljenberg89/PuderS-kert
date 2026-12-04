@@ -225,4 +225,25 @@
     - Texten "≥ 10/15 cm på ett dygn" kan hänvisa till /om.
     - En ort med få bedömbara säsonger kan rankas högt.
     - Kanonisk URL med eller utan avslutande `/` bestäms i T22.
-- **`ui-designer`, designgranskning:** pågår.
+- **`ui-designer`, designgranskning:** klar, se nästa avsnitt.
+
+## Designgranskning med `ui-designer` (2026-12-04)
+
+- **Startsidan:**
+  - Synlig ingress (`HomeHero`) med H1, kort text, teckenförklaring för "8 av 10 år" och en plansch med foto i almanacksstil (tvåfärgstonat via CSS).
+  - Taglinen i sidhuvudet döljs på startsidan.
+- **Foto:** Victoire Joncheray, La Clusaz, Unsplash License (kräver ingen kreditering men krediteras ändå).
+  - Självhostad: `apps/web/public/images/nysno-la-clusaz.webp` (125 kB).
+  - Källan står i `apps/web/public/IMAGE-CREDITS.md`.
+- **Ortsidan:** kompaktare ortfakta och topp 3-kort på mobil, och jämförelsetabellen ryms vid 360 px.
+- **Diagrammet:**
+  - Tooltipen hamnade under diagrammet på desktop. Rättat med `grid-area`.
+  - På mobil ligger avläsningen under axeln med reserverad höjd.
+  - Etiketten "nyår" finns nu.
+- **Test:** `root.test.tsx` "visar ortnamnen" är avgränsat till ortkatalogen. Med data står orten också i rankingen, så testet hade fallit i T12.
+- **För användaren att ta ställning till:**
+  1. På mobil hamnar rankingen under första skärmen (ingressen och planschen tar cirka 600 px).
+  2. Tooltipen på desktop ligger över de översta staplarna.
+  3. Luckan mellan ortnamn och stapel vid 1280 px.
+  4. Det tomma läget "Ingen data …" är bara löptext.
+  5. Pröva touch och tangentbord i en riktig webbläsare.

@@ -1,7 +1,7 @@
 import type { Resort, SeasonWeek, WeekProfile } from "@pudersakert/core";
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { formatCm, formatSafety } from "../../../lib/format";
-import { ChartSvg } from "./ChartSvg";
+import { ChartSvg, NEW_YEAR_INDEX } from "./ChartSvg";
 import "./WeekChart.css";
 
 export interface ChartSeries {
@@ -52,9 +52,13 @@ function Tooltip({
                 aria-hidden="true"
               >
                 {s === 0 ? "■" : "◆"}
+              </span>
+              <span className="week-chart__tooltip-name">
+                {series.resort.name}
               </span>{" "}
-              {series.resort.name} {formatSafety(p.safety)} · median{" "}
-              {formatCm(p.medianCm)}
+              <span className="week-chart__tooltip-values">
+                {formatSafety(p.safety)} · median {formatCm(p.medianCm)}
+              </span>
             </li>
           );
         })}
@@ -169,15 +173,13 @@ export function WeekChart({
               />
             ))}
           </div>
-          <div
-            className="week-chart__live"
-            aria-live="polite"
-            data-testid="chart-live"
+          <span
+            className="week-chart__new-year-label"
+            aria-hidden="true"
+            style={{ left: percent((NEW_YEAR_INDEX / weeks.length) * 100) }}
           >
-            {active === null ? null : (
-              <Tooltip index={active} main={main} compare={compare} />
-            )}
-          </div>
+            nyår
+          </span>
         </div>
         <div className="week-chart__x" aria-hidden="true">
           {weeks.map((week, i) => {
@@ -195,6 +197,22 @@ export function WeekChart({
               </span>
             );
           })}
+        </div>
+        <div className="week-chart__readout">
+          {active === null ? (
+            <p className="week-chart__hint" aria-hidden="true">
+              Peka eller tryck på en vecka för att se siffrorna.
+            </p>
+          ) : null}
+          <div
+            className="week-chart__live"
+            aria-live="polite"
+            data-testid="chart-live"
+          >
+            {active === null ? null : (
+              <Tooltip index={active} main={main} compare={compare} />
+            )}
+          </div>
         </div>
       </div>
     </figure>

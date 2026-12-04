@@ -1,0 +1,123 @@
+.home-hero {
+  display: grid;
+  gap: var(--space-5);
+  margin-block-end: var(--space-6);
+}
+
+.home-hero__text {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.home-hero__text > :where(*) {
+  margin: 0;
+}
+
+.home-hero__eyebrow {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.home-hero h1 {
+  font-size: var(--font-size-2xl);
+  text-wrap: balance;
+}
+
+.home-hero__lead {
+  max-inline-size: var(--measure);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+  color: var(--color-text-muted);
+}
+
+/* Teckenförklaring: hur årsstapeln läses. */
+.home-hero__key {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  max-inline-size: var(--measure);
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-hero__key strong {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+/*
+ * Planschen: gråskalefoto tonat i två färger som ett tryck. Skuggorna lyfts till bläck (screen),
+ * högdagrarna dras ner till papper (multiply). Kant som en inklistrad bild i en almanacka.
+ */
+.home-hero__plate {
+  margin: 0;
+}
+
+.home-hero__tint {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-plate-ink);
+}
+
+.home-hero__tint::before,
+.home-hero__tint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-hero__tint::before {
+  background: var(--color-plate-ink);
+  mix-blend-mode: screen;
+}
+
+.home-hero__tint::after {
+  background: var(--color-plate-paper);
+  mix-blend-mode: multiply;
+}
+
+.home-hero__plate img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: var(--hero-image-ratio);
+  object-fit: cover;
+  object-position: 50% 78%;
+  filter: grayscale(1);
+}
+
+.home-hero__plate figcaption {
+  margin-block-start: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 48rem) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+    margin-block-end: var(--space-7);
+    padding-block-end: var(--space-6);
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+
+  .home-hero__plate img {
+    aspect-ratio: var(--hero-image-ratio-md);
+    object-position: 50% 60%;
+  }
+}

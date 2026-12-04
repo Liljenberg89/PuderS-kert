@@ -48,8 +48,10 @@ describe("layout", () => {
 describe("startsidan", () => {
   it("visar ortnamnen", async () => {
     renderAt("/");
-    expect(await screen.findByText("Åre")).toBeInTheDocument();
-    expect(screen.getByText("Chamonix")).toBeInTheDocument();
+    // Avgränsat till ortkatalogen: med data står samma ort också i rankingen.
+    const directory = await screen.findByRole("region", { name: "Alla orter" });
+    expect(within(directory).getByText("Åre")).toBeInTheDocument();
+    expect(within(directory).getByText("Chamonix")).toBeInTheDocument();
   });
 });
 

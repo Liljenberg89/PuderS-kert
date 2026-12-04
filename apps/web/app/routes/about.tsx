@@ -90,6 +90,14 @@ export default function About() {
       <p>
         Innehåller modifierad Copernicus Climate Change Service-information.
       </p>
+      <p className="about__credit">
+        Fotot på startsidan är taget av Victoire Joncheray i La Clusaz och
+        publicerat på{" "}
+        <ExternalLink href="https://unsplash.com/photos/two-people-skiing-on-snow-near-pinetrees-WCpo65UqYSM">
+          Unsplash
+        </ExternalLink>{" "}
+        under Unsplash-licensen.
+      </p>
     </article>
   );
 }

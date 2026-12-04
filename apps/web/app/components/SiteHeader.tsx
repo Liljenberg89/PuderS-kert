@@ -1,7 +1,9 @@
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import "./SiteHeader.css";
 
 export function SiteHeader() {
+  // Startsidan har frågan som synlig H1 i ingressen, så den upprepas inte här.
+  const isHome = useLocation().pathname === "/";
   return (
     <header className="site-header">
       <div className="site-header__inner">
@@ -9,7 +11,11 @@ export function SiteHeader() {
           <Link to="/" className="site-header__wordmark">
             PuderSäkert
           </Link>
-          <p className="site-header__tagline">Vilken vecka ger oftast puder?</p>
+          {isHome ? null : (
+            <p className="site-header__tagline">
+              Vilken vecka ger oftast puder?
+            </p>
+          )}
         </div>
         <nav aria-label="Huvudmeny" className="site-header__nav">
           <NavLink to="/" end>

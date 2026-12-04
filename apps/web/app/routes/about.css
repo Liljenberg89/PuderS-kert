@@ -6,3 +6,8 @@
   margin-block-start: var(--space-6);
   font-size: var(--font-size-lg);
 }
+
+.about__credit {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

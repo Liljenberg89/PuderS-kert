@@ -65,11 +65,36 @@ Vilken vecka ger oftast puder?
 ────────────────────────────────────────────────────────  ← --border-width, --color-border
 ```
 
-- Ordmärke: Fraunces, `--font-size-xl`, `--font-weight-display`, `--color-text`, är en länk till `/`. Tagline: Plex `--font-size-sm`, `--color-text-muted`. På 360 px döljs taglinen bara på andra sidor än `/`.
+- Ordmärke: Fraunces, `--font-size-xl`, `--font-weight-display`, `--color-text`, är en länk till `/`. Tagline: Plex `--font-size-sm`, `--color-text-muted`. Taglinen visas inte på `/`, eftersom startsidans ingress har samma fråga som synlig H1. På övriga sidor visas den i alla bredder.
 - Navigering: `<nav aria-label="Huvudmeny">`, länkar Plex 500 `--font-size-sm`. Aktiv sida: `aria-current="page"` och understrykning 2px i `--color-accent` (form + färg).
 - Hover: understrykning. Fokus: global ring.
 - Tokens: `--color-bg`, `--color-text`, `--color-text-muted`, `--color-accent`, `--rule-heavy`, `--space-4`/`--space-5` (vertikalt), `--gutter`, `--content-max`.
 - Inte sticky. Sidan är kort, och sticky tar yta på mobil.
+
+### Ingress och plansch (startsidan)
+
+```
+Mobil (360)                         Desktop (≥ 48rem)
+SNÖALMANACKA FÖR NORDEN OCH ALPERNA SNÖALMANACKA FÖR …            ┌───────────────────┐
+Vilken vecka ger                    Vilken vecka ger              │                   │
+oftast puder?                       oftast puder?                 │  plansch 3:2      │
+Välj en vecka och se …              Välj en vecka och se …        │                   │
+──────────────────────              ─────────────────────         └───────────────────┘
+▮▮▮▮▮▮▮▮▯▯  8 av 10 år betyder …    ▮▮▮▮▮▮▮▮▯▯ 8 av 10 år …       La Clusaz … Foto: …
+┌────────────────────────┐          ───────────────────────────────────────────────────
+│ plansch 16:7           │
+└────────────────────────┘
+La Clusaz … Foto: …
+```
+
+- `HomeHero` (`features/home/components/`) ersätter den visuellt dolda H1:an. Den förrenderas, så den ger ingen layoutförskjutning vid hydrering.
+- Överrad i små versaler (`--font-size-xs`, `--letter-spacing-caps`, `--color-text-muted`). H1 Fraunces `--font-size-2xl`, `text-wrap: balance`. Ingress `--font-size-lg`, `--line-height-snug`, `--color-text-muted`, max `--measure`.
+- **Teckenförklaring:** en årsstapel med 8 av 10 och texten "8 av 10 år betyder minst en puderdag den veckan i 8 av de 10 senaste vintrarna". Den lär ut signaturelementet innan listan kommer. Tunn linje (`--color-border`) ovanför.
+- **Planschen:** fotot är ett gråskalefoto som tonas i två färger som ett tryck: skuggorna lyfts till `--color-plate-ink` (`mix-blend-mode: screen`) och högdagrarna dras ner till `--color-plate-paper` (`multiply`). I ljust läge blir det indigo bläck på varmt papper. I mörkt läge blir det dämpat blågrått, så att snön inte bländar. Kant `--border-width` `--color-border-strong`, `--radius-sm`, som en inklistrad bild i en almanacka. Ingen text på bilden.
+- Bildtext under planschen: plats och fotograf, `--font-size-xs`, `--color-text-muted`.
+- Mått: `width`/`height` på `<img>` och `aspect-ratio` `--hero-image-ratio` (16:7, mobil) eller `--hero-image-ratio-md` (3:2, från 48rem), `object-fit: cover`. Inga layoutskiften.
+- Från 48rem: två kolumner (text 1,15fr, plansch 1fr) och en tunn avdelare under ingressen.
+- Bilden är självhostad (`public/images/nysno-la-clusaz.webp`, 960 × 597, ca 125 kB). Källa och licens står i `public/IMAGE-CREDITS.md` och på om-sidan.
 
 ### Veckoväljare och filter (startsidan)
 
@@ -162,8 +187,9 @@ Säkraste veckorna (senaste 10 säsongerna)
 
 - Tillbakalänk: `ArrowLeft` + "Alla orter", med vald vecka i texten om `?v=` finns. `--font-size-sm`, `--color-accent`.
 - H1: Fraunces `--font-size-2xl`, `--line-height-tight`. Stjärnan har här synlig text ("Spara som favorit" / "Sparad som favorit") och samma tillstånd som i listan.
-- Fakta: `<dl>`. `<dt>` i små versaler (`--font-size-xs`, `--letter-spacing-caps`, `--color-text-muted`), `<dd>` Fraunces `--font-size-xl` tabular-nums. Höjder med mellanslag som tusentalsavgränsare (`Intl.NumberFormat("sv")`). Mäthöjden har en hjälptext: "Data hämtas för mäthöjden, mitt emellan dal och topp."
-- Topp 3: `<ol>` med kort. Kortet: `--color-surface`, `--radius-lg`, `--shadow-sm`, padding `--space-4`. Placeringen i `--color-text-muted`. Kortet för veckan som är markerad via `?v=` får `--color-highlight` som bakgrund och etiketten "Din vecka". En kolumn under 40rem, tre från 40rem.
+- Fakta: `<dl>` i tre kolumner i alla bredder (på mobil kompakt: `--space-2`/`--space-3` padding och `<dd>` i `--font-size-lg`, från 40rem `--font-size-xl`). `<dt>` i små versaler (`--font-size-xs`, `--letter-spacing-caps`, `--color-text-muted`), `<dd>` Fraunces tabular-nums. Höjder med mellanslag som tusentalsavgränsare (`Intl.NumberFormat("sv")`). Mäthöjden har en hjälptext: "Data hämtas för mäthöjden, mitt emellan dal och topp."
+- Topp 3: `<ol>` med kort. Under 40rem är kortet liggande: placering och veckonummer till vänster, stapel, "X av N år" och median till höger. Det halverar höjden på mobil.
+  Kortet: `--color-surface`, `--radius-lg`, `--shadow-sm`, padding `--space-4`. Placeringen i `--color-text-muted`. Kortet för veckan som är markerad via `?v=` får `--color-highlight` som bakgrund och etiketten "Din vecka". En kolumn under 40rem, tre från 40rem.
 - Tokens: `--space-5` mellan sektioner, `--space-7` mellan huvudblock.
 
 ### Diagram: pudersäkerhet per vecka
@@ -192,7 +218,10 @@ Pudersäkerhet per vecka            ■ St. Anton am Arlberg   ◆── Engelbe
 - **Markerad vecka (`?v=`):** band bakom kolumnen i `--color-highlight`, etikett i fetstil `--color-text`, och en liten triangel ▲ under axeln. Valet bärs alltså av form och text, inte bara av färg.
 - **Jämförelseserie (`?jamfor=`):** linje 2px `--color-compare` med romb-markörer (4px) per vecka. Linjen ritas med en kontur i `--color-surface` (`paint-order: stroke`, 4px) så att den syns ovanför staplar av alla steg. Hoppa över veckor utan data (bruten linje). Legend med text: "■ Huvudort" och "◆── Jämförelseort". Formen skiljer serierna åt, inte bara färgen.
 - **Väljare:** `<select>` "Jämför med", första alternativet "Ingen jämförelse", orter grupperade per land (`<optgroup>`), den egna orten utesluten. Periodväljaren är samma chip-radiogrupp som på startsidan.
-- **Tooltip / aktiv vecka:** varje vecka har en osynlig träffyta i full höjd. Hover (mus) eller tryck (touch) gör veckan aktiv. Tooltipen: `--color-surface`, kant `--color-border`, `--radius-lg`, `--shadow-md`, padding `--space-3`, `--font-size-sm`, `z-index: var(--z-tooltip)`. Den placeras ovanför kolumnen men kläms inom figurens bredd (aldrig utanför på 360 px). Innehåll: veckan, per serie "X av N år · median Y cm", med serie-symbolen före namnet. Fade in `opacity var(--duration-fast)`.
+- **Tooltip / aktiv vecka:** varje vecka har en osynlig träffyta i full höjd. Hover (mus) eller tryck (touch) gör veckan aktiv. Tooltipen: `--color-surface`, kant `--color-border`, `--radius-lg`, `--shadow-md`, padding `--space-3`, `--font-size-sm`, `z-index: var(--z-tooltip)`. Innehåll: veckan (Fraunces), sedan per serie symbolen, ortnamnet i halvfet och på raden under "X av N år · median Y cm" i `--color-text-muted`.
+  - **Under 48rem** ligger avläsningen som ett kort under x-axeln, inte över staplarna (på 360 px täckte den annars halva diagrammet). Ytan har `min-block-size: var(--chart-readout-min)` så att sidan inte hoppar. Utan aktiv vecka visas tipset "Peka eller tryck på en vecka för att se siffrorna." (`aria-hidden`, utanför live-regionen så att den är tom i viloläge).
+  - **Från 48rem** ligger tooltipen överst i plot-ytan ovanför kolumnen och kläms inom diagrammets bredd. Avläsningen är ett absolut positionerat grid-barn med `grid-area: plot`, så plot-ytan är referensen.
+- **Nyår:** etiketten "nyår" står överst vid den streckade linjen, i `--color-chart-axis` på `--color-bg`.
 - **Tangentbord:** SVG:n har `aria-hidden="true"`. Runt den finns en `<div tabindex="0" role="group" aria-label="Diagram. Byt vecka med vänster- och högerpil. Samma data finns i tabellen nedan.">`. Pilar flyttar aktiv vecka (Home/End: första/sista), Esc döljer tooltipen. Tooltip-texten ligger i ett element med `aria-live="polite"` utanför SVG:n. Fokusringen ritas runt hela diagrammet. Inget fokuserbart element ligger inuti `aria-hidden`.
 - **Startläge:** aktiv vecka = markerad vecka om den finns, annars ingen tooltip.
 - **Rörelse:** staplarnas höjd övergår (`transform: scaleY`, `transform-origin: bottom`) med `--duration-base` vid periodbyte. Ingen animation vid första renderingen.
@@ -214,7 +243,9 @@ Pudersäkerhet per vecka, senaste 10 säsongerna
 - Riktig `<table>` med `<caption>`. `<th scope="col">` och vecka som `<th scope="row">`. Vid jämförelse: två rubrikrader, ortnamnen med `colspan="2"` och `scope="colgroup"`.
 - Plex `--font-size-sm`, tabular-nums, siffror högerjusterade. Padding `--space-2` × `--space-3`. Rubriker `--font-weight-semibold`, `--color-text-muted`. Radavdelare `--border-width` `--color-border`. Ingen zebra.
 - Markerad vecka: bakgrund `--color-highlight`, `box-shadow: inset var(--rule-heavy) 0 0 var(--color-accent)` och texten "Vald" (`--font-size-xs`, `--font-weight-semibold`) i cellen. Topp 3-veckorna får en liten siffra "1", "2" eller "3" efter veckan, med visuellt dold text "(plats 1)".
-- 360 px: utan jämförelse ryms tre kolumner bekvämt. Med jämförelse (5 kolumner) skriv "9/10" i stället för "9 av 10" under 40rem. Lägg tabellen i en `<div role="region" aria-label="Tabell" tabindex="0" style="overflow-x:auto">` som skyddsnät. Sidan får aldrig scrolla horisontellt.
+- 360 px: utan jämförelse ryms tre kolumner bekvämt. Med jämförelse (5 kolumner) skriv "9/10" i stället för "9 av 10" under 40rem, minska cellernas sidopadding till `--space-2` och lägg "Vald" på egen rad under veckan. Då ryms tabellen på 360 px. `<div role="region" aria-label="Tabell" tabindex="0">` med `overflow-x: auto` finns kvar som skyddsnät. Sidan får aldrig scrolla horisontellt.
+- Ortnamnen i rubrikraden (`scope="colgroup"`) i Fraunces `--font-size-md`, `--color-text`, med en linje i `--color-border-strong` under, så att grupperna syns.
+- Tabellen är högst `--table-max` (52rem) bred, så att raderna går att följa med blicken på breda skärmar.
 - Saknad data: "–" och visuellt dold text "data saknas".
 
 ### Tomt läge
@@ -264,6 +295,10 @@ PuderSäkert är ett ideellt hobbyprojekt.
 
 - Länk i löptext: `--color-accent`, understruken (`text-underline-offset: 0.15em`). Hover: `--color-accent-hover` och tjockare understrykning. Besökt: samma färg.
 - Primärknapp (används sparsamt): `--color-accent` / `--color-on-accent`, `--radius-md`, `--tap-target`, `--font-weight-semibold`. Hover: `--color-accent-hover`.
+
+## Ändringslogg
+
+- **2026-12-04, granskning efter bygget:** synlig ingress med plansch och teckenförklaring på startsidan (ersätter dold H1), taglinen dold på `/`, kompakta ortfakta och topp 3-kort på mobil, diagrammets avläsning under axeln på mobil, tooltip-buggen på desktop rättad (hamnade under diagrammet), "nyår"-etikett, tabell som ryms på 360 px med jämförelse, maxbredd för tabellen. Nya tokens: `--color-plate-ink`, `--color-plate-paper`, `--hero-image-ratio`, `--hero-image-ratio-md`, `--chart-readout-min`, `--chart-y-axis`, `--table-max`.
 
 ## Att tänka på i implementationen
 
