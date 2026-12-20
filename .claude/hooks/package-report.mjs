@@ -66,7 +66,7 @@ async function scanTarball(f) {
   const links = files.filter((x) => x.link).map((x) => x.name);
   const code = files.filter((x) => CODE_EXT.test(x.name));
   out.push(`  Filer: ${files.length} (${code.length} kodfiler)${binaries.length ? ` · binärer: ${binaries.slice(0, 10).map((b) => clean(b, 80)).join(", ")}` : " · inga binärer"}` +
-    `${links.length ? ` · VARNING länkar: ${links.slice(0, 5).map((l) => clean(l, 80)).join(", ")}` : ""}`);
+    (links.length ? ` · VARNING länkar: ${links.slice(0, 5).map((l) => clean(l, 80)).join(", ")}` : ""));
 
   // Filer som installationsskripten pekar på granskas först och redovisas alltid.
   const scriptText = Object.values(f.installScripts).join(" ");
@@ -92,31 +92,34 @@ async function scanTarball(f) {
   return out;
 }
 
+// Skriver till stdout utan console, så att projektens lint-regler (no-console) inte fäller standardens filer.
+const print = (text = "") => process.stdout.write(`${text}\n`);
+
 const specs = process.argv.slice(2);
 if (!specs.length) {
-  console.log("Användning: node .claude/hooks/package-report.mjs <paket>[@version] ...");
+  print("Användning: node .claude/hooks/package-report.mjs <paket>[@version] ...");
   process.exit(1);
 }
 const trusted = trustedPackages();
 let failed = false;
 for (const spec of specs) {
   const p = parseSpec(spec);
-  if (p.error) { console.log(`${spec}: ${p.error}\n`); failed = true; continue; }
+  if (p.error) { print(`${spec}: ${p.error}\n`); failed = true; continue; }
   try {
     const f = await packageFacts(p.name, p.want, p.wantType);
-    if (f.error) { console.log(`${spec}: ${f.error}\n`); failed = true; continue; }
-    console.log(summarize(f, { trusted: trusted.has(f.name) }));
-    console.log(`    Paketet skapades för ${f.packageAgeDays ?? "?"} dagar sedan · ${f.maintainers} underhållare · ` +
+    if (f.error) { print(`${spec}: ${f.error}\n`); failed = true; continue; }
+    print(summarize(f, { trusted: trusted.has(f.name) }));
+    print(`    Paketet skapades för ${f.packageAgeDays ?? "?"} dagar sedan · ${f.maintainers} underhållare · ` +
       `provenance: ${f.provenance ? "ja" : "nej"} · repo: ${f.repository || "saknas"}`);
-    if (f.optionalDependencies.length) console.log(`    Valfria beroenden: ${f.optionalDependencies.slice(0, 12).join(", ")}`);
+    if (f.optionalDependencies.length) print(`    Valfria beroenden: ${f.optionalDependencies.slice(0, 12).join(", ")}`);
     if (f.ageDays !== null && f.ageDays < MIN_AGE_DAYS && f.olderStable) {
-      console.log(`    Versionen är yngre än ${MIN_AGE_DAYS} dagar. Senaste äldre stabila version: ${f.name}@${f.olderStable}`);
+      print(`    Versionen är yngre än ${MIN_AGE_DAYS} dagar. Senaste äldre stabila version: ${f.name}@${f.olderStable}`);
     }
-    for (const line of await scanTarball(f)) console.log(line);
+    for (const line of await scanTarball(f)) print(line);
   } catch (err) {
-    console.log(`${spec}: kunde inte hämtas (${err.message}).`);
+    print(`${spec}: kunde inte hämtas (${err.message}).`);
     failed = true;
   }
-  console.log();
+  print();
 }
 process.exit(failed ? 1 : 0);

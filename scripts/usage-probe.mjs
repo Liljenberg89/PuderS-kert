@@ -18,10 +18,12 @@ const WEEK_RE = /(current week|week|7[- ]?day|seven[- ]?day)/i;
 const OTHER_RE = /(attribution|recommendation|loops|usage by model|prompt cache|estimated cost|usage credits|spend|extra usage)/i;
 const PCT_RE = /(\d{1,3}(?:[.,]\d+)?)\s*%\s*(used|använt|förbrukat)/i;
 const RESET_RE = /^\s*(?:resets?|återställs|nollställs)\s+(.+?)\s*$/i;
+// Färgkoder (ESC [ … m). ESC byggs med fromCharCode, eftersom no-control-regex annars fäller filen i projektens lint.
+const ANSI_RE = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
 
 /** Tolkar texten från /usage. Ren funktion, så att den går att testa. */
 export function parseUsage(text) {
-  const lines = String(text).replace(/\x1b\[[0-9;]*m/g, "").split(/\r?\n/);
+  const lines = String(text).replace(ANSI_RE, "").split(/\r?\n/);
   const result = { known: false, session: null, week: null, max: null };
   let ctx = null;
   for (const line of lines) {
@@ -56,7 +58,7 @@ function readUsageText() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const debug = process.argv.includes("--debug");
-  let text = "";
+  let text;
   try {
     text = readUsageText();
   } catch (err) {

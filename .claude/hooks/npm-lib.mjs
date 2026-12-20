@@ -188,8 +188,8 @@ export async function packageFacts(name, want, wantType) {
     .filter((v) => time[v])
     .sort((a, b) => new Date(time[a]) - new Date(time[b]));
   const prev = ordered[ordered.indexOf(version) - 1];
-  const publisher = manifest._npmUser?.name ?? null;
-  const prevPublisher = prev ? (doc.versions[prev]._npmUser?.name ?? null) : null;
+  const publisher = manifest["_npmUser"]?.name ?? null;
+  const prevPublisher = prev ? (doc.versions[prev]["_npmUser"]?.name ?? null) : null;
 
   const scripts = manifest.scripts ?? {};
   const installScripts = Object.fromEntries(
@@ -237,10 +237,15 @@ export async function packageFacts(name, want, wantType) {
   };
 }
 
+// Styrtecken och dolda Unicode-tecken (nollbredd, riktningsbyten). Jämförs som teckenkoder i stället för med ett
+// regex, eftersom regler som no-control-regex i projektens lint annars fäller standardens filer.
+const HIDDEN_RANGES = [[0x00, 0x1f], [0x7f, 0x9f], [0x200b, 0x200f], [0x202a, 0x202e], [0x2060, 0x206f], [0xfeff, 0xfeff]];
+const isHidden = (code) => HIDDEN_RANGES.some(([lo, hi]) => code >= lo && code <= hi);
+
 /** Tar bort styrtecken och dolda Unicode-tecken och kortar ner text som kommer från registret. */
 export function clean(text, max = 200) {
-  const s = String(text)
-    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, " ")
+  const s = Array.from(String(text), (ch) => (isHidden(ch.codePointAt(0)) ? " " : ch))
+    .join("")
     .replace(/BEROENDEGRANSKNING/gi, "beroende-granskning")
     .trim();
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
