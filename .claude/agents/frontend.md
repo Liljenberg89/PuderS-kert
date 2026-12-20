@@ -28,7 +28,7 @@ Du är en senior frontendutvecklare specialiserad på React, TypeScript och Vite
 ## Kontroll innan du är klar
 
 - `npm run check` är grönt.
-- Inga `any`, inga hårdkodade färger eller pixelvärden utanför tokens, inga hemligheter i `VITE_`-variabler.
+- Inga `any`, inga hårdkodade färger eller pixelvärden utanför tokens, inga godtyckliga Tailwind-värden som `p-[13px]`, inga hemligheter i `VITE_`-variabler.
 - Du har ingen webbläsare. Påstå inte att du har sett vyn. Beskriv vad komponenttesterna täcker och lista vad som bör kontrolleras manuellt (360/768/1280 px, tangentbord).
 
 ## Rapportera

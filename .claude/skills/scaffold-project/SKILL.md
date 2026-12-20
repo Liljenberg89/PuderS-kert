@@ -1,6 +1,6 @@
 ---
 name: scaffold-project
-description: Sätt upp grundstrukturen för ett nytt projekt enligt standarden (npm workspaces med React+Vite, Express 5, delat zod-paket, Vitest, ESLint, Prettier, Docker Compose för MongoDB). Används när projektet är tomt eller saknar standardstrukturen.
+description: Sätt upp grundstrukturen för ett nytt projekt enligt standarden (npm workspaces med React+Vite och Tailwind v4, Express 5, delat zod-paket, Vitest, ESLint, Prettier, Docker Compose för MongoDB). Används när projektet är tomt eller saknar standardstrukturen.
 disable-model-invocation: true
 ---
 

@@ -1,0 +1,115 @@
+# Håller projektet uppdaterat med samma-skrot: en gång i veckan, eller med "Run workflow" under Actions.
+# Kör install.sh --update från samma-skrots main och öppnar en PR om något ändrats. Inget mergas automatiskt.
+# Filen ägs av projektet efter första installationen. Ändra schema eller commit-meddelande här vid behov.
+#
+# Kräver en inställning per repo: Settings → Actions → General → Workflow permissions →
+# "Allow GitHub Actions to create and approve pull requests". Annars pushas grenen men ingen PR skapas.
+#
+# PR:er som skapas av GITHUB_TOKEN startar inte projektets CI (GitHubs regel). Därför kör flödet
+# `npm run check` själv och skriver resultatet i PR:en. Stäng och öppna PR:en igen för att köra hela CI.
+name: samma-skrot
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # måndagar 07:17 svensk vintertid
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: samma-skrot
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BRANCH: samma-skrot/uppdatering
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Hämta samma-skrot
+        uses: actions/checkout@v7
+        with:
+          repository: Liljenberg89/Samma-skrot
+          ref: main
+          path: ${{ runner.temp }}/samma-skrot
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: hashFiles('.nvmrc') != ''
+        with:
+          node-version-file: .nvmrc
+
+      - uses: actions/setup-node@v7
+        if: hashFiles('.nvmrc') == ''
+        with:
+          node-version: lts/*
+
+      - name: Uppdatera
+        id: update
+        run: |
+          # Uppdatera aldrig bakåt, t.ex. om projektet installerats från en gren som ännu inte mergats.
+          have=$(cut -d' ' -f1 .claude/.standard-version 2>/dev/null || echo 0)
+          new=$(cat "$RUNNER_TEMP/samma-skrot/VERSION")
+          if [ "$(printf '%s\n%s\n' "$have" "$new" | sort -V | tail -n1)" != "$new" ]; then
+            echo "Projektet har $have, nyare än samma-skrots main ($new). Inget att göra."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          bash "$RUNNER_TEMP/samma-skrot/install.sh" "$GITHUB_WORKSPACE" --update
+          rm -f .claude/settings.json.bak
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Redan senaste versionen."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=$(cut -d' ' -f1 .claude/.standard-version)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Kör npm run check
+        id: check
+        if: steps.update.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          npm ci
+          npm run check 2>&1 | tail -n 60 > "$RUNNER_TEMP/check.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Öppna eller uppdatera PR
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.update.outputs.version }}
+          CHECK: ${{ steps.check.outcome }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -A
+          git commit -q -m "Uppdatera samma-skrot till $VERSION"
+          git push -f origin "$BRANCH"
+
+          title="Uppdatera samma-skrot till $VERSION"
+          {
+            echo "Automatisk uppdatering från [samma-skrot](https://github.com/Liljenberg89/Samma-skrot). Läs [CHANGELOG](https://github.com/Liljenberg89/Samma-skrot/blob/main/CHANGELOG.md) för vad som ändrats och om något manuellt steg krävs."
+            echo
+            if [ "$CHECK" = "success" ]; then
+              echo "✅ \`npm run check\` gick igenom i uppdateringsflödet."
+            else
+              echo "❌ \`npm run check\` fallerade i uppdateringsflödet. De sista raderna:"
+              echo; echo '```'; cat "$RUNNER_TEMP/check.log" 2>/dev/null; echo '```'
+            fi
+            echo
+            echo "Projektets CI startar inte av sig själv för PR:er från GitHub Actions. Stäng och öppna PR:en igen för att köra den."
+          } > "$RUNNER_TEMP/body.md"
+
+          if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
+            gh pr edit "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md" \
+              || echo "::warning::Kunde inte skapa PR. Slå på 'Allow GitHub Actions to create and approve pull requests' under Settings → Actions → General, eller öppna PR:en för grenen $BRANCH själv."
+          fi

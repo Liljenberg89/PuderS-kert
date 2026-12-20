@@ -32,8 +32,10 @@ docker-compose.yml     (om databas)
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "natt-skift": "bash scripts/natt-skift.sh",
     "check:unicode": "node scripts/check-hidden-unicode.mjs",
-    "check": "npm run format:check && npm run check:unicode && npm run typecheck && npm run lint && npm run test"
+    "check:tokens": "node scripts/check-design-tokens.mjs",
+    "check": "npm run format:check && npm run check:unicode && npm run check:tokens && npm run typecheck && npm run lint && npm run test"
   }
 }
 ```
@@ -43,7 +45,7 @@ Dev-beroenden i roten: `typescript`, `eslint`, `@eslint/js`, `typescript-eslint`
 
 **eslint.config.js** (flat config): `@eslint/js` recommended + `typescript-eslint` recommended (type-checked om prestandan tillåter) + react-hooks + react-refresh + jsx-a11y för `apps/web/**` + `eslint-config-prettier` sist. Regler: `@typescript-eslint/no-explicit-any: "error"`, `no-console: ["error", { allow: ["warn", "error"] }]` för `apps/api/src/**` utom `server.ts`. Ignorera `**/dist`, `**/coverage`, `**/node_modules`.
 
-**.gitignore:** `node_modules`, `dist`, `coverage`, `.env`, `.env.*`, `!.env.example`, `*.log`, `plan/ralph.log`, `playwright-report`, `test-results`, `.DS_Store`.
+**.gitignore:** `node_modules`, `dist`, `coverage`, `.env`, `.env.*`, `!.env.example`, `*.log`, `plan/auto-pilot.log`, `plan/nasta-steg.md`, `playwright-report`, `test-results`, `.DS_Store`.
 
 **docker-compose.yml**
 ```yaml
@@ -117,7 +119,8 @@ Skapa med `npm create vite@latest apps/web -- --template react-ts` och anpassa:
 ```
 apps/web/
   package.json        scripts: dev, build, preview, typecheck (tsc --noEmit -p tsconfig.app.json), test (vitest run)
-  vite.config.ts      server.proxy: { "/api": "http://localhost:3000" },
+  vite.config.ts      plugins: [react(), tailwindcss()] (från @tailwindcss/vite),
+                      server.proxy: { "/api": "http://localhost:3000" },
                       test: { environment: "jsdom", setupFiles: ["src/test/setup.ts"], css: true }
   index.html          lang-attribut satt
   src/
@@ -125,8 +128,13 @@ apps/web/
     routes.tsx        createBrowserRouter, lazy()-laddade sidor, errorElement
     lib/api.ts        fetch-wrapper: credentials "include", JSON, kastar ApiError med code/message vid !ok
     lib/queryClient.ts  QueryClient med rimliga defaults (staleTime 30 s, retry 1, ingen retry på 4xx)
-    styles/tokens.css   designtokens (färger, typskala, spacing, radier, skuggor, fokusring) + mörkt läge om relevant
-    styles/global.css   reset, bas-typografi, :focus-visible
+    styles/index.css    @import "tailwindcss"; @import "./tokens.css"; @import "./theme.css"; @import "./global.css";
+                        importeras i main.tsx
+    styles/tokens.css   alla designvärden som --ds-variabler (färger, typskala, vikter, spacing, radier,
+                        skuggor, easing, fokusring) + mörkt läge om relevant
+    styles/theme.css    @theme inline som pekar på tokens (se nedan)
+    styles/global.css   @layer base: html { font-family: var(--ds-font-sans); color/bakgrund från tokens },
+                        :focus-visible. Preflight är reset, men utan tema faller den tillbaka på eget typsnitt
     components/ui/      Button, Input, Field (label + fel), Spinner/Skeleton, EmptyState, ErrorState
     features/           (tom vid start)
     pages/NotFoundPage.tsx
@@ -135,7 +143,39 @@ apps/web/
     App.test.tsx        appen renderar startsidan
 ```
 Beroenden: `react`, `react-dom`, `react-router`, `@tanstack/react-query`, `zod`, `@<projekt>/shared`.
-Dev: `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom`, `@vitejs/plugin-react`.
+Dev: `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom`, `@vitejs/plugin-react`, `tailwindcss`, `@tailwindcss/vite`.
+
+**tokens.css och theme.css** (se "Styling" i `frontend.md`). Tokens heter `--ds-…`, och theme.css mappar dem till Tailwinds namnrymder. Utgå från spacing-steg i multiplar av 4 px, så att `p-4` blir 16 px som vanligt i Tailwind.
+
+```css
+/* tokens.css */
+:root {
+  --ds-color-bg: …;  --ds-color-surface: …;  --ds-color-text: …;  --ds-color-text-muted: …;
+  --ds-color-border: …;  --ds-color-accent: …;  --ds-color-accent-text: …;  --ds-color-danger: …;
+  --ds-space-0: 0px;  --ds-space-1: 4px;  --ds-space-2: 8px;  --ds-space-3: 12px;  --ds-space-4: 16px;
+  --ds-space-6: 24px;  --ds-space-8: 32px;  --ds-space-12: 48px;  --ds-space-16: 64px;
+  --ds-text-sm: 0.875rem;  --ds-text-base: 1rem;  --ds-text-lg: 1.25rem;  --ds-text-xl: 1.75rem;
+  --ds-font-sans: system-ui, sans-serif;  --ds-font-weight-normal: 400;  --ds-font-weight-medium: 500;
+  --ds-radius-sm: 6px;  --ds-radius-md: 10px;  --ds-radius-lg: 16px;  --ds-radius-full: 9999px;
+  --ds-shadow-sm: …;  --ds-ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-color-scheme: dark) { :root { --ds-color-bg: …; /* bara färger */ } }
+
+/* theme.css */
+@theme inline {
+  --*: initial;
+  --breakpoint-sm: 40rem;  --breakpoint-md: 48rem;  --breakpoint-lg: 64rem;  --breakpoint-xl: 80rem;
+  --color-bg: var(--ds-color-bg);  --color-surface: var(--ds-color-surface);  /* … en rad per färg */
+  --spacing-0: var(--ds-space-0);  --spacing-1: var(--ds-space-1);  /* … en rad per steg */
+  --text-sm: var(--ds-text-sm);  /* … */
+  --font-sans: var(--ds-font-sans);
+  --font-weight-normal: var(--ds-font-weight-normal);  --font-weight-medium: var(--ds-font-weight-medium);
+  --radius-sm: var(--ds-radius-sm);  /* … */
+  --shadow-sm: var(--ds-shadow-sm);
+  --ease-out: var(--ds-ease-out);
+}
+```
+Verifiera att `npm run check:tokens` och `npm run build` går igenom, och att `bg-red-500` **inte** genererar någon CSS (standardpaletten är avstängd).
 
 ## E2E (valfritt, när det första kritiska flödet finns)
 

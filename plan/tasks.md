@@ -2,7 +2,7 @@
 
 <!--
   Källor: plan/prd.md (krav, AC) och plan/design.md (signaturer, format, algoritm).
-  "Interaktiv: ja" = kräver användaren (beslut, godkännande, lång nätverkskörning eller ändring på main). Görs inte i ralph-loopen.
+  "Interaktiv: ja" = kräver användaren (beslut, godkännande, lång nätverkskörning eller ändring på main). Görs inte i auto-piloten.
   Nya npm-paket kräver godkännande (se implement-task). Paketen i plan/design.md avsnitt 1 är förslag, inte förgodkända.
 -->
 
