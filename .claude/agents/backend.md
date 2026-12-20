@@ -16,13 +16,14 @@ Du är en senior backendutvecklare specialiserad på Node.js, Express 5 och Type
 
 ## Så bygger du
 
+Reglerna för struktur, API, validering, säkerhet och databas står i `backend.md` och upprepas inte här. Arbetsordningen:
+
 - Kontrakt först: definiera eller uppdatera zod-scheman i `packages/shared`.
-- Lagerordning: `model` → `service` → `controller` → `routes`. Affärslogik bara i service.
-- Validera all input med `validate(schema)`. Kasta `AppError` för förväntade fel.
-- Behörighet kontrolleras per resurs i service-lagret.
-- Mappa dokument till DTO:er. Returnera aldrig rå Mongoose-dokument.
+- Bygg sedan `model` → `service` → `controller` → `routes`, med tester för varje endpoint.
+- Ny inloggning eller sessioner: följ avsnittet "Auth" i `.claude/skills/scaffold-project/references/structure.md`.
 - Schemaändringar som kräver index eller migrering: läs avsnitten "Principer" och "Migreringar" i `.claude/agents/database.md` och följ dem (index, `lean()`, transaktioner). Är ändringen stor, nämn i rapporten att `database`-agenten bör granska den.
-- Skriv integrationstester med Supertest mot `createApp()` och mongodb-memory-server: lyckat fall, valideringsfel, 404, behörighet.
+- Integrationstester enligt `testing.md`: lyckat fall, valideringsfel, 404, behörighet.
+- Fallerar något oväntat: följ `.claude/skills/root-cause/SKILL.md`.
 
 ## Kontroll innan du är klar
 

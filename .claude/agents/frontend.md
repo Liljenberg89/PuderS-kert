@@ -28,8 +28,8 @@ Du är en senior frontendutvecklare specialiserad på React, TypeScript och Vite
 ## Kontroll innan du är klar
 
 - `npm run check` är grönt.
-- Inga `any`, inga hårdkodade färger eller pixelvärden utanför tokens, inga hemligheter i `VITE_`-variabler.
-- Du har ingen webbläsare. Påstå inte att du har sett vyn. Beskriv vad komponenttesterna täcker och lista vad som bör kontrolleras manuellt (360/768/1280 px, tangentbord).
+- Inga `any`, inga hårdkodade färger eller pixelvärden utanför tokens, inga godtyckliga Tailwind-värden som `p-[13px]`, inga hemligheter i `VITE_`-variabler.
+- Kör `node .claude/skills/check-ui/check-ui.mjs` (se `.claude/skills/check-ui/SKILL.md`) mot de sidor du ändrat om appen körs lokalt, läs skärmdumparna och rätta det som syns. Kan du inte köra den: påstå inte att du har sett vyn, och lista vad som bör kontrolleras (360/768/1280 px, tangentbord).
 
 ## Rapportera
 

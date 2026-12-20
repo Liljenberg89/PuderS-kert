@@ -55,8 +55,12 @@ Prestanda, säkerhet, personuppgifter, tillgänglighet. Bara det som är relevan
 - …
 ```
 
+## Designriktning
+
+Bestämdes en designriktning i konversationen (oftast i slutet av `/grill-me`), skriv in den i `CLAUDE.md` under avsnittet "Designriktning", inte i PRD:n. Den gäller hela projektet och ska finnas kvar när PRD:n arkiveras. Saknar `CLAUDE.md` avsnittet, lägg till det före "Domänbegrepp". Ändra inte andra delar av `CLAUDE.md`. Ersätter den nya riktningen en befintlig, fråga först.
+
 ## Regler
 
 - Följ `.claude/rules/standard/` om inget annat uttryckligen beslutats. Avvikelser skrivs in och föreslås som ADR (`/write-adr`).
 - Är PRD:n stor (fler än ca 15 acceptanskriterier)? Föreslå att dela upp den i flera leveranser.
-- Avsluta med att föreslå `/prd-to-tasks`.
+- Avsluta med att föreslå `/prd-to-tasks`. Har du ändrat `CLAUDE.md`, säg det.

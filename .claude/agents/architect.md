@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Mjukvaruarkitekt. Använd innan större features eller ändringar byggs, för att designa datamodell, API-kontrakt, modulgränser och dataflöde samt väga alternativ. Skriver designförslag, ändrar ingen kod.
+description: Mjukvaruarkitekt. Använd innan större features eller ändringar byggs, för att föreslå datamodell, API-kontrakt, modulgränser och dataflöde samt väga alternativ. Skriver designförslag, ändrar ingen kod. Implementation av scheman och index: se database.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 model: inherit
 color: purple

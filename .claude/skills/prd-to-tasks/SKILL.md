@@ -1,6 +1,6 @@
 ---
 name: prd-to-tasks
-description: Dela upp plan/prd.md i små, ordnade, testbara uppgifter i plan/tasks.md som en agent kan göra en i taget. Används efter /write-prd och innan implementation eller ralph-loopen.
+description: Dela upp plan/prd.md i små, ordnade, testbara uppgifter i plan/tasks.md som en agent kan göra en i taget. Används efter /write-prd och innan implementation eller auto-piloten.
 ---
 
 # PRD → uppgifter
@@ -31,4 +31,4 @@ Läs `plan/prd.md`, `.claude/rules/standard/general.md` och den befintliga koden
 
 - Visa listan och be om OK innan du sparar, om användaren är närvarande.
 - Se till att `plan/progress.md` finns (skapa den med rubriken `# Framsteg` om den saknas).
-- Påminn om nästa steg: `git checkout -b feat/<namn>`, sedan `/implement-task` eller `./scripts/ralph.sh 1`.
+- Påminn om nästa steg: `git checkout -b feat/<namn>`, sedan `/implement-task` eller `./scripts/auto-pilot.sh 1`.

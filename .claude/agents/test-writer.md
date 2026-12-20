@@ -25,6 +25,7 @@ Läs `.claude/rules/standard/testing.md` (bindande), `plan/prd.md` (acceptanskri
 - Inga sleeps eller timeouts för synk. Använd `findBy*` och `waitFor` i web.
 - Ingen delad, muterbar testdata mellan tester.
 - Försvaga, skippa eller ta aldrig bort ett befintligt test.
+- Fallerar ett test oväntat, eller är det flaky: följ `.claude/skills/root-cause/SKILL.md` innan du ändrar något.
 
 ## Rapportera
 
