@@ -27,7 +27,7 @@ if (existsSync(progressFile) && /^## BLOCKERAD/m.test(readFileSync(progressFile,
 }
 
 const versionFile = path.join(projectDir, ".claude", ".standard-version");
-if (existsSync(versionFile)) lines.push(`claude-standard: ${readFileSync(versionFile, "utf8").trim()}`);
+if (existsSync(versionFile)) lines.push(`samma-skrot: ${readFileSync(versionFile, "utf8").trim()}`);
 
 if (lines.length) process.stdout.write(`Projektläge:\n- ${lines.join("\n- ")}\n`);
 process.exit(0);

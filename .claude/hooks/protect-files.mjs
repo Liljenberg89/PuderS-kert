@@ -28,6 +28,9 @@ if (!isWrite || rel.startsWith("..")) process.exit(0); // utanför projektet: no
 if (base.toLowerCase() === "package-lock.json") {
   block("package-lock.json redigeras inte för hand. Kör npm install/npm uninstall (kräver godkännande).");
 }
+if (lower === ".claude/trusted-packages.local.json") {
+  block("listan över betrodda paket redigeras bara av människan. Föreslå ändringen i stället.");
+}
 if (lower === ".git" || lower.startsWith(".git/")) {
   block("filer i .git/ får inte ändras direkt. Använd git-kommandon.");
 }
@@ -36,12 +39,22 @@ if (
   (lower.startsWith(".claude/rules/standard/") ||
     lower.startsWith(".claude/hooks/") ||
     lower === ".claude/settings.json" ||
-    lower === ".claude/.standard-manifest")
+    lower === ".claude/trusted-packages.json" ||
+    lower === ".claude/.standard-manifest" ||
+    // Körs utan fråga (allow-listan), så agenten får inte ändra det.
+    lower === ".claude/skills/check-ui/check-ui.mjs" ||
+    // auto-pilot.sh --borta kör de här och pushar på deras utlåtande, så agenten får inte ändra dem.
+    lower === "scripts/auto-pilot.sh" ||
+    lower === "scripts/natt-skift.sh" ||
+    lower === "scripts/samma-skrot.sh" ||
+    lower === "scripts/check-push.mjs" ||
+    lower === "scripts/usage-probe.mjs" ||
+    lower === "plan/prompt.md")
 ) {
   block(
-    `${rel} hanteras centralt i claude-standard och skrivs över vid uppdatering. ` +
+    `${rel} hanteras centralt i samma-skrot och skrivs över vid uppdatering. ` +
       "Lägg projektspecifika regler i CLAUDE.md eller .claude/rules/<eget-namn>.md, behörigheter i " +
-      ".claude/settings.local.json, eller ändra i claude-standard-repot och kör install.sh --update.",
+      ".claude/settings.local.json, eller ändra i samma-skrot-repot och kör install.sh --update.",
   );
 }
 process.exit(0);

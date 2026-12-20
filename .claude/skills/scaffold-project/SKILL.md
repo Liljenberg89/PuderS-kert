@@ -1,6 +1,6 @@
 ---
 name: scaffold-project
-description: Sätt upp grundstrukturen för ett nytt projekt enligt standarden (npm workspaces med React+Vite, Express 5, delat zod-paket, Vitest, ESLint, Prettier, Docker Compose för MongoDB). Används när projektet är tomt eller saknar standardstrukturen.
+description: Sätt upp grundstrukturen för ett nytt projekt enligt standarden (npm workspaces med React+Vite och Tailwind v4, Express 5, delat zod-paket, Vitest, ESLint, Prettier, Docker Compose för MongoDB). Används när projektet är tomt eller saknar standardstrukturen.
 disable-model-invocation: true
 ---
 
@@ -9,7 +9,7 @@ disable-model-invocation: true
 Skapa projektets skelett enligt `.claude/rules/standard/`. Fråga först (en fråga i taget, bara det som inte redan är sagt):
 
 1. Projektets namn (npm-scope, t.ex. `@recept`)?
-2. Behövs både frontend och backend, eller bara en av dem?
+2. Behövs både frontend och backend, eller bara en av dem? Finns publika sidor som ska hittas på Google (då `apps/site` med Astro enligt `website.md`)?
 3. Behövs databas (MongoDB)? Behövs inloggning eller betalning från start?
 4. Finns regler som aldrig får brytas i det här projektet, utöver standarden (t.ex. kring personuppgifter, betalning eller säkerhet)? Annars skriv "Inga utöver standarden".
 
@@ -28,4 +28,4 @@ Skapa projektets skelett enligt `.claude/rules/standard/`. Fråga först (en fr�
 8. Skriv `docs/adr/0001-projektets-grundstack.md` med `/write-adr` (kort: standardstacken plus eventuella avvikelser).
 9. Första commit: `chore: scaffold project`.
 
-Skriv inte över filer som redan finns utan att fråga. Rapportera vad som skapats och eventuella manuella steg (t.ex. skapa `.env` från `.env.example`).
+Skriv inte över filer som redan finns utan att fråga. Finns `package.json` redan (t.ex. från `nytt-repo`), lägg till det som saknas och behåll skripten `samma-skrot` och `natt-skift`. Rapportera vad som skapats och eventuella manuella steg (t.ex. skapa `.env` från `.env.example`).

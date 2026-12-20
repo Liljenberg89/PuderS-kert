@@ -20,7 +20,9 @@
     "data:experiment": "tsx scripts/data/src/experiment.ts",
     "dev": "npm run dev -w @pudersakert/web",
     "build": "npm run build -w @pudersakert/web",
-    "e2e": "npm run e2e -w @pudersakert/web"
+    "e2e": "npm run e2e -w @pudersakert/web",
+    "natt-skift": "bash scripts/natt-skift.sh",
+    "samma-skrot": "bash scripts/samma-skrot.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

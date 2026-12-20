@@ -154,3 +154,6 @@ apps/web/.react-router/
 
 apps/web/test-results/
 apps/web/playwright-report/
+plan/auto-pilot.log
+plan/nasta-steg.md
+.claude/.samma-skrot-dir
