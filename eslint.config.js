@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     // data/ och .cache/ genereras.
-    // .claude/ ägs av claude-standard.
+    // .claude/ ägs av samma-skrot.
     ignores: [
       "data/",
       ".cache/",

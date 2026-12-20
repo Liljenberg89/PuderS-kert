@@ -22,7 +22,7 @@ Standard: alla filer i `.claude/agents/` i projektet. Gäller uppdraget en eller
 - `model` accepterar `sonnet`, `opus`, `haiku`, `fable`, ett fullständigt modell-id (t.ex. `claude-opus-5-5`) eller `inherit`. `inherit` ärver modellen från den som startade agenten (huvudsessionen, eller den agent som spawnat en nästlad agent).
 - `Bash` kan skriva filer (`sed -i`, `>`). En läsande agent med `Bash` hålls alltså läsande av sina instruktioner, inte av verktygslistan.
 
-Läs sedan projektets `CLAUDE.md` och eventuella `.claude/rules/*.md` för att lära dig den **faktiska** stacken, strukturen och arbetssättet i just det här projektet. Anta inte att det är `apps/web`/`apps/api`/MongoDB – det gäller claude-standards egna mallprojekt, inte nödvändigtvis det projekt du står i.
+Läs sedan projektets `CLAUDE.md` och eventuella `.claude/rules/*.md` för att lära dig den **faktiska** stacken, strukturen och arbetssättet i just det här projektet. Anta inte att det är `apps/web`/`apps/api`/MongoDB – det gäller samma-skrots egna mallprojekt, inte nödvändigtvis det projekt du står i.
 
 ## Granska varje agent mot
 

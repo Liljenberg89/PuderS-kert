@@ -8,7 +8,7 @@ package-lock.json
 **/build/
 **/.react-router/
 
-# >>> claude-standard (hanteras av install.sh)
+# >>> samma-skrot (hanteras av install.sh)
 .claude/agents/agent-granskare.md
 .claude/agents/architect.md
 .claude/agents/backend.md
@@ -20,10 +20,15 @@ package-lock.json
 .claude/agents/test-writer.md
 .claude/agents/ui-designer.md
 .claude/hooks/format-file.mjs
+.claude/hooks/guard-agent.mjs
 .claude/hooks/guard-bash.mjs
+.claude/hooks/guard-npm.mjs
 .claude/hooks/lib.mjs
+.claude/hooks/npm-lib.mjs
+.claude/hooks/package-report.mjs
 .claude/hooks/protect-files.mjs
 .claude/hooks/quality-gate.mjs
+.claude/hooks/record-npm.mjs
 .claude/hooks/session-context.mjs
 .claude/rules/standard/backend.md
 .claude/rules/standard/frontend.md
@@ -32,6 +37,8 @@ package-lock.json
 .claude/settings.json
 .claude/skills/grill-me/SKILL.md
 .claude/skills/implement-task/SKILL.md
+.claude/skills/polish-ui/SKILL.md
+.claude/skills/polish-ui/signs.md
 .claude/skills/prd-to-tasks/SKILL.md
 .claude/skills/review-branch/SKILL.md
 .claude/skills/scaffold-project/SKILL.md
@@ -39,7 +46,12 @@ package-lock.json
 .claude/skills/security-check/SKILL.md
 .claude/skills/write-adr/SKILL.md
 .claude/skills/write-prd/SKILL.md
+.claude/trusted-packages.json
 plan/prompt.md
+scripts/auto-pilot.sh
+scripts/check-design-tokens.mjs
 scripts/check-hidden-unicode.mjs
-scripts/ralph.sh
-# <<< claude-standard
+scripts/check-push.mjs
+scripts/natt-skift.sh
+scripts/usage-probe.mjs
+# <<< samma-skrot

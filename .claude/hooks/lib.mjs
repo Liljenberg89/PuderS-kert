@@ -1,4 +1,4 @@
-// Gemensamma hjälpfunktioner för hooks. Hanteras centralt av claude-standard.
+// Gemensamma hjälpfunktioner för hooks. Hanteras centralt av samma-skrot.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
